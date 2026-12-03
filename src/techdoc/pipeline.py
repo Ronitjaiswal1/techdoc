@@ -116,3 +116,81 @@ def parse_page(engine, src: Path, out_dir: Path, *, versions: dict, init_sec: fl
                 b["bbox"] = [round(v * scale) for v in b["bbox"]]
         rec["eval"] = metrics.evaluate_page(gt, doc)
     return doc, rec
+
+
+# ----------------------------------------------------------------------------- translate + reconstruct
+def math_preservation(doc: dict) -> tuple[int, int]:
+    """Recognised inline math must appear verbatim in the Hindi text (100% target)."""
+    from . import protect
+    total = kept = 0
+    for b in doc["blocks"]:
+        if b["type"] != "text" or b.get("translated_text") is None:
+            continue
+        for s in protect.find_protected(b["source_text"]):
+            if s.kind == "math":
+                total += 1
+                kept += s.text in b["translated_text"]
+    return kept, total
+
+
+def load_glossary() -> dict:
+    p = Path(__file__).parent / "data" / "glossary_hi.json"
+    return {k: v for k, v in json.loads(p.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+
+
+def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_meta: dict,
+                      placeholder_style: str = "url", glossary: Optional[dict] = None,
+                      sri: Optional[dict] = None, init_sec: Optional[float] = None) -> tuple[dict, dict, dict]:
+    """Parsed document (stage=parsed, crops already in ``out_dir``) -> translated, validated,
+    reconstructed document.  Writes result.json, document.md/html, translation_checks.json and
+    review_template.json into ``out_dir``.
+
+    Returns (doc, translation check details, record).  Shared by notebook 03 and ml_engine.
+    """
+    from . import reconstruct
+    from .translation import translate_document
+    schema.validate_document(doc)  # contract check on the handoff
+    t = time.perf_counter()
+    details = translate_document(doc, translate_batch, glossary=glossary, placeholder_style=placeholder_style)
+    doc["metrics"]["translation_sec"] = time.perf_counter() - t
+    doc["metrics"]["translation_model_init_sec"] = init_sec
+    for b in doc["blocks"]:
+        if b["type"] == "equation" and b["latex"] and not metrics.braces_balanced(b["latex"]):
+            b["warnings"].append("unbalanced braces in recognised LaTeX; inspect crop")
+        if b["type"] == "text" and b.get("translated_text") is None:
+            b["warnings"].append("translation unavailable; English source shown")
+    doc["model_versions"]["translation"] = dict(translation_meta, placeholder_style=placeholder_style)
+    doc["stage"] = "reconstructed"
+    t = time.perf_counter()
+    doc["status"] = schema.decide_status(doc)
+    kw = {"sri": sri} if sri else {}
+    info = reconstruct.write_outputs(doc, out_dir, **kw)
+    doc["metrics"]["reconstruction_sec"] = time.perf_counter() - t
+    if info["missing_assets"]:
+        doc["warnings"].append(f"missing assets: {info['missing_assets']}")
+        doc["status"] = "failed"
+    m = doc["metrics"]
+    parts = [m.get("preprocessing_sec"), m.get("parse_combined_sec"), m["translation_sec"], m["reconstruction_sec"]]
+    m["total_latency_sec"] = sum(x for x in parts if x is not None)
+    m["timing_notes"] = list(m.get("timing_notes", [])) + [
+        "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, "
+        "downloads, queueing and any transfer between stages"]
+    schema.validate_document(doc)
+    reconstruct.write_outputs(doc, out_dir, **kw)  # re-render with the final status/metrics
+    (out_dir / "result.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "translation_checks.json").write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8")
+    review = [{"block_id": b["block_id"], "type": b["type"], "source_text": b.get("source_text"),
+               "translated_text": b.get("translated_text"), "latex": b.get("latex"),
+               "hindi_adequacy_1_to_5": None, "terminology_ok": None, "reading_order_ok": None,
+               "formula_correct": None, "figure_correct": None, "notes": None} for b in doc["blocks"]]
+    (out_dir / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
+    kept, total = math_preservation(doc)
+    methods = [b.get("translation_method") for b in doc["blocks"] if b["type"] == "text"]
+    rec = dict(doc_id=out_dir.name, status=doc["status"], blocks=len(doc["blocks"]),
+               warnings=len(doc["warnings"]) + sum(len(b["warnings"]) for b in doc["blocks"]),
+               math_spans_preserved=kept, math_spans_total=total,
+               methods={k: methods.count(k) for k in set(methods)},
+               number_issue_blocks=sum(bool(v.get("numbers_missing")) for v in details.values()),
+               metrics={k: m.get(k) for k in ("total_latency_sec", "parse_combined_sec", "translation_sec",
+                                              "reconstruction_sec", "layout_sec", "ocr_sec", "math_ocr_sec")})
+    return doc, details, rec

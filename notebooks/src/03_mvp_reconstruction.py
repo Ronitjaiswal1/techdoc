@@ -56,17 +56,7 @@ refs = {p.name[:-len(".ref.json")]: p for p in INP.rglob("*.ref.json")}
 print("translator ready", tr.device, f"{tr.init_sec:.1f}s | GT available for", sorted(gts))
 
 # %%
-def math_preservation(doc):
-    """Recognised inline math must appear verbatim in the Hindi text (100% target)."""
-    total = kept = 0
-    for b in doc["blocks"]:
-        if b["type"] != "text" or b.get("translated_text") is None:
-            continue
-        for s in protect.find_protected(b["source_text"]):
-            if s.kind == "math":
-                total += 1
-                kept += s.text in b["translated_text"]
-    return kept, total
+from techdoc.pipeline import finalize_document, math_preservation
 
 summary = {"model": tc["model"], "model_revision": model_rev, "placeholder_style": style, "device": tr.device,
            "translation_model_init_sec": tr.init_sec, "docs": []}
@@ -78,56 +68,17 @@ for pj in parsed:
     try:
         shutil.copytree(src, d, dirs_exist_ok=True, ignore=shutil.ignore_patterns("benchmark", "raw.json"))
         doc = json.loads(pj.read_text(encoding="utf-8"))
-        schema.validate_document(doc)  # contract check on the handoff
-        t = time.perf_counter()
-        details = translate_document(doc, tr.translate_batch, glossary=glossary, placeholder_style=style)
-        doc["metrics"]["translation_sec"] = time.perf_counter() - t
-        doc["metrics"]["translation_model_init_sec"] = tr.init_sec
-        for b in doc["blocks"]:
-            if b["type"] == "equation" and b["latex"] and not metrics.braces_balanced(b["latex"]):
-                b["warnings"].append("unbalanced braces in recognised LaTeX; inspect crop")
-            if b["type"] == "text" and b.get("translated_text") is None:
-                b["warnings"].append("translation unavailable; English source shown")
-        doc["model_versions"]["translation"] = {"model": tc["model"], "revision": model_rev,
-                                                "placeholder_style": style, "num_beams": tc["num_beams"]}
-        doc["stage"] = "reconstructed"
-        t = time.perf_counter()
-        doc["status"] = schema.decide_status(doc)
-        info = reconstruct.write_outputs(doc, d, sri=CONFIG["katex"]["sri"])
-        doc["metrics"]["reconstruction_sec"] = time.perf_counter() - t
-        if info["missing_assets"]:
-            doc["warnings"].append(f"missing assets: {info['missing_assets']}")
-            doc["status"] = "failed"
+        meta = {"model": tc["model"], "revision": model_rev, "num_beams": tc["num_beams"]}
+        doc, details, r = finalize_document(doc, tr.translate_batch, d, translation_meta=meta, placeholder_style=style,
+                                            glossary=glossary, sri=CONFIG["katex"]["sri"], init_sec=tr.init_sec)
+        rec.update(r)
         m = doc["metrics"]
-        parts = [m.get("preprocessing_sec"), m.get("parse_combined_sec"), m["translation_sec"], m["reconstruction_sec"]]
-        m["total_latency_sec"] = sum(x for x in parts if x is not None)
-        m["timing_notes"] = list(m.get("timing_notes", [])) + [
-            "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, "
-            "downloads, queueing and the transfer between notebooks"]
-        schema.validate_document(doc)
-        # re-render now that the final status/metrics are set
-        reconstruct.write_outputs(doc, d, sri=CONFIG["katex"]["sri"])
-        (d / "result.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
-        (d / "translation_checks.json").write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8")
-        review = [{"block_id": b["block_id"], "type": b["type"], "source_text": b.get("source_text"),
-                   "translated_text": b.get("translated_text"), "latex": b.get("latex"),
-                   "hindi_adequacy_1_to_5": None, "terminology_ok": None, "reading_order_ok": None,
-                   "formula_correct": None, "figure_correct": None, "notes": None} for b in doc["blocks"]]
-        (d / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
-        kept, total = math_preservation(doc)
-        methods = [b.get("translation_method") for b in doc["blocks"] if b["type"] == "text"]
-        rec.update(status=doc["status"], blocks=len(doc["blocks"]),
-                   warnings=len(doc["warnings"]) + sum(len(b["warnings"]) for b in doc["blocks"]),
-                   math_spans_preserved=kept, math_spans_total=total,
-                   methods={k: methods.count(k) for k in set(methods)},
-                   number_issue_blocks=sum(bool(v.get("numbers_missing")) for v in details.values()),
-                   metrics={k: m.get(k) for k in ("total_latency_sec", "parse_combined_sec", "translation_sec",
-                                                  "reconstruction_sec", "layout_sec", "ocr_sec", "math_ocr_sec")})
         if doc_id in gts:
             rec["eval"] = metrics.evaluate_page(json.loads(gts[doc_id].read_text(encoding="utf-8")), doc)
         if doc_id in refs:
             rec["eval_ref"] = metrics.word_recall_precision(json.loads(refs[doc_id].read_text(encoding="utf-8"))["words"], doc)
-        print(doc_id, doc["status"], f"math {kept}/{total}", rec["methods"], f"{m['translation_sec']:.1f}s")
+        print(doc_id, doc["status"], f"math {r['math_spans_preserved']}/{r['math_spans_total']}", rec["methods"],
+              f"{m['translation_sec']:.1f}s")
     except Exception as e:
         import traceback
         rec.update(status="failed", error=f"{type(e).__name__}: {e}", traceback=traceback.format_exc()[-3000:])

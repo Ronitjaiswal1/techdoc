@@ -15,8 +15,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from techdoc import metrics, reconstruct, schema  # noqa: E402
-from techdoc.translation import translate_document  # noqa: E402
+from techdoc import metrics  # noqa: E402
+from techdoc.pipeline import finalize_document  # noqa: E402
+
+
+def reconstruct_missing(doc, d):
+    from techdoc import reconstruct
+    return reconstruct.missing_assets(doc, d)
 
 
 def mock(batch):
@@ -33,13 +38,9 @@ def main(parser_out: Path):
         d = out / pj.parent.name
         shutil.copytree(pj.parent, d, ignore=shutil.ignore_patterns("benchmark", "raw.json"))
         doc = json.loads(pj.read_text(encoding="utf-8"))
-        schema.validate_document(doc)
-        translate_document(doc, mock)
-        doc["stage"] = "reconstructed"
-        doc["status"] = schema.decide_status(doc)
-        info = reconstruct.write_outputs(doc, d, sri=cfg["katex"]["sri"])
-        schema.validate_document(doc)
-        (d / "result.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        doc, _, rec = finalize_document(doc, mock, d, translation_meta={"model": "MOCK (dry run, not a translation)"},
+                                        sri=cfg["katex"]["sri"])
+        info = {"missing_assets": reconstruct_missing(doc, d)}
         row = {"doc": d.name, "status": doc["status"], "blocks": len(doc["blocks"]), "missing_assets": info["missing_assets"],
                "spanwise": sum(b.get("translation_method") == "spanwise" for b in doc["blocks"]),
                "failed": sum(b.get("translation_method") == "failed" for b in doc["blocks"])}
