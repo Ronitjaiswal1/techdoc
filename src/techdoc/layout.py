@@ -83,7 +83,10 @@ def find_inline_math(text: str) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- reading order
-def column_aware_order(bboxes: list[list[int]], page_w: int) -> list[int]:
+PAGE_FURNITURE = {"header", "footer", "number", "header_image", "footer_image", "doc_title"}
+
+
+def column_aware_order(bboxes: list[list[int]], page_w: int, labels: Optional[list[str]] = None) -> list[int]:
     """Independent reading-order heuristic (used as a cross-check, not ground truth).
 
     Blocks wider than 55% of the page are 'spanning' and cut the page into bands.
@@ -91,7 +94,9 @@ def column_aware_order(bboxes: list[list[int]], page_w: int) -> list[int]:
     (top-down), then the right column (top-down).  Returns indices in reading order.
     """
     idx = list(range(len(bboxes)))
-    spanning = {i for i in idx if (bboxes[i][2] - bboxes[i][0]) > 0.55 * page_w}
+    labels = labels or [""] * len(bboxes)
+    # wide blocks and page furniture (running header, page number) are outside the column flow
+    spanning = {i for i in idx if (bboxes[i][2] - bboxes[i][0]) > 0.55 * page_w or labels[i] in PAGE_FURNITURE}
     order: list[int] = []
     band: list[int] = []
 
@@ -238,7 +243,7 @@ def build_blocks(raw: dict, image, out_dir: Path, *, crop_pad: int = 4,
 
     # 4. reading order --------------------------------------------------------------
     parser_order = list(range(len(items)))  # parsing_res_list is the parser's reading order
-    heur = column_aware_order([it["bbox"] for it in items], W)
+    heur = column_aware_order([it["bbox"] for it in items], W, [it["label"] for it in items])
     agreement = pairwise_order_agreement(parser_order, heur)
     diag["order_agreement_parser_vs_heuristic"] = round(agreement, 4)
     if agreement < 0.999:
@@ -317,9 +322,10 @@ def build_blocks(raw: dict, image, out_dir: Path, *, crop_pad: int = 4,
 
     # 7. coverage: OCR lines outside every block -> possible missing content ---------------
     missed = []
+    covered = [b["bbox"] for b in blocks] + [it["number_bbox"] for it in items if "number_bbox" in it]
     for lb, text, _s in lines:
         cx, cy = (lb[0] + lb[2]) / 2, (lb[1] + lb[3]) / 2
-        if not any(contains_point(b["bbox"], cx, cy, pad=6) for b in blocks) and text.strip():
+        if not any(contains_point(bb, cx, cy, pad=6) for bb in covered) and text.strip():
             missed.append(text.strip())
     diag["ocr_lines"] = len(lines)
     diag["ocr_lines_uncovered"] = len(missed)

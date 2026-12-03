@@ -250,3 +250,30 @@ def test_single_letter_variables_protected():
     spans = protect.find_protected("a body of mass m moving with speed v has energy E, see the x-axis, e.g. here and A or I.")
     vars_ = [s.text for s in spans if s.kind == "variable"]
     assert vars_ == ["m", "v", "E"]
+
+
+def test_attached_equation_number_counts_as_covered(tmp_path):
+    # regression (parser v4): after the bbox fix, "(1)" OCR lines were reported as missing content
+    raw = fake_raw()
+    raw["res"]["overall_ocr_res"]["rec_texts"].append("(1)")
+    raw["res"]["overall_ocr_res"]["rec_boxes"].append([352, 138, 383, 162])
+    raw["res"]["overall_ocr_res"]["rec_scores"].append(0.99)
+    _, warns, diag = layout.build_blocks(raw, page_img(), tmp_path)
+    assert diag["ocr_lines_uncovered"] == 1  # only the genuine stray footer line
+
+
+def test_latex_normalization_drops_symbol_spacing_commands():
+    # regression (parser v4): "\," before a letter survived normalization
+    assert metrics.normalize_latex(r"\int_{0}^{1} x^{2}\,dx") == metrics.normalize_latex(r"\int_{0}^{1}x^{2}dx")
+    assert metrics.normalize_latex(r"a \leftarrow b") != metrics.normalize_latex(r"a ( b")  # \left prefix untouched
+
+
+def test_column_order_ignores_page_furniture():
+    # regression (parser v4, arxiv_physics_2col_eq_p3): a narrow running header and a
+    # top-right page number were treated as column content -> false disagreement warning
+    W = 1275
+    b = [[580, 90, 690, 108], [1158, 92, 1168, 106],          # header, page number
+         [100, 135, 607, 310], [100, 318, 607, 495],          # left column
+         [660, 135, 1170, 180], [660, 188, 1170, 310]]        # right column
+    labels = ["header", "number", "text", "text", "text", "text"]
+    assert layout.column_aware_order(b, W, labels) == [0, 1, 2, 3, 4, 5]

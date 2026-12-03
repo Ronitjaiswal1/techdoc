@@ -1,7 +1,7 @@
 {
   "parser": {
     "slug": "ronitjaiswal01/techdoc-01-document-parser",
-    "status": "running",
+    "status": "verified",
     "attempts": [
       {
         "version": 1,
@@ -45,8 +45,20 @@
         "revision": "84939f3-dirty",
         "accelerator": "cpu",
         "submitted": "2026-12-03T19:41:16+00:00",
-        "status": "running",
-        "why": "previous attempt did not fail"
+        "status": "verified",
+        "why": "previous attempt did not fail",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T20:16:04+00:00",
+        "outputs": 153,
+        "output_dir": "runs\\parser\\v4\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 8,
+            "failed_docs": []
+          }
+        }
       }
     ]
   },

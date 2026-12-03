@@ -57,7 +57,9 @@ def normalize_latex(s: str) -> str:
     a few synonyms unified, single-token braces removed.  Documented in reports."""
     s = s.strip().strip("$").strip()
     for p in _LATEX_DROP:
-        s = re.sub(p + r"(?![A-Za-z])", "", s)
+        # word commands (\left) must not match a prefix of a longer command (\leftarrow);
+        # symbol commands (\, \; \!) are complete as written.
+        s = re.sub(p + (r"(?![A-Za-z])" if p[-1].isalpha() else ""), "", s)
     for _ in range(3):
         for p, r in _LATEX_EQUIV:
             s = re.sub(p, r, s)

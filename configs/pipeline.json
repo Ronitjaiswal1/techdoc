@@ -17,7 +17,7 @@
     "transformers_version": "4.53.2",
     "indictranstoolkit_version": "1.1.1",
     "num_beams": 5,
-    "batch_size": 16,
+    "batch_size": 8,
     "max_input_tokens": 256,
     "max_new_tokens": 256,
     "placeholder_style": "url",
@@ -36,14 +36,14 @@
     "translation": {
       "slug": "techdoc-02-translation-smoke",
       "source": "02_translation_smoke.py",
-      "gpu": true,
+      "gpu": false,
       "datasets": [],
       "kernels": []
     },
     "reconstruction": {
       "slug": "techdoc-03-mvp-reconstruction",
       "source": "03_mvp_reconstruction.py",
-      "gpu": true,
+      "gpu": false,
       "datasets": [
         "samples"
       ],
