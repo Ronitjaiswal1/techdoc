@@ -1,0 +1,15 @@
+{
+  "id": "ronitjaiswal01/techdoc-02-translation-smoke",
+  "title": "techdoc-02-translation-smoke",
+  "code_file": "techdoc-02-translation-smoke.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

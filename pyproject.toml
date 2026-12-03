@@ -1,0 +1,10 @@
+[project]
+name = "techdoc"
+version = "0.2.0"
+description = "English-to-Hindi technical document intelligence MVP (PP-StructureV3 + IndicTrans2)"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.6", "pillow>=10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

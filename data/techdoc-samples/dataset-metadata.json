@@ -1,0 +1,6 @@
+{
+  "title": "techdoc-samples",
+  "id": "ronitjaiswal01/techdoc-samples",
+  "licenses": [{"name": "CC-BY-SA-4.0"}],
+  "description": "Private evaluation pages for the techdoc English-to-Hindi MVP: original synthetic pages with exact ground truth (*.gt.json) and openly licensed real pages with attribution."
+}

@@ -1,0 +1,36 @@
+{
+  "kaggle_owner": "ronitjaiswal01",
+  "samples_dataset": "ronitjaiswal01/techdoc-samples",
+  "parser": {
+    "paddle_version": "3.2.2",
+    "paddleocr_version": "3.8.0",
+    "paddle_gpu_index": "https://www.paddlepaddle.org.cn/packages/stable/cu126/",
+    "use_gpu_if_available": false,
+    "model_source": "huggingface",
+    "order_strategy": "parser",
+    "min_long_side": 1400,
+    "only_docs": null,
+    "model_overrides": {}
+  },
+  "translation": {
+    "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+    "transformers_version": "4.53.2",
+    "indictranstoolkit_version": "1.1.1",
+    "num_beams": 5,
+    "batch_size": 16,
+    "max_input_tokens": 256,
+    "max_new_tokens": 256,
+    "placeholder_style": "url",
+    "hf_secret_name": "HF_TOKEN"
+  },
+  "kernels": {
+    "parser": {"slug": "techdoc-01-document-parser", "source": "01_document_parser.py", "gpu": false,
+                "datasets": ["samples"], "kernels": []},
+    "translation": {"slug": "techdoc-02-translation-smoke", "source": "02_translation_smoke.py", "gpu": true,
+                     "datasets": [], "kernels": []},
+    "reconstruction": {"slug": "techdoc-03-mvp-reconstruction", "source": "03_mvp_reconstruction.py", "gpu": true,
+                        "datasets": ["samples"], "kernels": ["parser"]},
+    "review": {"slug": "techdoc-04-quality-review", "source": "04_quality_review.py", "gpu": false,
+                "datasets": ["samples"], "kernels": ["reconstruction"]}
+  }
+}
