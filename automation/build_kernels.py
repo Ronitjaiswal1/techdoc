@@ -122,7 +122,8 @@ def build(stage: str, cfg: dict | None = None) -> dict:
     (out_dir / f"{slug}.ipynb").write_text(text, encoding="utf-8")
     (ROOT / "notebooks").mkdir(exist_ok=True)
     (ROOT / "notebooks" / Path(k["source"]).with_suffix(".ipynb").name).write_text(text, encoding="utf-8")
-    datasets = [cfg["samples_dataset"] if d == "samples" else d for d in k.get("datasets", [])]
+    alias = {"samples": cfg["samples_dataset"], "model": cfg.get("model_dataset")}
+    datasets = [alias.get(d) or d for d in k.get("datasets", [])]
     meta = {
         "id": f"{owner}/{slug}", "title": slug, "code_file": f"{slug}.ipynb", "language": "python",
         "kernel_type": "notebook", "is_private": True, "enable_gpu": bool(k["gpu"]), "enable_tpu": False,

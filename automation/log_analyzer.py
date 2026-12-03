@@ -11,7 +11,7 @@ import json
 import re
 
 RULES = [  # (category, transient, regex) — first match wins, most specific first
-    ("kaggle_secrets", False, r"KAGGLE_SECRET_MISSING|UserSecretsClient|secret.*not (found|attached)"),
+    ("kaggle_secrets", False, r"KAGGLE_SECRET_MISSING|MODEL_DATASET_MISSING|UserSecretsClient|secret.*not (found|attached)"),
     ("authentication", False, r"\b401\b.*(huggingface|hf\.co)|GatedRepoError|Access to model .* is restricted|"
                               r"Cannot access gated repo|Unauthorized"),
     ("gpu_quota", True, r"quota|GPU (is )?not available|exceeded your .*accelerator"),

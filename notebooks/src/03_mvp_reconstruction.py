@@ -42,12 +42,10 @@ if smoke:
     style = json.loads(smoke[0].read_text(encoding="utf-8"))["recommended_style"]
 print(len(parsed), "parsed docs | snapshot:", snap[:1], "| placeholder style:", style)
 
-if snap:
-    model_src, token = str(snap[0]), None
-    model_rev = json.loads((snap[0] / "SNAPSHOT_INFO.json").read_text())["sha"]
-else:  # fallback: direct download with the secret
-    from kaggle_secrets import UserSecretsClient
-    model_src, token, model_rev = tc["model"], UserSecretsClient().get_secret(tc["hf_secret_name"]), None
+if not snap:
+    raise RuntimeError("MODEL_DATASET_MISSING: attach the private techdoc-indictrans2 dataset")
+model_src, token = str(snap[0]), None
+model_rev = json.loads((snap[0] / "SNAPSHOT_INFO.json").read_text())["sha"]
 tr = IndicTrans2Translator(model_src, token=token, num_beams=tc["num_beams"], batch_size=tc["batch_size"],
                            max_input_tokens=tc["max_input_tokens"], max_new_tokens=tc["max_new_tokens"])
 token = None

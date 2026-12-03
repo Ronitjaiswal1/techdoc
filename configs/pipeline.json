@@ -20,8 +20,7 @@
     "batch_size": 8,
     "max_input_tokens": 256,
     "max_new_tokens": 256,
-    "placeholder_style": "url",
-    "hf_secret_name": "HF_TOKEN"
+    "placeholder_style": "url"
   },
   "kernels": {
     "parser": {
@@ -37,7 +36,9 @@
       "slug": "techdoc-02-translation-smoke",
       "source": "02_translation_smoke.py",
       "gpu": false,
-      "datasets": [],
+      "datasets": [
+        "model"
+      ],
       "kernels": []
     },
     "reconstruction": {
@@ -45,7 +46,8 @@
       "source": "03_mvp_reconstruction.py",
       "gpu": false,
       "datasets": [
-        "samples"
+        "samples",
+        "model"
       ],
       "kernels": [
         "parser",
@@ -70,5 +72,6 @@
       "katex.min.css": "sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP",
       "katex.min.js": "sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6"
     }
-  }
+  },
+  "model_dataset": "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
 }

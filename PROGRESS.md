@@ -29,3 +29,11 @@ IndicTrans2/transformers compatibility; findings are folded into AUDIT.md.
 2. When HF_TOKEN is attached: translation v3 on T4 → choose placeholder style from measurements.
 3. Reconstruction (03) on T4 consuming real 01 + 02 outputs; review (04) on CPU.
 4. Stage B: CC BY 4.0 arXiv pages (math single-column, physics two-column, CS two-column) added to the dataset.
+
+## 2026-12-04 (continued) — phase-gated brief received; G1 work
+- **parser v4 (Kaggle CPU) ✅ verified**: 8 pages (4 synthetic GT + 4 CC BY 4.0 arXiv). Synthetic: CER 2.0% (n=2586 chars), display-formula recall 8/8, normalized EM 7/8 → after normalization fix the only miss (dropped `\,`) matches; reading order 100% (187 pairs), figures 4/4. Real pages: word recall 91.7–98.1%, precision 96.2–99.3% vs PDF text layer. CPU parse 50–863 s/page (formula-heavy pages slowest).
+- Own defects found from evidence and fixed (each with regression test): equation bbox widened by number (recall 3/8→8/8); false "missing content" for equation numbers; LaTeX normaliser kept `\,`; heuristic order mis-placed running header/page number; orchestrator mislabelled RUNNING as failed; concurrent orchestrator processes clobbered state.
+- KaTeX validity (vendored 0.16.22, strict): 183/183 on real parser output; headless Chrome: CSP+SRI+KaTeX render 100/100 math nodes, 0 errors (mock translation dry run).
+- **Translation blocked on platform behaviour**: GPU push refused ("Maximum batch GPU session count of 2 reached"); moved to CPU. v4 (UI-triggered) and v5 (API) both: `KAGGLE_SECRET_MISSING (ConnectionError)` although HF_TOKEN is attached → batch sessions on this account do not receive secrets. Stopped retrying (3 strikes).
+- **Resolution**: private model dataset `techdoc-indictrans2-en-indic-dist-200m` built from a one-time local download (`scripts/fetch_indictrans2.py`, token via hidden prompt, never stored). Notebooks 02/03 no longer use secrets.
+- Local live inference: paddle CPU works, but Windows App Control blocks pandas DLLs in the venv → local parser unavailable; no bypass attempted.

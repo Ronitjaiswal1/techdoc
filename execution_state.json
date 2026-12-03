@@ -99,6 +99,34 @@
           "signature": "RuntimeError: KAGGLE_SECRET_MISSING: could not read secret 'HF_TOKEN' (ConnectionError). Attach it via Add-ons > Secrets for this notebook.",
           "excerpt": "k (most recent call last)\n/tmp/ipykernel_23/4059477362.py in <cell line: 0>()\n     19     return tok\n     20 \n---> 21 TOKEN = hf_token()\n     22 tr = IndicTrans2Translator(tc[\"model\"], token=TOKEN, num_beams=tc[\"num_beams\"], batch_size=tc[\"batch_size\"],\n     23                            max_input_tokens=tc[\"max_input_tokens\"], max_new_tokens=tc[\"max_new_tokens\"])\n\n/tmp/ipykernel_23/4059477362.py in hf_token()\n     13         tok = UserSecretsClient().get_secret(tc[\"hf_secret_name\"])\n     14     except Exception as e:\n---> 15         raise RuntimeError(f\"KAGGLE_SECRET_MISSING: could not read secret {tc['hf_secret_name']!r} \"\n     16                            f\"({type(e).__name__}). Attach it via Add-ons > Secrets for this notebook.\") from None\n     17     if not tok:\n\nRuntimeError: KAGGLE_SECRET_MISSING: could not read secret 'HF_TOKEN' (ConnectionError). Attach it via Add-ons > Secrets for this notebook.\n\n/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n[NbConvertApp] Writing 103671 bytes to __notebook__.ipynb\n[NbConvertApp] Converting notebook __notebook__.ipynb to html\n[NbConvertApp] Writing 405358 bytes to __results__.html\n"
         }
+      },
+      {
+        "version": 4,
+        "sha256": "c56bd4cfb0387b7c9eb6ee28aac34cd6a7aa37e547357bec68c80c2a9f03491a",
+        "revision": "77319d6-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T20:22:08+00:00",
+        "status": "running",
+        "why": "code changed since the failed attempt"
+      },
+      {
+        "version": 5,
+        "sha256": "17999a2a4f54681421eeee4c7d3f1c25d340648223a6be97ea11ce0944c1d7b3",
+        "revision": "a9ccce2-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T20:22:22+00:00",
+        "status": "failed",
+        "why": "previous attempt did not fail",
+        "kaggle_status": "ERROR",
+        "completed": "2026-12-03T20:24:07+00:00",
+        "outputs": 1,
+        "output_dir": "runs\\translation\\v5\\output",
+        "error": {
+          "category": "kaggle_secrets",
+          "transient": false,
+          "signature": "RuntimeError: KAGGLE_SECRET_MISSING: could not read secret 'HF_TOKEN' (ConnectionError). Attach it via Add-ons > Secrets for this notebook.",
+          "excerpt": "                           Traceback (most recent call last)\n/tmp/ipykernel_16/1071955949.py in <cell line: 0>()\n     19     return tok\n     20 \n---> 21 TOKEN = hf_token()\n     22 # Snapshot the exact checkpoint into this (private) notebook's output so notebook 03 can load\n     23 # it via kernel_sources without needing the secret. MIT-licensed; LICENSE file kept.\n\n/tmp/ipykernel_16/1071955949.py in hf_token()\n     13         tok = UserSecretsClient().get_secret(tc[\"hf_secret_name\"])\n     14     except Exception as e:\n---> 15         raise RuntimeError(f\"KAGGLE_SECRET_MISSING: could not read secret {tc['hf_secret_name']!r} \"\n     16                            f\"({type(e).__name__}). Attach it via Add-ons > Secrets for this notebook.\") from None\n     17     if not tok:\n\nRuntimeError: KAGGLE_SECRET_MISSING: could not read secret 'HF_TOKEN' (ConnectionError). Attach it via Add-ons > Secrets for this notebook.\n\n/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n[NbConvertApp] Writing 113513 bytes to __notebook__.ipynb\n[NbConvertApp] Converting notebook __notebook__.ipynb to html\n[NbConvertApp] Writing 417986 bytes to __results__.html\n"
+        }
       }
     ]
   }
