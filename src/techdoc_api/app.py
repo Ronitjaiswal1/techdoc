@@ -1,0 +1,237 @@
+"""FastAPI application.
+
+  uvicorn techdoc_api.app:app            (TECHDOC_* environment variables, see config.py)
+
+Endpoints (all JSON unless noted):
+  POST /api/v1/translate-image        multipart "file" (PNG/JPEG)  -> 202 {task_id, ...}
+  GET  /api/v1/status/{task_id}
+  GET  /api/v1/results/{task_id}      document + provenance + asset URLs
+  GET  /api/v1/download/{task_id}?format=zip|json|md|html   (attachment)
+  GET  /api/v1/assets/{asset_id}      image/file bytes
+  GET  /health                        liveness
+  GET  /ready                         DB, storage, providers (states whether live inference is available)
+"""
+from __future__ import annotations
+
+import collections
+import hashlib
+import io
+import json
+import re
+import threading
+import time
+from contextlib import asynccontextmanager
+from typing import Optional
+
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+
+from . import __version__
+from .config import Settings
+from .db import DB, TERMINAL
+from .storage import LocalStorage
+from .worker import Worker, build_providers
+
+TASK_RE = re.compile(r"^[0-9a-f]{32}$")
+MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".json": "application/json",
+         ".md": "text/markdown; charset=utf-8", ".html": "text/html; charset=utf-8"}
+
+
+def sniff_image(data: bytes) -> Optional[str]:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    return None
+
+
+class RateLimiter:
+    def __init__(self, per_min: int):
+        self.per_min = per_min
+        self.hits: dict[str, collections.deque] = collections.defaultdict(collections.deque)
+        self.lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        with self.lock:
+            q = self.hits[key]
+            while q and now - q[0] > 60:
+                q.popleft()
+            if len(q) >= self.per_min:
+                return False
+            q.append(now)
+            return True
+
+
+def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
+    s = settings or Settings()
+    state: dict = {}
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        db = DB(s.data_dir / "techdoc.sqlite3")
+        storage = LocalStorage(s.data_dir)
+        worker = Worker(s, db, storage, providers if providers is not None else build_providers(s))
+        state.update(db=db, storage=storage, worker=worker, limiter=RateLimiter(s.rate_per_min))
+        th = None
+        if s.run_worker:
+            th = threading.Thread(target=worker.loop, name="techdoc-worker", daemon=True)
+            th.start()
+        yield
+        worker.stop()
+        if th:
+            th.join(timeout=5)
+
+    app = FastAPI(title="techdoc API", version=__version__, lifespan=lifespan,
+                  docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+    app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST"],
+                       allow_headers=["Content-Type", "X-API-Key"], allow_credentials=False)
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        resp = await call_next(request)
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("Referrer-Policy", "no-referrer")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        if not request.url.path.startswith("/api/docs"):
+            resp.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; sandbox")
+        return resp
+
+    @app.exception_handler(Exception)
+    async def unhandled(request: Request, exc: Exception):  # never leak stack traces
+        return JSONResponse({"detail": "internal error"}, status_code=500)
+
+    def auth(x_api_key: Optional[str] = Header(default=None)):
+        if s.api_key and x_api_key != s.api_key:
+            raise HTTPException(401, "missing or invalid API key")
+
+    def task_or_404(task_id: str) -> dict:
+        if not TASK_RE.match(task_id):
+            raise HTTPException(404, "unknown task")
+        t = state["db"].get(task_id)
+        if not t:
+            raise HTTPException(404, "unknown task")
+        return t
+
+    def status_body(t: dict) -> dict:
+        return {"task_id": t["id"], "status": t["status"], "stage": t["stage"], "attempts": t["attempts"],
+                "provider": t["provider"], "live": None if t["live"] is None else bool(t["live"]),
+                "error": {"category": t["error_category"], "message": t["error_message"]} if t["error_category"] else None,
+                "filename": t["filename"], "created_at": t["created_at"], "updated_at": t["updated_at"],
+                "finished_at": t["finished_at"]}
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok", "version": __version__}
+
+    @app.get("/ready")
+    def ready():
+        db_ok = False
+        try:
+            db_ok = state["db"].ping()
+        except Exception:
+            pass
+        st_ok = state["storage"].writable()
+        provs = [vars(p.status()) for p in state["worker"].providers]
+        body = {"ready": db_ok and st_ok, "database": db_ok, "storage": st_ok, "providers": provs,
+                "live_inference_available": any(p["available"] and p["live"] for p in provs),
+                "queue": state["db"].counts()}
+        return JSONResponse(body, status_code=200 if body["ready"] else 503)
+
+    @app.post("/api/v1/translate-image", status_code=202, dependencies=[Depends(auth)])
+    async def translate_image(request: Request, file: UploadFile = File(...)):
+        client = request.client.host if request.client else "unknown"
+        if not state["limiter"].allow(client):
+            raise HTTPException(429, "too many uploads; try again in a minute")
+        data = await file.read(s.max_upload_bytes + 1)
+        if len(data) > s.max_upload_bytes:
+            raise HTTPException(413, f"file exceeds {s.max_upload_bytes // 2**20} MB")
+        ext = sniff_image(data)
+        if ext is None:
+            raise HTTPException(415, "only PNG or JPEG images are accepted")
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = s.max_pixels
+        try:
+            with Image.open(io.BytesIO(data)) as im:
+                im.verify()
+            with Image.open(io.BytesIO(data)) as im:
+                w, h = im.size
+        except Image.DecompressionBombError:
+            raise HTTPException(413, "image has too many pixels")
+        except Exception:
+            raise HTTPException(400, "image could not be decoded")
+        if w * h > s.max_pixels:
+            raise HTTPException(413, "image has too many pixels")
+        if min(w, h) < s.min_side:
+            raise HTTPException(400, f"image too small ({w}x{h}); minimum side {s.min_side}px")
+        import uuid
+        tid = uuid.uuid4().hex
+        ref = state["storage"].save_upload(tid, data, ext)
+        name = re.sub(r"[^\w.\- ]", "_", (file.filename or "upload")[:120])
+        state["db"].create_task(filename=name, content_type=f"image/{'jpeg' if ext == 'jpg' else 'png'}",
+                                sha256=hashlib.sha256(data).hexdigest(), image_path=ref, task_id=tid)
+        return {"task_id": tid, "status": "queued", "status_url": f"/api/v1/status/{tid}",
+                "results_url": f"/api/v1/results/{tid}"}
+
+    @app.get("/api/v1/status/{task_id}", dependencies=[Depends(auth)])
+    def status(task_id: str):
+        return status_body(task_or_404(task_id))
+
+    def load_result(t: dict) -> tuple[dict, dict]:
+        if t["status"] not in ("completed", "partial", "failed") or t["provider"] is None:
+            raise HTTPException(409, f"no result available (status: {t['status']})")
+        st = state["storage"]
+        try:
+            doc = json.loads(st.resolve_result_file(t["id"], "result.json").read_text(encoding="utf-8"))
+            prov = json.loads(st.resolve_result_file(t["id"], "provenance.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            raise HTTPException(409, f"no result available (status: {t['status']})")
+        return doc, prov
+
+    @app.get("/api/v1/results/{task_id}", dependencies=[Depends(auth)])
+    def results(task_id: str):
+        t = task_or_404(task_id)
+        doc, prov = load_result(t)
+        assets = state["db"].assets_for(task_id)
+        return {"task": status_body(t), "provenance": prov, "document": doc,
+                "asset_urls": {rel: f"/api/v1/assets/{aid}" for rel, aid in assets.items()}}
+
+    @app.get("/api/v1/download/{task_id}", dependencies=[Depends(auth)])
+    def download(task_id: str, format: str = Query("zip", pattern="^(zip|json|md|html)$")):
+        t = task_or_404(task_id)
+        load_result(t)
+        st = state["storage"]
+        if format == "zip":
+            return Response(st.zip_results(task_id), media_type="application/zip",
+                            headers={"Content-Disposition": f'attachment; filename="techdoc-{task_id}.zip"'})
+        rel = {"json": "result.json", "md": "document.md", "html": "document.html"}[format]
+        return FileResponse(st.resolve_result_file(task_id, rel), media_type=MEDIA["." + rel.rsplit(".", 1)[1]],
+                            filename=f"techdoc-{task_id}.{format}", content_disposition_type="attachment")
+
+    @app.get("/api/v1/assets/{asset_id}", dependencies=[Depends(auth)])
+    def asset(asset_id: str):
+        if not TASK_RE.match(asset_id):
+            raise HTTPException(404, "unknown asset")
+        a = state["db"].asset(asset_id)
+        if not a:
+            raise HTTPException(404, "unknown asset")
+        try:
+            p = state["storage"].resolve_result_file(a["task_id"], a["rel_path"])
+        except FileNotFoundError:
+            raise HTTPException(404, "asset file missing")
+        media = MEDIA.get(p.suffix.lower(), "application/octet-stream")
+        headers = {"Cache-Control": "private, max-age=3600"}
+        if p.suffix.lower() == ".html":
+            headers["Content-Disposition"] = "attachment"
+        return FileResponse(p, media_type=media, headers=headers)
+
+    app.state.settings = s
+    app.state.runtime = state
+    return app
+
+
+def __getattr__(name):  # `uvicorn techdoc_api.app:app` builds the app lazily from the environment
+    if name == "app":
+        return create_app()
+    raise AttributeError(name)

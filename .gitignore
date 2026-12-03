@@ -14,3 +14,4 @@ runs/
 vendor/katex/package/
 .venv-ml/
 data/indictrans2-en-indic-dist-200m/
+var/

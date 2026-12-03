@@ -5,6 +5,14 @@ description = "English-to-Hindi technical document intelligence MVP (PP-Structur
 requires-python = ">=3.10"
 dependencies = ["pydantic>=2.6", "pillow>=10"]
 
+[project.optional-dependencies]
+# HTTP API + job queue (src/techdoc_api); versions verified locally 2026-12-04
+api = ["fastapi>=0.128,<0.129", "uvicorn>=0.40", "python-multipart>=0.0.22", "httpx>=0.28"]
+# live in-process inference (LocalProvider); pins per CLAUDE.md
+ml = ["paddlepaddle==3.2.2", "paddleocr[doc-parser]==3.8.0", "transformers==4.53.2", "IndicTransToolkit==1.1.1",
+      "sentencepiece", "sacremoses", "torch"]
+test = ["pytest>=8"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
