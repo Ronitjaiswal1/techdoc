@@ -9,8 +9,7 @@
   "enable_tpu": false,
   "enable_internet": true,
   "dataset_sources": [
-    "ronitjaiswal01/techdoc-samples",
-    "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
+    "ronitjaiswal01/techdoc-samples"
   ],
   "kernel_sources": [
     "ronitjaiswal01/techdoc-01-document-parser",

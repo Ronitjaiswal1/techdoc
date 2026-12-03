@@ -36,9 +36,7 @@
       "slug": "techdoc-02-translation-smoke",
       "source": "02_translation_smoke.py",
       "gpu": false,
-      "datasets": [
-        "model"
-      ],
+      "datasets": [],
       "kernels": []
     },
     "reconstruction": {
@@ -46,8 +44,7 @@
       "source": "03_mvp_reconstruction.py",
       "gpu": false,
       "datasets": [
-        "samples",
-        "model"
+        "samples"
       ],
       "kernels": [
         "parser",

@@ -8,9 +8,7 @@
   "enable_gpu": false,
   "enable_tpu": false,
   "enable_internet": true,
-  "dataset_sources": [
-    "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
-  ],
+  "dataset_sources": [],
   "kernel_sources": [],
   "competition_sources": [],
   "model_sources": []

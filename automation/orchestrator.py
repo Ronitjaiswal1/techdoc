@@ -221,6 +221,8 @@ if __name__ == "__main__":
     g.add_argument("--resume", action="store_true")
     g.add_argument("--status", action="store_true")
     g.add_argument("--collect", choices=list(dependency_graph.DEPENDS_ON))
+    g.add_argument("--adopt", choices=list(dependency_graph.DEPENDS_ON),
+                   help="record a run the user started in the Kaggle UI, then collect it")
     ap.add_argument("--force", action="store_true", help="override retry policy / dependency gate")
     a = ap.parse_args()
     if a.preflight:
@@ -239,3 +241,12 @@ if __name__ == "__main__":
     elif a.collect:
         st = load_state()
         collect(a.collect, st)
+    elif a.adopt:
+        st = load_state()
+        stage = a.adopt
+        st[stage]["attempts"].append({"version": "ui-" + now()[:19].replace(":", ""), "sha256": "unknown (started in Kaggle UI)",
+                                      "revision": "code of the latest saved Kaggle version", "accelerator": "as set in UI",
+                                      "submitted": None, "status": "running", "why": "user-triggered run adopted"})
+        st[stage]["status"] = "running"
+        save_state(st, stage)
+        collect(stage, st)

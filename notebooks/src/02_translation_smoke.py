@@ -33,13 +33,29 @@ from techdoc.translation import IndicTrans2Translator
 ROOT = Path("/kaggle/working") if Path("/kaggle").exists() else Path.cwd()
 OUT = ROOT / "translation"; OUT.mkdir(exist_ok=True)
 
-# The gated checkpoint comes from the private dataset `techdoc-indictrans2-en-indic-dist-200m`
-# (unmodified files pinned to an HF commit SHA). Kaggle batch runs started via the API do not
-# receive Kaggle Secrets on this account (v2/v4/v5: ConnectionError), so no secret is used.
+# Model source, in order of preference:
+#  1. an attached private dataset with SNAPSHOT_INFO.json (no secret needed);
+#  2. the gated HF repo via the Kaggle Secret HF_TOKEN -> snapshot exported to this notebook's
+#     private output so notebook 03 loads it through kernel_sources without any secret.
 snaps = [p.parent for p in Path("/kaggle/input").rglob("SNAPSHOT_INFO.json")]
-if not snaps:
-    raise RuntimeError("MODEL_DATASET_MISSING: attach the private techdoc-indictrans2 dataset")
-SNAP = snaps[0]
+if snaps:
+    SNAP = snaps[0]
+else:
+    try:
+        from kaggle_secrets import UserSecretsClient
+        TOKEN = UserSecretsClient().get_secret("HF_TOKEN")
+    except Exception as e:
+        raise RuntimeError(f"KAGGLE_SECRET_MISSING: could not read secret 'HF_TOKEN' ({type(e).__name__}); "
+                           "attach it via Add-ons > Secrets, or attach the private model dataset") from None
+    from huggingface_hub import HfApi, snapshot_download
+    SNAP = ROOT / "model_snapshot"
+    sha = HfApi().model_info(tc["model"], token=TOKEN).sha
+    snapshot_download(tc["model"], revision=sha, local_dir=str(SNAP), token=TOKEN,
+                      allow_patterns=["*.json", "*.py", "*.safetensors", "model.SRC", "model.TGT", "LICENSE", "README.md"])
+    del TOKEN
+    import shutil as _sh
+    _sh.rmtree(SNAP / ".cache", ignore_errors=True)
+    (SNAP / "SNAPSHOT_INFO.json").write_text(json.dumps({"repo": tc["model"], "sha": sha}), encoding="utf-8")
 model_sha = json.loads((SNAP / "SNAPSHOT_INFO.json").read_text())["sha"]
 print("model snapshot", SNAP, model_sha, sorted(p.name for p in SNAP.iterdir()))
 tr = IndicTrans2Translator(str(SNAP), num_beams=tc["num_beams"], batch_size=tc["batch_size"],
