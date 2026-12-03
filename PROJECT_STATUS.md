@@ -17,5 +17,6 @@ _Last updated: 2026-12-04. Evidence links point to `runs/` (downloaded Kaggle ar
 | 5–10 | NOT_STARTED | |
 
 ## Single action needed from the user
-In your own terminal: `cd D:	echnical-document-ai	echnical_mvp` then `python scriptsetch_indictrans2.py`
+In your own terminal: `cd D:/technical-document-ai/technical_mvp` then `python scripts/fetch_indictrans2.py`
+etch_indictrans2.py`
 and paste your Hugging Face read token at the hidden prompt. The token is used once in memory and never stored.
