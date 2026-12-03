@@ -54,5 +54,25 @@ artifacts) · tests/test_api.py + tests/test_ml_engine.py (pytest).
 
 Not done (deferred to their phases): Dockerfile, PostgreSQL run (SQL is portable; untested on Postgres), object storage
 adapter, hard job timeout for in-process inference (lease expiry only).
-## G3 — Frontend · NOT_STARTED (blocked by G2 interfaces)
+## G3 — Frontend · **VERIFIED_COMPLETE (against the batch provider), 2026-12-04**
+Evidence: reports/FRONTEND_TEST_REPORT.md · `frontend/e2e/app.spec.ts` (Playwright 1.65.2, installed Google Chrome,
+production `next build` + real uvicorn backend) · screenshots in reports/ui/.
+
+| criterion | state | evidence |
+|---|---|---|
+| all required screens render | VERIFIED_COMPLETE | landing, upload, processing, workspace, quality review, export, recent — each opened in Chrome at 1440×900 and Pixel 7 |
+| upload works with real backend | VERIFIED_COMPLETE | sample upload → task → workspace; client pre-check rejects non-images; server rejects a fake PNG and the UI shows its error |
+| status display accurate | VERIFIED_COMPLETE | real stage list from /status; failed task shows `no_live_provider` with the server's reasons |
+| Hindi renders correctly | VERIFIED_COMPLETE | Devanagari present; a Noto Sans Devanagari face is loaded (FontFaceSet), not a fallback |
+| equations render | VERIFIED_COMPLETE | `.katex-display` ≥ equation count, 0 KaTeX errors in workspace and review |
+| figures visible | VERIFIED_COMPLETE | figure and equation crops decoded (naturalWidth > 0) |
+| bounding-box interactions | VERIFIED_COMPLETE | region click → block selected + scrolled into view; locate button → region pressed + in view; keyboard Enter on a region; overlay toggle; zoom |
+| downloads work | VERIFIED_COMPLETE | JSON (block count), Markdown (Devanagari + `$$`), HTML (KaTeX 0.19.1 + SRI), ZIP (PK header, provenance.json) |
+| mobile and desktop usable | VERIFIED_COMPLETE | same suite at both viewports, no horizontal page overflow; mobile panel switching |
+| typecheck, lint, tests pass | VERIFIED_COMPLETE | `tsc --noEmit` 0 errors · `eslint .` 0 problems · e2e 22/22 · pytest 61/61 |
+
+Caveats: results shown are precomputed batch results, labelled "not live" everywhere; the live path is exercised
+only up to the honest `no_live_provider` failure. Not yet done: automated axe/contrast audit (manual review only),
+cancel of a running job from the UI (backend cancel is tested in pytest; batch jobs finish too fast to catch in the UI),
+CSP still allows inline scripts (Next.js bootstrap) — nonce-based CSP is a Phase 7 item.
 ## G4 — Release · NOT_STARTED

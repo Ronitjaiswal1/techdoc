@@ -36,6 +36,9 @@ Each item cites the run that exposed it. "Mitigated" means a check/fallback exis
 13. **Mathematical sense of ordinary words is lost** (read on the rendered v2 page arxiv_math_bernoulli_p5): "mean zero" →
     "अर्थ शून्य"/"मतलब शून्य" (mean = meaning), "Summing" → "सारांश" (summary), "translate a to 0" → "अनुवादित करें"
     (language translation). No automatic check detects this; only human review does.
+    Also the heading "Quadratic Equations" → "चतुर्भुज समीकरण" (*quadrilateral* equations) on syn_math_calculus,
+    while the body correctly uses द्विघात; found while reviewing the G3 browser screenshots. A soft glossary entry
+    (quadratic → द्विघात) now flags this in future runs; the stored v2 result is unchanged and is shown as-is.
 14. **Names in citations are translated or transliterated** (v1/v2 arxiv_physics_2col_eq_p3): "J. M. Stone" →
     "जे. एम. पत्थर" (stone). Author–year citations without brackets are not protected.
 15. **Span-wise fallback reads poorly**: when the model drops a placeholder (4/79 text blocks in v2), segments between

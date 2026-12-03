@@ -44,3 +44,15 @@ IndicTrans2/transformers compatibility; findings are folded into AUDIT.md.
 - **reconstruction v2 ✅**: 0 protected losses, 0 number-issue blocks, math 83/83, KaTeX 183/183, headless Chrome 8/8 pages 100/100 math nodes. Reading the rendered pages found meaning errors no check detects ("mean zero"→"अर्थ शून्य"); documented.
 - **review v1 ✅**: all automatic targets met on the synthetic GT set; Hindi adequacy pending human review.
 - **G1 → VERIFIED_COMPLETE (engineering criteria)** with caveats in RELEASE_GATES.md. translation re-run (02) with the new protection patterns submitted to refresh its test-set numbers.
+
+## 2026-12-04 — Phase 4 frontend / G3
+- Next.js 16.5 + React 19.3 + Tailwind 4.3 + TanStack Query + Radix + KaTeX 0.19.1; types generated from reports/openapi.json.
+  Seven screens: landing (real v2 specimen incl. its error), upload, processing, workspace (zoom/pan, bbox overlay, two-way
+  mapping, Hindi/bilingual, copy, crops), quality review, export, recent (localStorage only; no server listing).
+- typecheck 0 errors, lint 0 problems (fixed a setState-in-effect in the preview), production build OK.
+- **Playwright e2e 22/22** (installed Chrome, desktop 1440×900 + Pixel 7) against `next start` + real uvicorn with the
+  batch provider; both servers started and stopped by Playwright.
+- Screenshot review found: empty "Flagged text blocks" section, unordered stage metrics, misaligned panel headers,
+  "1 figures" → fixed. Also found a translation error no check caught: heading "Quadratic Equations" → "चतुर्भुज समीकरण"
+  (quadrilateral); added glossary term (soft warning for future runs) and limitation #13.
+- **G3 → VERIFIED_COMPLETE (batch provider)**.

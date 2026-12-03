@@ -219,3 +219,11 @@ def test_expired_lease_is_retaken_then_failed_after_max_attempts(tmp_path):
     t = db.get(tid)
     assert t["status"] == "failed" and t["error_category"] == "lease_expired"
     assert [a["outcome"] for a in db.attempts_for(tid)] == ["lease_expired", "lease_expired"]
+
+
+def test_openapi_spec_on_disk_is_current():
+    """frontend types are generated from reports/openapi.json; it must match the code."""
+    from pathlib import Path
+    spec = create_app(Settings(run_worker=False)).openapi()
+    on_disk = json.loads((Path(__file__).resolve().parents[1] / "reports" / "openapi.json").read_text(encoding="utf-8"))
+    assert spec == on_disk, "regenerate reports/openapi.json and run `npm run gen:api` in frontend/"

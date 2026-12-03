@@ -36,6 +36,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from . import __version__
 from .config import Settings
 from .db import DB, TERMINAL
+from . import schemas as S
 from .storage import LocalStorage
 from .worker import Worker, build_providers
 
@@ -150,11 +151,11 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
                 "created_at": t["created_at"], "finished_at": t["finished_at"],
                 "error": {"category": t["error_category"], "message": t["error_message"]} if t["error_category"] else None}
 
-    @app.get("/health")
+    @app.get("/health", response_model=S.HealthResponse)
     def health():
         return {"status": "ok", "version": __version__}
 
-    @app.get("/ready")
+    @app.get("/ready", response_model=S.ReadyResponse, responses={503: {"model": S.ReadyResponse}})
     def ready():
         db_ok = False
         try:
@@ -169,7 +170,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
                 "worker_in_process": s.run_worker, "queue": state["db"].counts()}
         return JSONResponse(body, status_code=200 if body["ready"] else 503)
 
-    @app.post("/api/v1/translate-image", status_code=202, dependencies=[Depends(auth)])
+    @app.post("/api/v1/translate-image", status_code=202, dependencies=[Depends(auth)], response_model=S.UploadResponse)
     async def translate_image(request: Request, file: UploadFile = File(...)):
         client = request.client.host if request.client else "unknown"
         if not state["limiter"].allow(client):
@@ -212,7 +213,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         return {"task_id": tid, "status": "queued", "status_url": f"/api/v1/status/{tid}",
                 "results_url": f"/api/v1/results/{tid}"}
 
-    @app.get("/api/v1/status/{task_id}", dependencies=[Depends(auth)])
+    @app.get("/api/v1/status/{task_id}", dependencies=[Depends(auth)], response_model=S.StatusResponse)
     def status(task_id: str):
         t = task_or_404(task_id)
         db = state["db"]
@@ -238,7 +239,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
             raise HTTPException(409, f"no result available (status: {t['status']})")
         return doc, prov
 
-    @app.get("/api/v1/results/{task_id}", dependencies=[Depends(auth)])
+    @app.get("/api/v1/results/{task_id}", dependencies=[Depends(auth)], response_model=S.ResultResponse)
     def results(task_id: str):
         t = task_or_404(task_id)
         doc, prov = load_result(t)
@@ -272,7 +273,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
             headers["Content-Disposition"] = "attachment"
         return FileResponse(p, media_type=MEDIA.get(p.suffix.lower(), "application/octet-stream"), headers=headers)
 
-    @app.post("/api/v1/tasks/{task_id}/cancel", dependencies=[Depends(auth)])
+    @app.post("/api/v1/tasks/{task_id}/cancel", dependencies=[Depends(auth)], response_model=S.CancelResponse)
     def cancel(task_id: str):
         task_or_404(task_id)
         r = state["db"].request_cancel(task_id)
@@ -287,7 +288,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         state["db"].delete(task_id)
         return Response(status_code=204)
 
-    @app.get("/api/v1/tasks", dependencies=[Depends(auth)])
+    @app.get("/api/v1/tasks", dependencies=[Depends(auth)], response_model=S.TasksResponse)
     def tasks(ids: str = Query("", max_length=33 * 50)):
         wanted = [i for i in ids.split(",") if ID_RE.match(i)][:50]
         return {"tasks": [summary(t) for t in state["db"].list_recent(wanted)]}

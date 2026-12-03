@@ -13,7 +13,7 @@ _Last updated: 2026-12-04. Evidence links point to `runs/` (downloaded Kaggle ar
 | — review (04) | VERIFIED_COMPLETE (v1) | runs/review/v1/output/review/quality_report.md: all automatic targets met (small synthetic n); human adequacy pending |
 | 2 ML refactor into application modules | VERIFIED_COMPLETE | `techdoc.pipeline.finalize_document` shared by notebook 03 + `ml_engine` (Local/BatchArtifact/Remote providers, provenance); tests/test_ml_engine.py |
 | 3 Backend (G2) | VERIFIED_COMPLETE (batch provider) | reports/API_TEST_REPORT.md 16/16; live local inference unavailable on this laptop |
-| 4 Frontend | IN_PROGRESS | `frontend/` Next.js 16.5 scaffold, deps pinned and audited (0 vulnerabilities) |
+| 4 Frontend (G3) | VERIFIED_COMPLETE (batch provider) | `frontend/` Next.js 16.5; 7 screens; Playwright e2e 22/22 in Chrome (desktop + Pixel 7) against real backend; reports/FRONTEND_TEST_REPORT.md |
 | 5–10 | NOT_STARTED | |
 
 Known limitations: reports/known_ml_limitations.md.

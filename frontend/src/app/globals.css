@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Dark mode follows data-theme on <html> (set before paint by an inline script in layout.tsx). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ------------------------------------------------------------------ design tokens
+   Direction: editorial / academic. Warm paper neutrals, one ink-blue accent,
+   serif display + humanist sans, Devanagari set for comfortable reading. */
+:root {
+  --paper: #f8f7f3;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --ink: #1d1f24;
+  --ink-2: #3d4048;
+  --muted: #5e616a;
+  --line: #e2dfd7;
+  --line-strong: #cbc7bc;
+  --accent: #1f4f8f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6edf7;
+  --focus: #2f6fc6;
+  --warn: #7a4f00;
+  --warn-bg: #fbf1dc;
+  --warn-line: #e2b860;
+  --danger: #9f2a1f;
+  --danger-bg: #fbe9e6;
+  --ok: #1e6b3d;
+  --ok-bg: #e5f3ea;
+  --hl: rgba(31, 79, 143, 0.14);
+  --hl-line: #1f4f8f;
+  --shadow: 0 1px 2px rgba(29, 31, 36, 0.06), 0 4px 16px rgba(29, 31, 36, 0.05);
+}
+
+[data-theme="dark"] {
+  --paper: #15171b;
+  --surface: #1c1f25;
+  --surface-2: #23272f;
+  --ink: #e9e7e2;
+  --ink-2: #cfccc5;
+  --muted: #a3a6ae;
+  --line: #2e323b;
+  --line-strong: #444955;
+  --accent: #8db3e8;
+  --accent-ink: #10131a;
+  --accent-soft: #1f2b3d;
+  --focus: #9cc0f2;
+  --warn: #f0c46a;
+  --warn-bg: #2d2516;
+  --warn-line: #8a6a2a;
+  --danger: #f0a39a;
+  --danger-bg: #351c1a;
+  --ok: #8fd3a8;
+  --ok-bg: #16291e;
+  --hl: rgba(141, 179, 232, 0.18);
+  --hl-line: #8db3e8;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-hl: var(--hl);
+  --color-hl-line: var(--hl-line);
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-hindi: var(--font-noto-deva), "Nirmala UI", "Mangal", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-soft: var(--shadow);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--hl);
+}
+
+/* Hindi reading text: Devanagari needs more leading than Latin; never break inside conjuncts. */
+.hindi {
+  font-family: var(--font-hindi);
+  font-size: 1.0625rem;
+  line-height: 1.95;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+
+/* Long display equations scroll horizontally instead of overflowing narrow panels. */
+.math-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+.math-display .katex-display {
+  margin: 0.25rem 0;
+}
+.math-error {
+  font-family: var(--font-mono);
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
