@@ -46,8 +46,21 @@ def load_state() -> dict:
     return json.loads(STATE.read_text(encoding="utf-8")) if STATE.is_file() else {}
 
 
-def save_state(s: dict):
-    STATE.write_text(json.dumps(s, indent=2, ensure_ascii=False), encoding="utf-8")
+_TOUCHED: set[str] = set()
+
+
+def save_state(s: dict, stage: str | None = None):
+    """Read-modify-write only the stages this process changed, so concurrent orchestrator
+    processes (e.g. parser on CPU + translation on GPU) never clobber each other's records."""
+    if stage:
+        _TOUCHED.add(stage)
+    disk = load_state()
+    for k in _TOUCHED:
+        if k in s:
+            disk[k] = s[k]
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(disk, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(STATE)
 
 
 def run_tests() -> bool:
@@ -95,11 +108,20 @@ def submit(stage: str, state: dict, force=False) -> bool:
         print(f"[{stage}] not submitting: {why}")
         return False
     acc = SETTINGS["gpu_accelerator"] if info["gpu"] else None
-    version = kc.push(Path(info["path"]), accelerator=acc)
+    try:
+        version = kc.push(Path(info["path"]), accelerator=acc)
+    except kc.KaggleCLIError as e:
+        # e.g. "Maximum batch GPU session count of 2 reached": a platform concurrency limit,
+        # not a code defect — record it and stop; never loop-retry against the limit.
+        cat = "gpu_quota" if "session count" in str(e) or "quota" in str(e).lower() else "invalid_metadata"
+        print(f"[{stage}] push refused by Kaggle ({cat}): {str(e)[-200:]}")
+        st.setdefault("push_refusals", []).append({"at": now(), "category": cat, "message": str(e)[-300:]})
+        save_state(state, stage)
+        return False
     st.update(slug=info["slug"], status="running")
     st["attempts"].append({"version": version, "sha256": info["sha256"], "revision": info["revision"],
                            "accelerator": acc or "cpu", "submitted": now(), "status": "running", "why": why})
-    save_state(state)
+    save_state(state, stage)
     print(f"[{stage}] pushed {info['slug']} v{version} ({acc or 'cpu'}) — {why}")
     return True
 
@@ -135,7 +157,7 @@ def collect(stage: str, state: dict, final_status: str | None = None):
     else:
         att["error"] = log_analyzer.classify(text)
         att["status"] = st["status"] = "failed"
-    save_state(state)
+    save_state(state, stage)
     print(f"[{stage}] v{att['version']} {status} -> {att['status']}"
           + (f" | {att['error']['category']}: {att['error']['signature']}" if att.get("error") else ""))
     return att

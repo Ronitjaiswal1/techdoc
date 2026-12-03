@@ -1,7 +1,7 @@
 {
   "parser": {
     "slug": "ronitjaiswal01/techdoc-01-document-parser",
-    "status": "verified",
+    "status": "running",
     "attempts": [
       {
         "version": 1,
@@ -38,6 +38,15 @@
             "failed_docs": []
           }
         }
+      },
+      {
+        "version": 4,
+        "sha256": "bd61d948a69ac2befd1898ef67607910b57a13f279887a3cc8aa43c4792906ea",
+        "revision": "84939f3-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T19:41:16+00:00",
+        "status": "running",
+        "why": "previous attempt did not fail"
       }
     ]
   },
