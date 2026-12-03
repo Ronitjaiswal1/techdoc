@@ -1,10 +1,13 @@
-"""Leased worker: takes one queued task at a time and runs it through the first eligible provider.
+"""Leased worker: claims one queued task at a time and runs it through the first eligible provider.
 
 Outcomes
-  completed / partial  - provider produced a schema-valid result (status from the document itself)
-  awaiting_batch       - no live provider is available and no precomputed result exists for this
-                         exact image; it is NOT faked: the task states that a batch run is required
-  failed               - provider error (category recorded); retried via lease expiry up to max_attempts
+  completed / partial  provider produced a schema-valid result (status taken from the document)
+  failed               actionable error recorded (category + message).  ``no_live_provider``: no live
+                       inference is available here and no precomputed batch result exists for this
+                       exact image -- nothing is fabricated; the image needs a batch run
+  cancelled            user cancelled; honoured immediately when queued, else at the next real stage
+                       boundary (a running PP-StructureV3 call cannot be interrupted)
+Crash recovery: a lost worker's lease expires and the task is claimed again (bounded by max_attempts).
 Run standalone:  python -m techdoc_api.worker
 """
 from __future__ import annotations
@@ -24,6 +27,10 @@ from .db import DB
 from .storage import LocalStorage
 
 log = logging.getLogger("techdoc.worker")
+
+
+class TaskCancelled(Exception):
+    pass
 
 
 def build_providers(s: Settings) -> list[InferenceProvider]:
@@ -58,6 +65,7 @@ class Worker:
         self.providers = providers if providers is not None else build_providers(s)
         self.owner = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
         self._stop = threading.Event()
+        self._last_cleanup = 0.0
 
     def process_one(self) -> bool:
         task = self.db.lease_next(self.owner, self.s.lease_sec, self.s.max_attempts)
@@ -69,8 +77,7 @@ class Worker:
         def heartbeat():
             while not hb_stop.wait(max(5, self.s.lease_sec // 3)):
                 self.db.heartbeat(tid, self.owner, self.s.lease_sec)
-        hb = threading.Thread(target=heartbeat, daemon=True)
-        hb.start()
+        threading.Thread(target=heartbeat, daemon=True).start()
         try:
             self._run(task)
         finally:
@@ -78,44 +85,79 @@ class Worker:
         return True
 
     def _run(self, task: dict) -> None:
-        tid = task["id"]
+        tid, attempt = task["id"], task["attempts"]
         image = self.storage.upload_path(task["image_path"])
         out_dir = self.storage.result_dir(tid)
+
+        def progress(stage: str, state: str, info: dict) -> None:
+            self.db.stage(tid, attempt, stage, state, info)
+            if self.db.cancel_requested(tid):
+                raise TaskCancelled()
+
         reasons: list[str] = []
         res = provider = None
         remaining = list(self.providers)
-        while remaining:
-            provider = select_provider(remaining, task["image_sha256"])
-            if provider is None:
-                break
-            remaining = remaining[remaining.index(provider) + 1:]
-            self.storage.clear_result(tid)
-            try:
-                res = provider.run(image, out_dir, tid)
-                break
-            except (ProviderUnavailable, NotInBatchIndex) as e:  # e.g. engines fail to load: try the next provider
-                reasons.append(f"{provider.name}: {e}")
-                provider = None
-            except Exception as e:  # inference/validation error: record, never fabricate a result
-                log.exception("task %s failed", tid)
+        try:
+            progress("select_provider", "running", {})
+            while remaining:
+                provider = select_provider(remaining, task["image_sha256"])
+                if provider is None:
+                    break
+                remaining = remaining[remaining.index(provider) + 1:]
                 self.storage.clear_result(tid)
-                self.db.finish(tid, self.owner, "failed", provider=provider.name, error_category="inference_error",
-                               error_message=f"{type(e).__name__}: {str(e)[:400]}")
-                return
+                try:
+                    res = provider.run(image, out_dir, tid, progress=progress)
+                    break
+                except (ProviderUnavailable, NotInBatchIndex) as e:  # engines fail to load etc.: next provider
+                    reasons.append(f"{provider.name}: {e}")
+                    provider = None
+            progress("select_provider", "done", {"provider": provider.name if provider else None})
+        except TaskCancelled:
+            self.storage.clear_result(tid)
+            self.db.finish(tid, self.owner, "cancelled", provider=provider.name if provider else None,
+                           error_category="cancelled", error_message="cancelled by user")
+            return
+        except Exception as e:  # inference/validation error: record it, never fabricate a result
+            log.exception("task %s failed", tid)
+            self.storage.clear_result(tid)
+            self.db.finish(tid, self.owner, "failed", provider=provider.name if provider else None,
+                           error_category="inference_error", error_message=f"{type(e).__name__}: {str(e)[:400]}")
+            return
         if res is None:
             reasons += [f"{p.name}: {p.status().reason}" for p in self.providers
                         if not any(r.startswith(p.name + ":") for r in reasons)]
-            self.db.finish(tid, self.owner, "awaiting_batch", error_category="no_live_provider",
-                           error_message="No live inference provider is available and no precomputed result exists for "
-                                         f"this image; it needs a batch run. ({'; '.join(reasons) or 'no providers configured'})"[:900])
+            self.db.finish(tid, self.owner, "failed", error_category="no_live_provider",
+                           error_message=("No live inference provider is available on this server and no precomputed "
+                                          "batch result exists for this exact image. It needs a batch run (Kaggle) or a "
+                                          f"configured live provider. Details: {'; '.join(reasons) or 'no providers configured'}")[:900])
             return
         self.db.add_assets(tid, asset_items(res.doc))
-        status = res.doc["status"] if res.doc["status"] in ("completed", "partial", "failed") else "partial"
-        self.db.finish(tid, self.owner, status, provider=provider.name, live=res.provenance.live)
+        doc_status = res.doc["status"]
+        status = doc_status if doc_status in ("completed", "partial", "failed") else "partial"
+        self.db.finish(tid, self.owner, status, provider=provider.name, live=res.provenance.live,
+                       result_status=doc_status, model_versions=res.doc.get("model_versions"),
+                       error_category="result_failed" if status == "failed" else None,
+                       error_message="the pipeline produced a result marked failed; see document warnings"
+                       if status == "failed" else None)
+
+    def cleanup(self) -> int:
+        """Retention: delete terminal tasks (records + files) older than ``retention_days``."""
+        if self.s.retention_days <= 0:
+            return 0
+        n = 0
+        for tid in self.db.expired(self.s.retention_days):
+            t = self.db.get(tid)
+            self.storage.delete_task(tid, t["image_path"] if t else None)
+            self.db.delete(tid)
+            n += 1
+        return n
 
     def loop(self, idle_sec: float = 1.0) -> None:
         while not self._stop.is_set():
             try:
+                if time.monotonic() - self._last_cleanup > 3600:
+                    self._last_cleanup = time.monotonic()
+                    self.cleanup()
                 busy = self.process_one()
             except Exception:
                 log.exception("worker iteration failed")
@@ -130,7 +172,7 @@ class Worker:
 def main():
     logging.basicConfig(level=logging.INFO)
     s = Settings()
-    Worker(s, DB(s.data_dir / "techdoc.sqlite3"), LocalStorage(s.data_dir)).loop()
+    Worker(s, DB(s.db_url or s.data_dir / "techdoc.sqlite3"), LocalStorage(s.data_dir)).loop()
 
 
 if __name__ == "__main__":

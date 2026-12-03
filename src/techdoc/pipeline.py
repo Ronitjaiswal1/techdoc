@@ -140,18 +140,26 @@ def load_glossary() -> dict:
 
 def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_meta: dict,
                       placeholder_style: str = "url", glossary: Optional[dict] = None,
-                      sri: Optional[dict] = None, init_sec: Optional[float] = None) -> tuple[dict, dict, dict]:
+                      sri: Optional[dict] = None, init_sec: Optional[float] = None,
+                      progress=None) -> tuple[dict, dict, dict]:
     """Parsed document (stage=parsed, crops already in ``out_dir``) -> translated, validated,
     reconstructed document.  Writes result.json, document.md/html, translation_checks.json and
     review_template.json into ``out_dir``.
 
     Returns (doc, translation check details, record).  Shared by notebook 03 and ml_engine.
+    ``progress(stage, state, info)`` reports real stage boundaries (translation per text block).
     """
+    def report(stage, state, **info):
+        if progress:
+            progress(stage, state, info)
     from . import reconstruct
     from .translation import translate_document
     schema.validate_document(doc)  # contract check on the handoff
     t = time.perf_counter()
-    details = translate_document(doc, translate_batch, glossary=glossary, placeholder_style=placeholder_style)
+    report("translation", "running", done=0, total=None)
+    details = translate_document(doc, translate_batch, glossary=glossary, placeholder_style=placeholder_style,
+                                 progress=lambda d, n: report("translation", "running", done=d, total=n))
+    report("translation", "done")
     doc["metrics"]["translation_sec"] = time.perf_counter() - t
     doc["metrics"]["translation_model_init_sec"] = init_sec
     for b in doc["blocks"]:
@@ -161,6 +169,7 @@ def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_
             b["warnings"].append("translation unavailable; English source shown")
     doc["model_versions"]["translation"] = dict(translation_meta, placeholder_style=placeholder_style)
     doc["stage"] = "reconstructed"
+    report("reconstruction", "running")
     t = time.perf_counter()
     doc["status"] = schema.decide_status(doc)
     kw = {"sri": sri} if sri else {}
@@ -169,6 +178,8 @@ def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_
     if info["missing_assets"]:
         doc["warnings"].append(f"missing assets: {info['missing_assets']}")
         doc["status"] = "failed"
+    report("reconstruction", "done")
+    report("validation", "running")
     m = doc["metrics"]
     parts = [m.get("preprocessing_sec"), m.get("parse_combined_sec"), m["translation_sec"], m["reconstruction_sec"]]
     m["total_latency_sec"] = sum(x for x in parts if x is not None)
@@ -185,6 +196,7 @@ def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_
                "formula_correct": None, "figure_correct": None, "notes": None} for b in doc["blocks"]]
     (out_dir / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
     kept, total = math_preservation(doc)
+    report("validation", "done")
     methods = [b.get("translation_method") for b in doc["blocks"] if b["type"] == "text"]
     rec = dict(doc_id=out_dir.name, status=doc["status"], blocks=len(doc["blocks"]),
                warnings=len(doc["warnings"]) + sum(len(b["warnings"]) for b in doc["blocks"]),

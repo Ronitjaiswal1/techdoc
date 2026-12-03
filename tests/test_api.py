@@ -43,6 +43,10 @@ def test_full_lifecycle_with_live_provider(tmp_path):
         assert app.state.runtime["worker"].process_one()
         st = c.get(f"/api/v1/status/{tid}").json()
         assert st["status"] in ("completed", "partial") and st["provider"] == "local" and st["live"] is True
+        names = [x["name"] for x in st["stages"] if x["state"] == "done"]
+        for n in ["upload", "parse", "translation", "reconstruction", "validation"]:
+            assert n in names, names
+        assert st["progress"]["percent"] == 100.0 and st["attempt_history"][0]["outcome"] == st["status"]
         res = c.get(f"/api/v1/results/{tid}").json()
         assert res["provenance"]["live"] is True and res["document"]["task_id"] == tid
         crop = next(b["source_asset"] for b in res["document"]["blocks"])
@@ -50,20 +54,29 @@ def test_full_lifecycle_with_live_provider(tmp_path):
         a = c.get(url)
         assert a.status_code == 200 and a.headers["content-type"] == "image/png"
         assert a.headers["x-content-type-options"] == "nosniff"
-        z = zipfile.ZipFile(io.BytesIO(c.get(f"/api/v1/download/{tid}?format=zip").content))
+        z = zipfile.ZipFile(io.BytesIO(c.get(f"/api/v1/results/{tid}/download?format=zip").content))
         assert {"result.json", "document.html", "provenance.json"} <= set(z.namelist())
-        h = c.get(f"/api/v1/download/{tid}?format=html")
+        h = c.get(f"/api/v1/results/{tid}/download?format=html")
         assert h.status_code == 200 and "attachment" in h.headers["content-disposition"]
-        assert c.get(f"/api/v1/download/{tid}?format=exe").status_code == 422
+        assert c.get(f"/api/v1/results/{tid}/download?format=exe").status_code == 422
+        # asset ids are scoped to their task
+        other = upload(c).json()["task_id"]
+        assert c.get(url.replace(tid, other)).status_code == 404
+        # recent documents: only the ids the client already holds
+        assert [x["task_id"] for x in c.get(f"/api/v1/tasks?ids={tid},{'f'*32}").json()["tasks"]] == [tid]
+        assert c.delete(f"/api/v1/tasks/{other}").status_code == 409        # still queued
+        assert c.delete(f"/api/v1/tasks/{tid}").status_code == 204
+        assert c.get(f"/api/v1/status/{tid}").status_code == 404 and c.get(url).status_code == 404
 
 
-def test_no_live_provider_means_awaiting_batch_not_fake(tmp_path):
+def test_no_live_provider_fails_with_actionable_error_not_fake(tmp_path):
     app, client = make_client(tmp_path, [LocalProvider(model_dir=tmp_path)])  # stack not installed here
     with client as c:
         tid = upload(c).json()["task_id"]
         app.state.runtime["worker"].process_one()
         st = c.get(f"/api/v1/status/{tid}").json()
-        assert st["status"] == "awaiting_batch" and st["error"]["category"] == "no_live_provider"
+        assert st["status"] == "failed" and st["error"]["category"] == "no_live_provider"
+        assert "batch run" in st["error"]["message"]
         assert c.get(f"/api/v1/results/{tid}").status_code == 409
         rd = c.get("/ready").json()
         assert rd["ready"] is True and rd["live_inference_available"] is False
@@ -82,6 +95,67 @@ def test_batch_provider_result_is_labelled_not_live(tmp_path):
         st = c.get(f"/api/v1/status/{tid}").json()
         assert st["provider"] == "batch_artifact" and st["live"] is False
         assert "NOT live" in c.get(f"/api/v1/results/{tid}").json()["provenance"]["note"]
+
+
+def test_webp_accepted_and_normalised(tmp_path):
+    app, client = make_client(tmp_path, [_local(tmp_path)])
+    buf = io.BytesIO(); page_img().save(buf, "WEBP")
+    with client as c:
+        r = c.post("/api/v1/translate-image", files={"file": ("p.webp", buf.getvalue(), "image/webp")})
+        assert r.status_code == 202
+        tid = r.json()["task_id"]
+        app.state.runtime["worker"].process_one()
+        st = c.get(f"/api/v1/status/{tid}").json()
+        assert st["input"]["content_type"] == "image/webp" and st["status"] in ("completed", "partial")
+
+
+def test_cancel_queued_and_running(tmp_path):
+    app, client = make_client(tmp_path, [_local(tmp_path)])
+    with client as c:
+        t1 = upload(c).json()["task_id"]
+        assert c.post(f"/api/v1/tasks/{t1}/cancel").json()["result"] == "cancelled"
+        assert c.get(f"/api/v1/status/{t1}").json()["status"] == "cancelled"
+        assert app.state.runtime["worker"].process_one() is False                  # nothing left to claim
+        t2 = upload(c).json()["task_id"]
+        db = app.state.runtime["db"]
+        orig = db.stage
+        def stage_then_cancel(tid, attempt, name, st, info=None):
+            orig(tid, attempt, name, st, info)
+            if name == "parse" and st == "done":
+                db.request_cancel(tid)                                               # user cancels mid-run
+        db.stage = stage_then_cancel
+        app.state.runtime["worker"].process_one()
+        st = c.get(f"/api/v1/status/{t2}").json()
+        assert st["status"] == "cancelled" and "translation" not in [x["name"] for x in st["stages"] if x["state"] == "done"]
+        assert c.get(f"/api/v1/results/{t2}").status_code == 409
+
+
+def test_worker_restart_keeps_queued_jobs(tmp_path):
+    app, client = make_client(tmp_path, [_local(tmp_path)])
+    with client as c:
+        tid = upload(c).json()["task_id"]
+    # a new process (new app, same data dir) still sees and processes the queued job
+    app2, client2 = make_client(tmp_path, [_local(tmp_path)])
+    with client2 as c2:
+        assert c2.get(f"/api/v1/status/{tid}").json()["status"] == "queued"
+        assert app2.state.runtime["worker"].process_one()
+        assert c2.get(f"/api/v1/status/{tid}").json()["status"] in ("completed", "partial")
+
+
+def test_retention_cleanup_deletes_old_terminal_tasks(tmp_path):
+    app, client = make_client(tmp_path, [_local(tmp_path)], retention_days=1)
+    with client as c:
+        tid = upload(c).json()["task_id"]
+        w = app.state.runtime["worker"]; w.process_one()
+        assert w.cleanup() == 0
+        db = app.state.runtime["db"]
+        import sqlalchemy as sa
+        from techdoc_api.db import tasks
+        with db.engine.begin() as conn:
+            conn.execute(tasks.update().where(tasks.c.id == tid).values(finished_at="2000-01-01T00:00:00+00:00"))
+        assert w.cleanup() == 1
+        assert c.get(f"/api/v1/status/{tid}").status_code == 404
+        assert not app.state.runtime["storage"].result_dir(tid).exists()
 
 
 @pytest.mark.parametrize("data,code", [
@@ -144,3 +218,4 @@ def test_expired_lease_is_retaken_then_failed_after_max_attempts(tmp_path):
     assert db.lease_next("w3", lease_sec=60, max_attempts=2) is None            # budget exhausted
     t = db.get(tid)
     assert t["status"] == "failed" and t["error_category"] == "lease_expired"
+    assert [a["outcome"] for a in db.attempts_for(tid)] == ["lease_expired", "lease_expired"]

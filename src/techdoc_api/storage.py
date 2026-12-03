@@ -11,6 +11,7 @@ from typing import Protocol
 
 class Storage(Protocol):
     def save_upload(self, task_id: str, data: bytes, ext: str) -> str: ...
+    def delete_task(self, task_id: str, upload_ref: str | None) -> None: ...
     def upload_path(self, ref: str) -> Path: ...
     def result_dir(self, task_id: str) -> Path: ...
     def resolve_result_file(self, task_id: str, rel: str) -> Path: ...
@@ -19,10 +20,12 @@ class Storage(Protocol):
 
 
 class LocalStorage:
+    """Layout:  uploads/ (inputs)  ·  results/<task>/ (outputs)  ·  tmp/ (intermediate, cleaned)."""
+
     def __init__(self, root: Path):
         self.root = Path(root).resolve()
-        (self.root / "uploads").mkdir(parents=True, exist_ok=True)
-        (self.root / "results").mkdir(parents=True, exist_ok=True)
+        for d in ("uploads", "results", "tmp"):
+            (self.root / d).mkdir(parents=True, exist_ok=True)
 
     def save_upload(self, task_id: str, data: bytes, ext: str) -> str:
         assert task_id.isalnum() and ext in ("png", "jpg")
@@ -55,6 +58,14 @@ class LocalStorage:
                 if p.is_file() and not p.is_symlink():
                     z.write(p, p.relative_to(base).as_posix())
         return buf.getvalue()
+
+    def delete_task(self, task_id: str, upload_ref: str | None) -> None:
+        self.clear_result(task_id)
+        if upload_ref:
+            try:
+                self.upload_path(upload_ref).unlink(missing_ok=True)
+            except FileNotFoundError:
+                pass
 
     def clear_result(self, task_id: str) -> None:
         shutil.rmtree(self.result_dir(task_id), ignore_errors=True)

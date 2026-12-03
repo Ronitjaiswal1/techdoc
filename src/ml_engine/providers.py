@@ -27,6 +27,13 @@ class NotInBatchIndex(ProviderUnavailable):
     """BatchArtifactProvider has no precomputed result for this exact input file."""
 
 
+Progress = Callable[[str, str, dict], None]
+
+
+def _noop(stage: str, state: str, info: dict) -> None:
+    pass
+
+
 @dataclass
 class ProviderStatus:
     name: str
@@ -82,7 +89,9 @@ class InferenceProvider:
     def status(self) -> ProviderStatus:  # cheap; safe to call from /ready
         raise NotImplementedError
 
-    def run(self, image: Path, out_dir: Path, job_id: str) -> JobOutput:
+    def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
+        """``progress(stage, state, info)`` is called at real stage boundaries; it may raise to
+        abort (e.g. cancellation), which propagates to the caller."""
         raise NotImplementedError
 
 
@@ -157,7 +166,10 @@ class LocalProvider(InferenceProvider):
             return ProviderStatus(self.name, False, True, f"import probe failed: {last}")
         return ProviderStatus(self.name, True, True, "import probe ok", st.details)
 
-    def run(self, image: Path, out_dir: Path, job_id: str) -> JobOutput:
+    STAGES = ("parse", "translation", "reconstruction", "validation")
+
+    def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
+        progress = progress or _noop
         st = self.status()
         if not st.available:
             raise ProviderUnavailable(st.reason)
@@ -174,14 +186,17 @@ class LocalProvider(InferenceProvider):
             engine, versions, init_sec, bench = self._parser
             translate_batch, meta, tr_init = self._translator
             pc = self.config.get("parser", {})
+            # preprocessing + layout + text OCR + formula OCR are one PP-StructureV3 call: one stage
+            progress("parse", "running", {})
             doc, _ = pipeline.parse_page(engine, Path(image), out_dir, versions=versions, init_sec=init_sec, bench=bench,
                                          min_long_side=pc.get("min_long_side", 1400),
                                          order_strategy=pc.get("order_strategy", "parser"), task_id=job_id,
                                          gt_dir=out_dir)
+            progress("parse", "done", {"blocks": len(doc["blocks"])})
             style = self.config.get("translation", {}).get("placeholder_style", "url")
             doc, _, _ = pipeline.finalize_document(doc, translate_batch, out_dir, translation_meta=meta,
                                                    placeholder_style=style, glossary=pipeline.load_glossary(),
-                                                   sri=self.sri, init_sec=tr_init)
+                                                   sri=self.sri, init_sec=tr_init, progress=progress)
         prov = Provenance(self.name, True, f"local:{self.device}", sha256_file(Path(image)), doc["model_versions"],
                           "live inference on the submitted image", _now())
         return _finish(doc, out_dir, prov)
@@ -215,19 +230,25 @@ class BatchArtifactProvider(InferenceProvider):
     def lookup(self, sha256: str) -> Optional[str]:
         return self.index.get(sha256)
 
-    def run(self, image: Path, out_dir: Path, job_id: str) -> JobOutput:
+    STAGES = ("import",)
+
+    def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
+        progress = progress or _noop
         sha = sha256_file(Path(image))
         doc_id = self.lookup(sha)
         if doc_id is None:
             raise NotInBatchIndex("no precomputed result for this image; it must be processed by a batch run "
                                   "(Kaggle) or a live provider")
         out_dir = Path(out_dir)
+        progress("import", "running", {"document": doc_id})
         shutil.copytree(self._results[doc_id], out_dir, dirs_exist_ok=True)
         doc = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
         prov = Provenance(self.name, False, self.source_label, sha, doc.get("model_versions", {}),
                           f"precomputed by {self.source_label} for document '{doc_id}' (byte-identical input); "
                           "NOT live inference on this upload; timings are those of the batch run", _now())
-        return _finish(doc, out_dir, prov)
+        out = _finish(doc, out_dir, prov)
+        progress("import", "done", {"document": doc_id})
+        return out
 
 
 # ----------------------------------------------------------------------------- remote
@@ -264,11 +285,15 @@ class RemoteProvider(InferenceProvider):
         return ProviderStatus(self.name, ok, True, "healthy" if ok else f"unhealthy (HTTP {r.status_code})",
                               {"url": self.base_url})
 
-    def run(self, image: Path, out_dir: Path, job_id: str) -> JobOutput:
+    STAGES = ("remote",)
+
+    def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
+        progress = progress or _noop
         if not self.base_url:
             raise ProviderUnavailable("remote provider not configured")
         import httpx
         image = Path(image)
+        progress("remote", "running", {})
         with open(image, "rb") as f:
             try:
                 r = httpx.post(f"{self.base_url}/v1/process", files={"file": (image.name, f, "application/octet-stream")},
@@ -284,7 +309,9 @@ class RemoteProvider(InferenceProvider):
         doc = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
         prov = Provenance(self.name, True, f"remote:{self.base_url}", sha256_file(image), doc.get("model_versions", {}),
                           "live inference by the remote server", _now())
-        return _finish(doc, out_dir, prov)
+        out = _finish(doc, out_dir, prov)
+        progress("remote", "done", {})
+        return out
 
 
 def safe_extract(blob: bytes, out_dir: Path, max_files: int, max_bytes: int) -> None:

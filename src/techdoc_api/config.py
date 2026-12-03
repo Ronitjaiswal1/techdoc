@@ -32,6 +32,8 @@ class Settings:
     run_worker: bool = field(default_factory=lambda: _env("RUN_WORKER", "1") == "1")  # in-process worker thread
     api_key: str | None = field(default_factory=lambda: _env("API_KEY"))  # optional shared key (X-API-Key)
     cors_origins: list[str] = field(default_factory=lambda: [o for o in _env("CORS_ORIGINS", "http://localhost:3000").split(",") if o])
+    db_url: str | None = field(default_factory=lambda: _env("DB_URL"))  # e.g. postgresql+psycopg://...; default SQLite in data_dir
+    retention_days: float = field(default_factory=lambda: float(_env("RETENTION_DAYS", 7)))  # 0 = keep forever
     rate_per_min: int = field(default_factory=lambda: int(_env("RATE_PER_MIN", 30)))  # uploads per client IP per minute
 
     @property

@@ -91,15 +91,20 @@ class IndicTrans2Translator:
 
 
 def translate_document(doc: dict, translate_batch, *, glossary: Optional[dict] = None,
-                       placeholder_style: str = "url") -> dict:
-    """Translate every text block in-place. Returns per-block check details."""
+                       placeholder_style: str = "url", progress=None) -> dict:
+    """Translate every text block in-place. Returns per-block check details.
+
+    ``progress(done, total)`` is called after each text block (real work done, not time)."""
     details = {}
-    for b in doc["blocks"]:
-        if b["type"] != "text":
-            continue
+    texts = [b for b in doc["blocks"] if b["type"] == "text"]
+    for i, b in enumerate(texts):
+        if progress:
+            progress(i, len(texts))
         r = translate_text(b["source_text"], translate_batch, style=placeholder_style, glossary=glossary)
         b["translated_text"] = r.text
         b["translation_method"] = r.method
         b["warnings"].extend(r.warnings)
         details[b["block_id"]] = r.checks
+    if progress:
+        progress(len(texts), len(texts))
     return details
