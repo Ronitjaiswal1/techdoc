@@ -11,3 +11,4 @@ access_token.txt
 runs/*/raw_download/
 *.zip
 runs/
+vendor/katex/package/

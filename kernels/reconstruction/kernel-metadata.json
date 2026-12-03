@@ -1,0 +1,20 @@
+{
+  "id": "ronitjaiswal01/techdoc-03-mvp-reconstruction",
+  "title": "techdoc-03-mvp-reconstruction",
+  "code_file": "techdoc-03-mvp-reconstruction.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ronitjaiswal01/techdoc-samples"
+  ],
+  "kernel_sources": [
+    "ronitjaiswal01/techdoc-01-document-parser",
+    "ronitjaiswal01/techdoc-02-translation-smoke"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

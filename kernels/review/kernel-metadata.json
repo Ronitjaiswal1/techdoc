@@ -1,0 +1,19 @@
+{
+  "id": "ronitjaiswal01/techdoc-04-quality-review",
+  "title": "techdoc-04-quality-review",
+  "code_file": "techdoc-04-quality-review.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ronitjaiswal01/techdoc-samples"
+  ],
+  "kernel_sources": [
+    "ronitjaiswal01/techdoc-03-mvp-reconstruction"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

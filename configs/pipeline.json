@@ -24,13 +24,51 @@
     "hf_secret_name": "HF_TOKEN"
   },
   "kernels": {
-    "parser": {"slug": "techdoc-01-document-parser", "source": "01_document_parser.py", "gpu": false,
-                "datasets": ["samples"], "kernels": []},
-    "translation": {"slug": "techdoc-02-translation-smoke", "source": "02_translation_smoke.py", "gpu": true,
-                     "datasets": [], "kernels": []},
-    "reconstruction": {"slug": "techdoc-03-mvp-reconstruction", "source": "03_mvp_reconstruction.py", "gpu": true,
-                        "datasets": ["samples"], "kernels": ["parser"]},
-    "review": {"slug": "techdoc-04-quality-review", "source": "04_quality_review.py", "gpu": false,
-                "datasets": ["samples"], "kernels": ["reconstruction"]}
+    "parser": {
+      "slug": "techdoc-01-document-parser",
+      "source": "01_document_parser.py",
+      "gpu": false,
+      "datasets": [
+        "samples"
+      ],
+      "kernels": []
+    },
+    "translation": {
+      "slug": "techdoc-02-translation-smoke",
+      "source": "02_translation_smoke.py",
+      "gpu": true,
+      "datasets": [],
+      "kernels": []
+    },
+    "reconstruction": {
+      "slug": "techdoc-03-mvp-reconstruction",
+      "source": "03_mvp_reconstruction.py",
+      "gpu": true,
+      "datasets": [
+        "samples"
+      ],
+      "kernels": [
+        "parser",
+        "translation"
+      ]
+    },
+    "review": {
+      "slug": "techdoc-04-quality-review",
+      "source": "04_quality_review.py",
+      "gpu": false,
+      "datasets": [
+        "samples"
+      ],
+      "kernels": [
+        "reconstruction"
+      ]
+    }
+  },
+  "katex": {
+    "version": "0.16.22",
+    "sri": {
+      "katex.min.css": "sha384-5TcZemv2l/9On385z///+d7MSYlvIEw9FuZTIdZ14vJLqWphw7e7ZPuOiCHJcFCP",
+      "katex.min.js": "sha384-cMkvdD8LoxVzGF/RPUKAcvmm49FQ0oxwDF3BGKtDXcEc+T1b2N+teh/OJfpU0jr6"
+    }
   }
 }

@@ -46,7 +46,8 @@ class IndicTrans2Translator:
             model_name, trust_remote_code=True, token=token,
             torch_dtype=torch.float16 if self.fp16 else torch.float32)
         self.model = model.to(self.device).eval()
-        self.ip = _import_indic_processor()(inference=True)
+        self._ip_cls = _import_indic_processor()
+        self.ip = None
         self.init_sec = time.perf_counter() - t
         self.model_name = model_name
         self.calls = 0
@@ -54,6 +55,11 @@ class IndicTrans2Translator:
 
     def _generate(self, batch: list[str]) -> list[str]:
         torch = self.torch
+        # IndicProcessor keeps placeholder maps in a FIFO queue filled by preprocess and
+        # drained by postprocess; an exception in between would desynchronise a shared
+        # instance and restore the WRONG placeholders in later sentences.  A fresh
+        # processor per batch makes every batch self-contained.
+        self.ip = self._ip_cls(inference=True)
         pre = self.ip.preprocess_batch(batch, src_lang=SRC_LANG, tgt_lang=TGT_LANG)
         enc = self.tokenizer(pre, truncation=False, padding="longest", return_tensors="pt",
                              return_attention_mask=True)
@@ -78,7 +84,7 @@ class IndicTrans2Translator:
             except TruncationError:
                 if len(batch) == 1:
                     raise
-                out.extend(self._generate([s]) [0] for s in batch)  # isolate the long one
+                out.extend(self._generate([s])[0] for s in batch)  # isolate the long one
             self.calls += 1
         self.sentences += len(sentences)
         return out

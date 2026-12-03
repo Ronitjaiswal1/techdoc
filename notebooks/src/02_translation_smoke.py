@@ -45,12 +45,23 @@ def hf_token():
     return tok
 
 TOKEN = hf_token()
-tr = IndicTrans2Translator(tc["model"], token=TOKEN, num_beams=tc["num_beams"], batch_size=tc["batch_size"],
-                           max_input_tokens=tc["max_input_tokens"], max_new_tokens=tc["max_new_tokens"])
+# Snapshot the exact checkpoint into this (private) notebook's output so notebook 03 can load
+# it via kernel_sources without needing the secret. MIT-licensed; LICENSE file kept.
+from huggingface_hub import snapshot_download
+SNAP = ROOT / "model_snapshot"
+t = time.perf_counter()
+snapshot_download(tc["model"], local_dir=str(SNAP), token=TOKEN,
+                  allow_patterns=["*.json", "*.py", "*.safetensors", "model.SRC", "model.TGT", "LICENSE", "README.md"])
+from huggingface_hub import HfApi
+model_sha = HfApi().model_info(tc["model"], token=TOKEN).sha
+(SNAP / "SNAPSHOT_INFO.json").write_text(json.dumps({"repo": tc["model"], "sha": model_sha}), encoding="utf-8")
+print(f"snapshot {model_sha} in {time.perf_counter() - t:.0f}s:", sorted(p.name for p in SNAP.iterdir()))
 del TOKEN
+tr = IndicTrans2Translator(str(SNAP), num_beams=tc["num_beams"], batch_size=tc["batch_size"],
+                           max_input_tokens=tc["max_input_tokens"], max_new_tokens=tc["max_new_tokens"])
 env = {"python": platform.python_version(), "torch": torch.__version__, "transformers": transformers.__version__,
        "device": tr.device, "fp16": tr.fp16, "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
-       "model": tc["model"], "init_sec": round(tr.init_sec, 2)}
+       "model": tc["model"], "model_revision": model_sha, "init_sec": round(tr.init_sec, 2)}
 print(env)
 
 # %%

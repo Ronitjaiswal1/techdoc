@@ -1,0 +1,31 @@
+# PROGRESS
+
+Live log of the build-out (newest last). Statuses: ✅ verified · 🟡 in progress · ⛔ blocked · ⏳ pending.
+
+## Plan / agent lanes
+| lane | scope | status |
+|---|---|---|
+| A — parsing/CV | `techdoc.layout`, notebook 01, PP-StructureV3 on Kaggle CPU | 🟡 first real run on Kaggle |
+| B — NLP/translation | `techdoc.protect`, `techdoc.translation`, notebook 02 on T4 | ⛔ waiting for HF_TOKEN to be attached to notebook 02 |
+| C — Kaggle/MLOps | `automation/*`, execution_state.json, private dataset | ✅ orchestrator, builder, log classifier, retry policy |
+| D — integration/QA | schema, notebooks 03/04, reconstruct, metrics, tests | 🟡 code + tests done; awaiting real inputs |
+
+Research sub-agents (read-only, official sources) verified the PP-StructureV3 API/result schema and the
+IndicTrans2/transformers compatibility; findings are folded into AUDIT.md.
+
+## Log
+- **2026-12-04 00:14** Audit: no git repo, Kaggle CLI 2.2.5 works via `python -m kaggle`, HF checkpoint gated. Baseline commit `e0b3448`.
+- Research: paddle 3.3.x CPU crash → pin 3.2.2; transformers ≥4.54 breaks IndicTrans2 → pin 4.53.2; PP-FormulaNet_plus-L is the default formula model; `parsing_res_list` is already in reading order; PaddleX benchmark hook gives per-stage timing.
+- Built `src/techdoc` (schema, layout, protect, translation, reconstruct, metrics, synthetic), 4 synthetic GT pages, 20 unit tests.
+- Created private dataset `ronitjaiswal01/techdoc-samples` (4 synthetic pages + GT).
+- **parser v1 / translation v1 → ERROR** `NameError: name 'false'` — CONFIG cell emitted raw JSON. Fix: embed as `json.loads(r'''…''')`; regression test executes every kernel's config cell. Also learned: Kaggle runtime = Python 3.13 (cp313 wheels verified).
+- **translation v2 → ERROR (kaggle_secrets)**: installs succeeded on Py3.13; `HF_TOKEN` not attached to the new notebook. Manual step requested from the user. Notebook 02 now snapshots the checkpoint (pinned HF SHA) into its private output so notebook 03 needs no secret.
+- Found + fixed own defect: shared `IndicProcessor` FIFO queue desync after a truncation error (would restore wrong placeholders) → per-batch processor + regression test.
+- KaTeX 0.16.22 vendored; SRI hashes computed from CDN bytes verified identical to the npm tarball.
+- parser v2 🟡 running on CPU.
+
+## Next
+1. Collect parser v2 → verify artifacts → local dry run (mock translator) on real parser output.
+2. When HF_TOKEN is attached: translation v3 on T4 → choose placeholder style from measurements.
+3. Reconstruction (03) on T4 consuming real 01 + 02 outputs; review (04) on CPU.
+4. Stage B: CC BY 4.0 arXiv pages (math single-column, physics two-column, CS two-column) added to the dataset.
