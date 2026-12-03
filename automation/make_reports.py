@@ -117,6 +117,17 @@ def main():
                          f"{r.get('math_spans_preserved')}/{r.get('math_spans_total')} | {r.get('number_issue_blocks')} | "
                          f"{fmt((r.get('metrics') or {}).get('total_latency_sec'))} |")
         lines.append("")
+        # browser evidence: produced by `python automation/html_check.py <run>/output --screenshots <run>/shots > <run>/html_check.json`
+        # ; reported as pending when that check has not been run for this version
+        hc = rdir.parent / "html_check.json"
+        if hc.is_file():
+            h = json.loads(hc.read_text(encoding="utf-8"))
+            out["reconstruction"]["html_check"] = h
+            lines += [f"Headless Chrome (CSP + SRI + KaTeX): {sum(x['ok'] for x in h)}/{len(h)} pages ok · math nodes rendered "
+                      f"{sum(x['katex_nodes'] for x in h)}/{sum(x['math_expected'] for x in h)} · KaTeX errors "
+                      f"{sum(x['math_errors'] for x in h)} · missing images {sum(len(x['missing_images']) for x in h)}", ""]
+        else:
+            lines += ["Headless Chrome check: pending for this run version", ""]
     else:
         lines += ["## Reconstruction — pending (no verified run)", ""]
 

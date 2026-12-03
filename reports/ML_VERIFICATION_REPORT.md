@@ -30,5 +30,20 @@ Model ai4bharat/indictrans2-en-indic-dist-200M @ `2cfd0a20057756d756bf3e53528f49
 
 Recommended style: **url**; deterministic: True; peak GPU None MB.
 
-## Reconstruction — pending (no verified run)
+## Reconstruction — `techdoc-03-mvp-reconstruction` v2 (cpu)
+
+Schema valid: 8/8 · missing assets: none · math preservation after translation: 100.00% (n=83) · KaTeX render validity (vendored 0.16.22, strict throw): 183/183
+
+| page | status | blocks | warnings | masked/span-wise/failed | math kept | number-issue blocks | total s |
+|---|---|---|---|---|---|---|---|
+| arxiv_cs_rank_p5 | partial | 16 | 4 | 11/0/0 | 46/46 | 0 | 952.546 |
+| arxiv_math_bernoulli_p5 | partial | 15 | 3 | 8/0/0 | 20/20 | 0 | 443.806 |
+| arxiv_physics_2col_eq_p3 | partial | 19 | 2 | 17/0/0 | 1/1 | 0 | 375.630 |
+| arxiv_physics_2col_fig_p5 | partial | 12 | 3 | 8/1/0 | 8/8 | 0 | 468.354 |
+| syn_cs_two_column | partial | 13 | 1 | 10/0/0 | 0/0 | 0 | 103.996 |
+| syn_exam_physics | partial | 10 | 2 | 6/2/0 | 3/3 | 0 | 213.118 |
+| syn_math_calculus | completed | 9 | 0 | 5/0/0 | 4/4 | 0 | 124.009 |
+| syn_physics_newton | partial | 8 | 3 | 4/1/0 | 1/1 | 0 | 76.085 |
+
+Headless Chrome (CSP + SRI + KaTeX): 8/8 pages ok · math nodes rendered 100/100 · KaTeX errors 0 · missing images 0
 

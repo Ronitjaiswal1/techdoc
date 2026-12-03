@@ -295,5 +295,424 @@
     "peak_gpu_mem_mb": null,
     "peak_rss_mb": 2807.7,
     "note": "Automatic checks only (preservation, script, length, repetition, glossary). Hindi adequacy requires human review: see review_template.json."
+  },
+  "reconstruction": {
+    "summary": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "model_revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "device": "cpu",
+      "translation_model_init_sec": 38.16742372599998,
+      "docs": [
+        {
+          "doc_id": "arxiv_cs_rank_p5",
+          "status": "partial",
+          "blocks": 16,
+          "warnings": 4,
+          "math_spans_preserved": 46,
+          "math_spans_total": 46,
+          "methods": {
+            "masked": 11,
+            "copied": 1
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 952.5464952819998,
+            "parse_combined_sec": 765.2430307309999,
+            "translation_sec": 187.093680167,
+            "reconstruction_sec": 0.0016988620000120136,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval_ref": {
+            "ref_words": 315,
+            "hyp_words": 305,
+            "word_recall": 0.9619047619047619,
+            "word_precision": 0.9934426229508196
+          }
+        },
+        {
+          "doc_id": "arxiv_math_bernoulli_p5",
+          "status": "partial",
+          "blocks": 15,
+          "warnings": 3,
+          "math_spans_preserved": 20,
+          "math_spans_total": 20,
+          "methods": {
+            "masked": 8,
+            "copied": 3
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 443.806038059,
+            "parse_combined_sec": 372.11883113199997,
+            "translation_sec": 71.52895124600002,
+            "reconstruction_sec": 0.001137863000053585,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval_ref": {
+            "ref_words": 161,
+            "hyp_words": 160,
+            "word_recall": 0.9813664596273292,
+            "word_precision": 0.9875
+          }
+        },
+        {
+          "doc_id": "arxiv_physics_2col_eq_p3",
+          "status": "partial",
+          "blocks": 19,
+          "warnings": 2,
+          "math_spans_preserved": 1,
+          "math_spans_total": 1,
+          "methods": {
+            "masked": 17,
+            "copied": 1
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 375.62974106900026,
+            "parse_combined_sec": 104.12610106400007,
+            "translation_sec": 271.283327825,
+            "reconstruction_sec": 0.0015355270001009558,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval_ref": {
+            "ref_words": 668,
+            "hyp_words": 655,
+            "word_recall": 0.9431137724550899,
+            "word_precision": 0.9618320610687023
+          }
+        },
+        {
+          "doc_id": "arxiv_physics_2col_fig_p5",
+          "status": "partial",
+          "blocks": 12,
+          "warnings": 3,
+          "math_spans_preserved": 8,
+          "math_spans_total": 8,
+          "methods": {
+            "masked": 8,
+            "copied": 1,
+            "spanwise": 1
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 468.35400195900013,
+            "parse_combined_sec": 187.85253062200013,
+            "translation_sec": 280.3039471569999,
+            "reconstruction_sec": 0.0014312690000224393,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval_ref": {
+            "ref_words": 555,
+            "hyp_words": 523,
+            "word_recall": 0.9171171171171171,
+            "word_precision": 0.9732313575525813
+          }
+        },
+        {
+          "doc_id": "syn_cs_two_column",
+          "status": "partial",
+          "blocks": 13,
+          "warnings": 1,
+          "math_spans_preserved": 0,
+          "math_spans_total": 0,
+          "methods": {
+            "masked": 10
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 103.99616447999983,
+            "parse_combined_sec": 51.93325616799984,
+            "translation_sec": 51.917935683999985,
+            "reconstruction_sec": 0.0009252950001155114,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval": {
+            "doc_id": "syn_cs_two_column",
+            "gt_blocks": 13,
+            "pred_blocks": 13,
+            "matched_blocks": 13,
+            "block_recall": 1.0,
+            "cer_matched": 0.006527415143603133,
+            "cer_chars": 766,
+            "wer_matched": 0.024193548387096774,
+            "wer_words": 124,
+            "cer_page": 0.0064516129032258064,
+            "page_chars": 775,
+            "formula_display_n": 2,
+            "formula_display_recall": 1.0,
+            "formula_exact_match": 1.0,
+            "formula_exact_n": 2,
+            "inline_math_n": 1,
+            "inline_math_recall_exact": 0.0,
+            "figure_n": 1,
+            "figure_retention": 1.0,
+            "reading_order_pairwise": 1.0,
+            "reading_order_pairs": 78,
+            "unmatched_gt": []
+          }
+        },
+        {
+          "doc_id": "syn_exam_physics",
+          "status": "partial",
+          "blocks": 10,
+          "warnings": 2,
+          "math_spans_preserved": 3,
+          "math_spans_total": 3,
+          "methods": {
+            "masked": 6,
+            "spanwise": 2
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 213.11824240399983,
+            "parse_combined_sec": 73.9083040989999,
+            "translation_sec": 139.07375806599998,
+            "reconstruction_sec": 0.0009701049998511735,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval": {
+            "doc_id": "syn_exam_physics",
+            "gt_blocks": 10,
+            "pred_blocks": 10,
+            "matched_blocks": 10,
+            "block_recall": 1.0,
+            "cer_matched": 0.03207810320781032,
+            "cer_chars": 717,
+            "wer_matched": 0.0661764705882353,
+            "wer_words": 136,
+            "cer_page": 0.031767955801104975,
+            "page_chars": 724,
+            "formula_display_n": 1,
+            "formula_display_recall": 1.0,
+            "formula_exact_match": 1.0,
+            "formula_exact_n": 1,
+            "inline_math_n": 3,
+            "inline_math_recall_exact": 0.3333333333333333,
+            "figure_n": 1,
+            "figure_retention": 1.0,
+            "reading_order_pairwise": 1.0,
+            "reading_order_pairs": 45,
+            "unmatched_gt": []
+          }
+        },
+        {
+          "doc_id": "syn_math_calculus",
+          "status": "completed",
+          "blocks": 9,
+          "warnings": 0,
+          "math_spans_preserved": 4,
+          "math_spans_total": 4,
+          "methods": {
+            "masked": 5
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 124.00891949300035,
+            "parse_combined_sec": 114.10347459900004,
+            "translation_sec": 9.75993891500002,
+            "reconstruction_sec": 0.0007900990001417085,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval": {
+            "doc_id": "syn_math_calculus",
+            "gt_blocks": 9,
+            "pred_blocks": 9,
+            "matched_blocks": 9,
+            "block_recall": 1.0,
+            "cer_matched": 0.03017241379310345,
+            "cer_chars": 464,
+            "wer_matched": 0.09195402298850575,
+            "wer_words": 87,
+            "cer_page": 0.029914529914529916,
+            "page_chars": 468,
+            "formula_display_n": 3,
+            "formula_display_recall": 1.0,
+            "formula_exact_match": 1.0,
+            "formula_exact_n": 3,
+            "inline_math_n": 4,
+            "inline_math_recall_exact": 0.5,
+            "figure_n": 1,
+            "figure_retention": 1.0,
+            "reading_order_pairwise": 1.0,
+            "reading_order_pairs": 36,
+            "unmatched_gt": []
+          }
+        },
+        {
+          "doc_id": "syn_physics_newton",
+          "status": "partial",
+          "blocks": 8,
+          "warnings": 3,
+          "math_spans_preserved": 1,
+          "math_spans_total": 1,
+          "methods": {
+            "masked": 4,
+            "spanwise": 1
+          },
+          "number_issue_blocks": 0,
+          "metrics": {
+            "total_latency_sec": 76.08475297499967,
+            "parse_combined_sec": 62.84721470099976,
+            "translation_sec": 13.079874259999997,
+            "reconstruction_sec": 0.0007527629998094199,
+            "layout_sec": null,
+            "ocr_sec": null,
+            "math_ocr_sec": null
+          },
+          "eval": {
+            "doc_id": "syn_physics_newton",
+            "gt_blocks": 8,
+            "pred_blocks": 8,
+            "matched_blocks": 8,
+            "block_recall": 1.0,
+            "cer_matched": 0.016260162601626018,
+            "cer_chars": 615,
+            "wer_matched": 0.02459016393442623,
+            "wer_words": 122,
+            "cer_page": 0.01615508885298869,
+            "page_chars": 619,
+            "formula_display_n": 2,
+            "formula_display_recall": 1.0,
+            "formula_exact_match": 1.0,
+            "formula_exact_n": 2,
+            "inline_math_n": 2,
+            "inline_math_recall_exact": 0.0,
+            "figure_n": 1,
+            "figure_retention": 1.0,
+            "reading_order_pairwise": 1.0,
+            "reading_order_pairs": 28,
+            "unmatched_gt": []
+          }
+        }
+      ],
+      "peak_gpu_mem_mb": null,
+      "peak_rss_mb": 4511.7,
+      "math_preservation_rate": 1.0,
+      "math_preservation_n": 83,
+      "eval_aggregate": {
+        "pages": 4,
+        "cer_matched": 0.02029664324746292,
+        "cer_matched__n": 2562,
+        "wer_matched": 0.04904051172707889,
+        "wer_matched__n": 469,
+        "cer_page": 0.020108275328692964,
+        "cer_page__n": 2586,
+        "formula_exact_match": 1.0,
+        "formula_exact_match__n": 8,
+        "formula_display_recall": 1.0,
+        "formula_display_recall__n": 8,
+        "inline_math_recall_exact": 0.3,
+        "inline_math_recall_exact__n": 10,
+        "figure_retention": 1.0,
+        "figure_retention__n": 4,
+        "reading_order_pairwise": 1.0,
+        "reading_order_pairwise__n": 187,
+        "block_recall": 1.0,
+        "block_recall__n": 40
+      }
+    },
+    "schema_valid": 8,
+    "results": 8,
+    "missing_assets": {},
+    "katex_total": 183,
+    "katex_ok": 183,
+    "katex_failures": [],
+    "html_check": [
+      {
+        "doc": "arxiv_cs_rank_p5",
+        "render_done": true,
+        "math_expected": 50,
+        "katex_nodes": 50,
+        "math_errors": 0,
+        "images": 16,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "arxiv_math_bernoulli_p5",
+        "render_done": true,
+        "math_expected": 23,
+        "katex_nodes": 23,
+        "math_errors": 0,
+        "images": 15,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "arxiv_physics_2col_eq_p3",
+        "render_done": true,
+        "math_expected": 2,
+        "katex_nodes": 2,
+        "math_errors": 0,
+        "images": 19,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "arxiv_physics_2col_fig_p5",
+        "render_done": true,
+        "math_expected": 9,
+        "katex_nodes": 9,
+        "math_errors": 0,
+        "images": 12,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "syn_cs_two_column",
+        "render_done": true,
+        "math_expected": 2,
+        "katex_nodes": 2,
+        "math_errors": 0,
+        "images": 13,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "syn_exam_physics",
+        "render_done": true,
+        "math_expected": 4,
+        "katex_nodes": 4,
+        "math_errors": 0,
+        "images": 10,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "syn_math_calculus",
+        "render_done": true,
+        "math_expected": 7,
+        "katex_nodes": 7,
+        "math_errors": 0,
+        "images": 9,
+        "missing_images": [],
+        "ok": true
+      },
+      {
+        "doc": "syn_physics_newton",
+        "render_done": true,
+        "math_expected": 3,
+        "katex_nodes": 3,
+        "math_errors": 0,
+        "images": 8,
+        "missing_images": [],
+        "ok": true
+      }
+    ]
   }
 }

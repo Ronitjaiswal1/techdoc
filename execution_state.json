@@ -85,7 +85,7 @@
   },
   "translation": {
     "slug": "ronitjaiswal01/techdoc-02-translation-smoke",
-    "status": "verified",
+    "status": "running",
     "attempts": [
       {
         "version": 1,
@@ -184,6 +184,15 @@
             }
           }
         }
+      },
+      {
+        "version": 8,
+        "sha256": "fa481fd0b58ee8de60f6a690427f94c25192cba5d5f1537dc2c4081b4462faee",
+        "revision": "710ec7b-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T21:55:37+00:00",
+        "status": "running",
+        "why": "previous attempt did not fail"
       }
     ]
   },
@@ -216,10 +225,45 @@
         "revision": "2b626db-dirty",
         "accelerator": "cpu",
         "submitted": "2026-12-03T21:29:52+00:00",
-        "status": "running",
-        "why": "previous attempt did not fail"
+        "status": "verified",
+        "why": "previous attempt did not fail",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T21:50:11+00:00",
+        "outputs": 169,
+        "output_dir": "runs\\reconstruction\\v2\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 8
+          }
+        }
       }
     ],
-    "status": "running"
+    "status": "verified"
+  },
+  "review": {
+    "slug": "ronitjaiswal01/techdoc-04-quality-review",
+    "attempts": [
+      {
+        "version": 1,
+        "sha256": "bbfcd763f47e4eeb9f9df83564a7c16e2f9b7f7d2b9ec3b1d453515fd9b8103d",
+        "revision": "710ec7b-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T21:54:20+00:00",
+        "status": "verified",
+        "why": "first submission",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T21:55:15+00:00",
+        "outputs": 3,
+        "output_dir": "runs\\review\\v1\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {}
+        }
+      }
+    ],
+    "status": "verified"
   }
 }

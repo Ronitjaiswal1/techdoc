@@ -28,10 +28,27 @@ Each item cites the run that exposed it. "Mitigated" means a check/fallback exis
     glossary only. Example needing review: t07 "द्रव्यमान के निकाय की गतिज ऊर्जा $m$ गति $v$ के साथ चलती है …" (meaning
     distorted around the protected variables). Human review template: `translation/review_template.json`.
 11. **Terminology varies** (e.g. "array" → "श्रृंखला" instead of सरणी/ऐरे, flagged by the glossary check).
-12. **Compound units** were initially unprotected (`kg/m³` → `kg/m 3`); fixed in commit "Protect compound units" — the
-    fix is unit-tested but not yet re-measured on Kaggle.
+12. **Unprotected numbers were altered on real pages** (reconstruction v1): `[0, 1)` → `[0,1]` (half-open interval
+    closed — meaning changed), `[8, 4.2]` → `[8,2]`, `2.3` → `2. 3`, `4.3, 4.4` → `4.3,4`; compound units `kg/m³` →
+    `kg/m 3` (translation run). *Mitigated:* intervals, decimals/section numbers and compound units are now protected;
+    reconstruction v2: 0 protected-span losses and 0 number-issue blocks on the 8 pages. Other numeric forms not yet
+    covered by a pattern remain at risk; the number check flags them.
+13. **Mathematical sense of ordinary words is lost** (read on the rendered v2 page arxiv_math_bernoulli_p5): "mean zero" →
+    "अर्थ शून्य"/"मतलब शून्य" (mean = meaning), "Summing" → "सारांश" (summary), "translate a to 0" → "अनुवादित करें"
+    (language translation). No automatic check detects this; only human review does.
+14. **Names in citations are translated or transliterated** (v1/v2 arxiv_physics_2col_eq_p3): "J. M. Stone" →
+    "जे. एम. पत्थर" (stone). Author–year citations without brackets are not protected.
+15. **Span-wise fallback reads poorly**: when the model drops a placeholder (4/79 text blocks in v2), segments between
+    protected spans are translated in isolation, e.g. "mass 5 kg" → "जनसमूह … 5 kg" (crowd). Flagged per block.
+16. **OCR run-together text is not repaired** ("4.HYDRODYNAMICS" copied untranslated; "is.Following" garbled).
+17. **Equation numbers sometimes become separate text blocks** ("(3)", "(4)" above their formula on
+    arxiv_math_bernoulli_p5) instead of attaching to the equation.
+
+## Translation checker (fixed defect, kept for the record)
+- Reconstruction v1 reported 18 "protected content lost" warnings that were all false (substring counting of
+  single-letter variables); corrected checker re-applied to v1 output: 0/55 variables, 0/83 math, 0/12 quantities lost.
 
 ## Platform
-13. Kaggle batch runs on this account did not receive Kaggle Secrets until the secret label was corrected by the user;
+18. Kaggle batch runs on this account did not receive Kaggle Secrets until the secret label was corrected by the user;
     the model is now snapshotted (pinned SHA) into notebook 02's private output and consumed by 03 without secrets.
-14. Local laptop inference is blocked by Windows Application Control (pandas DLL in the ML venv); no bypass attempted.
+19. Local laptop inference is blocked by Windows Application Control (pandas DLL in the ML venv); no bypass attempted.

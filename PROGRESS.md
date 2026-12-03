@@ -37,3 +37,10 @@ IndicTrans2/transformers compatibility; findings are folded into AUDIT.md.
 - **Translation blocked on platform behaviour**: GPU push refused ("Maximum batch GPU session count of 2 reached"); moved to CPU. v4 (UI-triggered) and v5 (API) both: `KAGGLE_SECRET_MISSING (ConnectionError)` although HF_TOKEN is attached → batch sessions on this account do not receive secrets. Stopped retrying (3 strikes).
 - **Resolution**: private model dataset `techdoc-indictrans2-en-indic-dist-200m` built from a one-time local download (`scripts/fetch_indictrans2.py`, token via hidden prompt, never stored). Notebooks 02/03 no longer use secrets.
 - Local live inference: paddle CPU works, but Windows App Control blocks pandas DLLs in the venv → local parser unavailable; no bypass attempted.
+
+## 2026-12-04 — G1 runs
+- **translation ✅** (UI-started run after the user fixed the secret label; adopted): real Hindi on CPU; baseline without protection lost 30/36 protected spans; `url` placeholders 0/36 lost, deterministic → chosen. Model snapshot @ 2cfd0a2 exported to the private output.
+- **reconstruction v1 ✅ verified, but evidence showed defects**: unprotected numbers altered on real pages (`[0, 1)`→`[0,1]`, `[8, 4.2]`→`[8,2]`, `2.3`→`2. 3`, `4.3, 4.4`→`4.3,4`); own checker defect: 18 "protected lost" warnings were false (str.count of single letters), LaTeX command names reported as untranslated English. Fixed + 4 regression tests; corrected checker replayed on v1 output: 0 variable/math/quantity losses, 7 real number/interval breaks.
+- **reconstruction v2 ✅**: 0 protected losses, 0 number-issue blocks, math 83/83, KaTeX 183/183, headless Chrome 8/8 pages 100/100 math nodes. Reading the rendered pages found meaning errors no check detects ("mean zero"→"अर्थ शून्य"); documented.
+- **review v1 ✅**: all automatic targets met on the synthetic GT set; Hindi adequacy pending human review.
+- **G1 → VERIFIED_COMPLETE (engineering criteria)** with caveats in RELEASE_GATES.md. translation re-run (02) with the new protection patterns submitted to refresh its test-set numbers.
