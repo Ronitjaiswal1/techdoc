@@ -35,6 +35,24 @@ review `techdoc-04` v1 — all Kaggle CPU, artifacts under `runs/<stage>/<versio
 Quality targets (engineering targets, reported measured vs pending in reports/ML_VERIFICATION_REPORT.md):
 CER ≤ 3% · formula normalized EM ≥ 85% · reading order ≥ 95% · figure retention ≥ 95% · math preservation = 100% · schema validity = 100%.
 
-## G2 — Backend · NOT_STARTED (unblocked by G1)
+## G2 — Backend · **VERIFIED_COMPLETE (batch provider), 2026-12-04**
+Evidence: reports/API_TEST_REPORT.md (16/16 checks against a real uvicorn process using the Kaggle reconstruction v2
+artifacts) · tests/test_api.py + tests/test_ml_engine.py (pytest).
+
+| criterion | state | evidence |
+|---|---|---|
+| API starts | VERIFIED_COMPLETE | /health 200, /ready reports DB, storage, providers |
+| supported image uploads (PNG/JPEG/WEBP) | VERIFIED_COMPLETE | 202 + task; WEBP normalised to PNG (test) |
+| persistent task created | VERIFIED_COMPLETE | SQLAlchemy/Alembic store (tasks, attempts, stages, assets) |
+| real or explicitly identified batch provider processes it | VERIFIED_COMPLETE (batch) | BatchArtifactProvider, result labelled `live=false` with source run; LocalProvider composition tested with injected engines only — **live local inference unavailable on this laptop** (App Control, see limitations) |
+| status transitions correct | VERIFIED_COMPLETE | queued → processing → completed/partial/failed/cancelled (tests incl. cancel mid-run) |
+| results validate against schema | VERIFIED_COMPLETE | provider post-condition + smoke check |
+| referenced assets retrievable | VERIFIED_COMPLETE | 17/17 assets, task-scoped ids |
+| failed processing → actionable error | VERIFIED_COMPLETE | `no_live_provider` with reasons; `inference_error`; `lease_expired` |
+| worker restart does not lose queued jobs | VERIFIED_COMPLETE | test_worker_restart_keeps_queued_jobs; expired-lease reclaim test |
+| backend tests pass | VERIFIED_COMPLETE | pytest |
+
+Not done (deferred to their phases): Dockerfile, PostgreSQL run (SQL is portable; untested on Postgres), object storage
+adapter, hard job timeout for in-process inference (lease expiry only).
 ## G3 — Frontend · NOT_STARTED (blocked by G2 interfaces)
 ## G4 — Release · NOT_STARTED
