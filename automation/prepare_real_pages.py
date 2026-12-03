@@ -34,13 +34,11 @@ def main(pdf_dir: Path, out_dir: Path, spec_path: Path):
                "title": s["title"], "image": img.name, "width": pix.width, "height": pix.height,
                "reference_kind": "pdf_text_layer_approximate",
                "words": [w[4] for w in words]}
-        (out_dir / f"{s['doc_id']}.ref.json").write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding="utf-8", newline="
-")
+        (out_dir / f"{s['doc_id']}.ref.json").write_text(json.dumps(ref, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         attrib.append(f"- `{img.name}`: page {s['page']} of “{s['title']}”, arXiv:{s['id']} "
                       f"(https://arxiv.org/abs/{s['id']}), licensed {s['license']}. Rendered to PNG at 150 dpi; unmodified otherwise.")
         print(img.name, pix.width, "x", pix.height, len(words), "words")
-    (out_dir / "ATTRIBUTION.md").write_text("\n".join(attrib) + "\n", encoding="utf-8", newline="
-")
+    (out_dir / "ATTRIBUTION.md").write_text("\n".join(attrib) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

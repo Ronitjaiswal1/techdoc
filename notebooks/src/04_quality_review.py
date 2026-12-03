@@ -92,8 +92,7 @@ report = {"pages": pages, "aggregate_eval": agg, "targets": targets, "warning_ca
           "reconstruction_summary": {k: v for k, v in summary.items() if k != "docs"},
           "caveat": "Automatic metrics on synthetic pages measure the pipeline on clean renders with exact ground truth; "
                     "they are not a substitute for evaluation on real held-out documents."}
-(OUT / "quality_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, default=dict), encoding="utf-8", newline="
-")
+(OUT / "quality_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, default=dict), encoding="utf-8", newline="\n")
 lines = ["# Quality report", "", "| metric | value | n | target | verdict |", "|---|---|---|---|---|"]
 lines += [f"| {t['metric']} | {t['value']} | {t['n']} | {t['target']} | {t['verdict']} |" for t in targets]
 lines += ["", "## Pages", "", "| doc | status | schema | missing assets | cer_page | formula EM | order | figures |", "|---|---|---|---|---|---|---|---|"]
@@ -103,6 +102,5 @@ for p in pages:
     lines.append(f"| {p['doc_id']} | {p['status']} | {p['schema_valid']} | {len(p['missing_assets'])} | {f('cer_page')} | "
                  f"{f('formula_exact_match')} | {f('reading_order_pairwise')} | {f('figure_retention')} |")
 lines += ["", "## Warning categories", ""] + [f"- {k}: {v}" for k, v in cats.most_common()]
-(OUT / "quality_report.md").write_text("\n".join(lines), encoding="utf-8", newline="
-")
+(OUT / "quality_report.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 print("\n".join(lines))

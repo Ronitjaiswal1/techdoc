@@ -162,8 +162,6 @@ def missing_assets(doc: dict, root: Path) -> list[str]:
 
 def write_outputs(doc: dict, out_dir: Path, **html_kw) -> dict:
     out_dir = Path(out_dir)
-    (out_dir / "document.md").write_text(render_markdown(doc), encoding="utf-8", newline="
-")
-    (out_dir / "document.html").write_text(render_html(doc, **html_kw), encoding="utf-8", newline="
-")
+    (out_dir / "document.md").write_text(render_markdown(doc), encoding="utf-8", newline="\n")
+    (out_dir / "document.html").write_text(render_html(doc, **html_kw), encoding="utf-8", newline="\n")
     return {"missing_assets": missing_assets(doc, out_dir)}

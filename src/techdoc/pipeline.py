@@ -101,8 +101,7 @@ def parse_page(engine, src: Path, out_dir: Path, *, versions: dict, init_sec: fl
                             layout_sec=None, ocr_sec=None, math_ocr_sec=None, timing_notes=notes),
                model_versions=versions, blocks=blocks, warnings=warns)
     schema.validate_document(doc)
-    (out_dir / "parsed.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+    (out_dir / "parsed.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     rec.update(status="ok", blocks=len(blocks), warnings=len(warns) + sum(len(b["warnings"]) for b in blocks),
                parse_sec=round(parse_sec, 2), diag=diag, scale=scale)
     gt_dir = gt_dir or src.parent
@@ -189,16 +188,13 @@ def finalize_document(doc: dict, translate_batch, out_dir: Path, *, translation_
         "downloads, queueing and any transfer between stages"]
     schema.validate_document(doc)
     reconstruct.write_outputs(doc, out_dir, **kw)  # re-render with the final status/metrics
-    (out_dir / "result.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
-    (out_dir / "translation_checks.json").write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+    (out_dir / "result.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    (out_dir / "translation_checks.json").write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     review = [{"block_id": b["block_id"], "type": b["type"], "source_text": b.get("source_text"),
                "translated_text": b.get("translated_text"), "latex": b.get("latex"),
                "hindi_adequacy_1_to_5": None, "terminology_ok": None, "reading_order_ok": None,
                "formula_correct": None, "figure_correct": None, "notes": None} for b in doc["blocks"]]
-    (out_dir / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+    (out_dir / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     kept, total = math_preservation(doc)
     report("validation", "done")
     methods = [b.get("translation_method") for b in doc["blocks"] if b["type"] == "text"]

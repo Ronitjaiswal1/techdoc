@@ -55,8 +55,7 @@ else:
     del TOKEN
     import shutil as _sh
     _sh.rmtree(SNAP / ".cache", ignore_errors=True)
-    (SNAP / "SNAPSHOT_INFO.json").write_text(json.dumps({"repo": tc["model"], "sha": sha}), encoding="utf-8", newline="
-")
+    (SNAP / "SNAPSHOT_INFO.json").write_text(json.dumps({"repo": tc["model"], "sha": sha}), encoding="utf-8", newline="\n")
 model_sha = json.loads((SNAP / "SNAPSHOT_INFO.json").read_text())["sha"]
 print("model snapshot", SNAP, model_sha, sorted(p.name for p in SNAP.iterdir()))
 tr = IndicTrans2Translator(str(SNAP), num_beams=tc["num_beams"], batch_size=tc["batch_size"],
@@ -130,14 +129,12 @@ report = {
     "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
     "note": "Automatic checks only (preservation, script, length, repetition, glossary). Hindi adequacy requires human review: see review_template.json.",
 }
-(OUT / "translation_smoke.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+(OUT / "translation_smoke.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 (OUT / "translation_rows.json").write_text(json.dumps({"baseline": baseline, **{k: v["rows"] for k, v in styles.items()}},
                                                      ensure_ascii=False, indent=2), encoding="utf-8")
 review = [{"id": r["id"], "source": r["source"], "hindi": r["hindi"], "adequacy_1_to_5": None, "fluency_1_to_5": None,
            "terminology_ok": None, "notes": None} for r in styles[best]["rows"]]
-(OUT / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+(OUT / "review_template.json").write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 print(json.dumps(report, ensure_ascii=False, indent=1))
 assert styles[best]["failed"] == 0, "translation failures"
 assert styles[best]["protected_lost"] == 0, "protected content lost even with best style"

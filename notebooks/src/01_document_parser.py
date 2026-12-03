@@ -84,8 +84,7 @@ manifest["peak_rss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1
 evals = [r["eval"] for r in manifest["docs"] if r.get("eval")]
 if evals:
     manifest["eval_aggregate"] = metrics.aggregate(evals)
-(OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8", newline="
-")
+(OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 print(json.dumps(manifest.get("eval_aggregate"), indent=1))
 assert any(r["status"] == "ok" for r in manifest["docs"]), "no page parsed successfully"
 

@@ -59,8 +59,7 @@ def save_state(s: dict, stage: str | None = None):
         if k in s:
             disk[k] = s[k]
     tmp = STATE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(disk, indent=2, ensure_ascii=False), encoding="utf-8", newline="
-")
+    tmp.write_text(json.dumps(disk, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     tmp.replace(STATE)
 
 
@@ -138,8 +137,7 @@ def collect(stage: str, state: dict, final_status: str | None = None):
     run_dir = ROOT / "runs" / stage / f"v{att['version']}"
     run_dir.mkdir(parents=True, exist_ok=True)
     text = log_analyzer.to_text(kc.logs(st["slug"]))
-    (run_dir / "log.txt").write_text(text, encoding="utf-8", newline="
-")
+    (run_dir / "log.txt").write_text(text, encoding="utf-8", newline="\n")
     att["kaggle_status"] = status
     att["completed"] = now()
     try:
