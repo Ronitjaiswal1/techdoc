@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Kaggle credentials must never be committed
+kaggle.json
+credentials.json
+access_token.txt
+.env
+# Large downloaded run artifacts (summaries are committed under outputs/)
+runs/*/raw_download/
+*.zip
