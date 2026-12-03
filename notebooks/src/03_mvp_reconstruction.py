@@ -54,6 +54,7 @@ token = None
 DATA = Path(protect.__file__).parent / "data"
 glossary = {k: v for k, v in json.loads((DATA / "glossary_hi.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 gts = {p.name[:-len(".gt.json")]: p for p in INP.rglob("*.gt.json")}
+refs = {p.name[:-len(".ref.json")]: p for p in INP.rglob("*.ref.json")}
 print("translator ready", tr.device, f"{tr.init_sec:.1f}s | GT available for", sorted(gts))
 
 # %%
@@ -126,6 +127,8 @@ for pj in parsed:
                                                   "reconstruction_sec", "layout_sec", "ocr_sec", "math_ocr_sec")})
         if doc_id in gts:
             rec["eval"] = metrics.evaluate_page(json.loads(gts[doc_id].read_text(encoding="utf-8")), doc)
+        if doc_id in refs:
+            rec["eval_ref"] = metrics.word_recall_precision(json.loads(refs[doc_id].read_text(encoding="utf-8"))["words"], doc)
         print(doc_id, doc["status"], f"math {kept}/{total}", rec["methods"], f"{m['translation_sec']:.1f}s")
     except Exception as e:
         import traceback

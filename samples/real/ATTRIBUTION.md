@@ -1,0 +1,6 @@
+# Attribution (CC BY 4.0 pages)
+
+- `arxiv_math_bernoulli_p5.png`: page 5 of “Logarithmic growth of Bernoulli energy for greedy sequences on the circle”, arXiv:2612.03754 (https://arxiv.org/abs/2612.03754), licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Rendered to PNG at 150 dpi; unmodified otherwise.
+- `arxiv_physics_2col_eq_p3.png`: page 3 of “Shaderous: A Browser-based Hydrodynamics Code for Physics Research and Teaching”, arXiv:2611.31162 (https://arxiv.org/abs/2611.31162), licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Rendered to PNG at 150 dpi; unmodified otherwise.
+- `arxiv_physics_2col_fig_p5.png`: page 5 of “Shaderous: A Browser-based Hydrodynamics Code for Physics Research and Teaching”, arXiv:2611.31162 (https://arxiv.org/abs/2611.31162), licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Rendered to PNG at 150 dpi; unmodified otherwise.
+- `arxiv_cs_rank_p5.png`: page 5 of “Coalitional Rank Manipulation under Linear Social Influence: Complexity and Approximation”, arXiv:2612.04355 (https://arxiv.org/abs/2612.04355), licensed CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Rendered to PNG at 150 dpi; unmodified otherwise.

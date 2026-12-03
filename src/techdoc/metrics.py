@@ -186,6 +186,22 @@ def evaluate_page(gt: dict, result: dict) -> dict:
     }
 
 
+_WORD = re.compile(r"[A-Za-z]{3,}")
+
+
+def word_recall_precision(ref_words: list[str], result: dict) -> dict:
+    """Order-insensitive bag-of-words match on alphabetic words (>=3 letters), case-folded.
+    For real pages whose only reference is an (approximate) PDF text layer."""
+    from collections import Counter
+    ref = Counter(w.lower() for t in ref_words for w in _WORD.findall(t))
+    hyp = Counter(w.lower() for b in result["blocks"] if b["type"] == "text"
+                  for w in _WORD.findall(mask_math(b["source_text"])))
+    inter = sum((ref & hyp).values())
+    return {"ref_words": sum(ref.values()), "hyp_words": sum(hyp.values()),
+            "word_recall": inter / sum(ref.values()) if ref else None,
+            "word_precision": inter / sum(hyp.values()) if hyp else None}
+
+
 def aggregate(pages: list[dict]) -> dict:
     def wavg(key, wkey):
         num = sum(p[key] * p[wkey] for p in pages if p.get(key) is not None and p.get(wkey))

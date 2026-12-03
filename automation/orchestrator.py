@@ -107,11 +107,15 @@ def submit(stage: str, state: dict, force=False) -> bool:
 def collect(stage: str, state: dict, final_status: str | None = None):
     st = state[stage]
     att = st["attempts"][-1] if st.get("attempts") else {"version": "adhoc"}
+    status = final_status or kc.status(st["slug"])
+    if status not in kc.TERMINAL:
+        # never classify a run that has not finished (once mislabelled a RUNNING kernel as failed)
+        print(f"[{stage}] v{att['version']} is {status}; nothing collected")
+        return att
     run_dir = ROOT / "runs" / stage / f"v{att['version']}"
     run_dir.mkdir(parents=True, exist_ok=True)
     text = log_analyzer.to_text(kc.logs(st["slug"]))
     (run_dir / "log.txt").write_text(text, encoding="utf-8")
-    status = final_status or kc.status(st["slug"])
     att["kaggle_status"] = status
     att["completed"] = now()
     try:

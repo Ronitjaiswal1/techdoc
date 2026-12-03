@@ -153,7 +153,9 @@ for src in inputs:
         (d / "parsed.json").write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
         rec.update(status="ok", blocks=len(blocks), warnings=len(warns) + sum(len(b["warnings"]) for b in blocks),
                    parse_sec=round(parse_sec, 2), diag=diag)
-        gt_path = src.with_suffix("").with_suffix(".gt.json") if src.suffix else None
+        ref_path = src.parent / f"{doc_id}.ref.json"
+        if ref_path.is_file():  # real page: approximate PDF text-layer reference
+            rec["eval_ref"] = metrics.word_recall_precision(json.loads(ref_path.read_text(encoding="utf-8"))["words"], doc)
         gt_path = src.parent / f"{doc_id}.gt.json"
         if gt_path.is_file():
             gt = json.loads(gt_path.read_text(encoding="utf-8"))
