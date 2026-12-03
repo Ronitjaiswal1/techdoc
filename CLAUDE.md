@@ -21,7 +21,7 @@
 - Synthetic GT pages: `PYTHONPATH=src python -m techdoc.synthetic samples/synthetic` then copy to `data/techdoc-samples` and `kaggle datasets version`.
 
 ## Pins (see AUDIT.md for reasons)
-paddlepaddle 3.2.2 (NOT 3.3.x on CPU), paddleocr[doc-parser] 3.8.0, transformers 4.53.2 (NOT ≥4.54), IndicTransToolkit 1.1.1, KaTeX 0.16.22. Kaggle runtime is Python 3.13.
+paddlepaddle 3.2.2 (NOT 3.3.x on CPU), paddleocr[doc-parser] 3.8.0, transformers 4.53.2 (NOT ≥4.54), IndicTransToolkit 1.1.1, KaTeX 0.19.1 (≥0.18.2: GHSA-238p-pmpm-9mq7). Kaggle runtime is Python 3.13.
 
 ## Retry policy
 Max 3 attempts per distinct failure signature; never resubmit an unchanged notebook after a code/model failure; transient (network/quota) may retry unchanged.

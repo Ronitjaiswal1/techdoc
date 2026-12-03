@@ -209,8 +209,9 @@ class BatchArtifactProvider(InferenceProvider):
     never returns a result for an image it has not seen: unknown inputs raise NotInBatchIndex."""
     name = "batch_artifact"
 
-    def __init__(self, run_output: Path, input_dirs: list[Path], source_label: str):
+    def __init__(self, run_output: Path, input_dirs: list[Path], source_label: str, *, sri: Optional[dict] = None):
         self.run_output = Path(run_output)
+        self.sri = sri
         self.source_label = source_label
         self.index: dict[str, str] = {}
         results = {p.parent.name: p.parent for p in self.run_output.glob("mvp/*/result.json")}
@@ -243,6 +244,9 @@ class BatchArtifactProvider(InferenceProvider):
         progress("import", "running", {"document": doc_id})
         shutil.copytree(self._results[doc_id], out_dir, dirs_exist_ok=True)
         doc = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
+        # presentation only: re-render HTML/Markdown with the current (patched, SRI-pinned) KaTeX;
+        # result.json -- the batch run's output -- is served unchanged
+        reconstruct.write_outputs(doc, out_dir, **({"sri": self.sri} if self.sri else {}))
         prov = Provenance(self.name, False, self.source_label, sha, doc.get("model_versions", {}),
                           f"precomputed by {self.source_label} for document '{doc_id}' (byte-identical input); "
                           "NOT live inference on this upload; timings are those of the batch run", _now())

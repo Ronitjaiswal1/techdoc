@@ -43,7 +43,8 @@ def build_providers(s: Settings) -> list[InferenceProvider]:
         elif name == "remote":
             out.append(RemoteProvider(s.remote_url))
         elif name == "batch" and s.batch_run_dir:
-            out.append(BatchArtifactProvider(s.batch_run_dir, s.batch_input_dirs, s.batch_label))
+            out.append(BatchArtifactProvider(s.batch_run_dir, s.batch_input_dirs, s.batch_label,
+                                             sri=cfg.get("katex", {}).get("sri")))
     return out
 
 

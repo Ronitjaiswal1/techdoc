@@ -20,7 +20,7 @@ from typing import Optional
 
 from .layout import INLINE_MATH_RE
 
-KATEX_VERSION = "0.16.22"
+KATEX_VERSION = "0.19.1"  # >=0.18.2 fixes GHSA-238p-pmpm-9mq7
 CDN_BASE = f"https://cdn.jsdelivr.net/npm/katex@{KATEX_VERSION}/dist"
 
 RENDER_JS = (

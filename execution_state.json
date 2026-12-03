@@ -85,7 +85,7 @@
   },
   "translation": {
     "slug": "ronitjaiswal01/techdoc-02-translation-smoke",
-    "status": "running",
+    "status": "verified",
     "attempts": [
       {
         "version": 1,
@@ -210,8 +210,35 @@
         "revision": "4445603-dirty",
         "accelerator": "cpu",
         "submitted": "2026-12-03T22:11:03+00:00",
-        "status": "running",
-        "why": "code changed since the failed attempt"
+        "status": "verified",
+        "why": "code changed since the failed attempt",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T22:20:05+00:00",
+        "outputs": 4,
+        "output_dir": "runs\\translation\\v9\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "recommended_style": "url",
+            "best": {
+              "seconds": 66.15,
+              "masked_rate": 1.0,
+              "spanwise": 0,
+              "failed": 0,
+              "protected_total": 39,
+              "protected_lost": 0,
+              "number_issues": 0,
+              "rows_with_warnings": 1
+            },
+            "baseline": {
+              "protected_lost": 30,
+              "protected_total": 39,
+              "number_issues": 2,
+              "seconds": 112.4
+            }
+          }
+        }
       }
     ]
   },

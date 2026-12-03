@@ -108,7 +108,7 @@ def main():
         lines += [f"## Reconstruction — `techdoc-03-mvp-reconstruction` v{ra['version']} ({ra['accelerator']})", "",
                   f"Schema valid: {schema_ok}/{len(results)} · missing assets: {missing or 'none'} · "
                   f"math preservation after translation: {fmt(summ.get('math_preservation_rate'), True)} (n={summ.get('math_preservation_n')}) · "
-                  f"KaTeX render validity (vendored 0.16.22, strict throw): {k_ok}/{k_total}", "",
+                  f"KaTeX render validity (vendored {reconstruct.KATEX_VERSION}, strict throw): {k_ok}/{k_total}", "",
                   "| page | status | blocks | warnings | masked/span-wise/failed | math kept | number-issue blocks | total s |", "|---|---|---|---|---|---|---|---|"]
         for r in summ["docs"]:
             mt = r.get("methods", {})
