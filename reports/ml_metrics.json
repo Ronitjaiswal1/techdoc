@@ -1,8 +1,8 @@
 {
   "evidence": {
     "parser": {
-      "kaggle_version": 4,
-      "dir": "runs\\parser\\v4\\output",
+      "kaggle_version": 5,
+      "dir": "runs\\parser\\v5\\output",
       "versions": {
         "python": "3.13.18",
         "paddle": "3.2.2",
@@ -32,7 +32,7 @@
     "wer_matched__n": 469,
     "cer_page": 0.020108275328692964,
     "cer_page__n": 2586,
-    "formula_exact_match": 0.875,
+    "formula_exact_match": 1.0,
     "formula_exact_match__n": 8,
     "formula_display_recall": 1.0,
     "formula_display_recall__n": 8,
@@ -51,7 +51,7 @@
       "status": "ok",
       "blocks": 16,
       "warnings": 3,
-      "parse_sec": 863.45,
+      "parse_sec": 765.24,
       "eval": null,
       "eval_ref": {
         "ref_words": 315,
@@ -66,7 +66,7 @@
       "status": "ok",
       "blocks": 15,
       "warnings": 2,
-      "parse_sec": 420.11,
+      "parse_sec": 372.12,
       "eval": null,
       "eval_ref": {
         "ref_words": 161,
@@ -80,8 +80,8 @@
       "doc_id": "arxiv_physics_2col_eq_p3",
       "status": "ok",
       "blocks": 19,
-      "warnings": 2,
-      "parse_sec": 90.63,
+      "warnings": 0,
+      "parse_sec": 104.13,
       "eval": null,
       "eval_ref": {
         "ref_words": 668,
@@ -96,7 +96,7 @@
       "status": "ok",
       "blocks": 12,
       "warnings": 1,
-      "parse_sec": 199.78,
+      "parse_sec": 187.85,
       "eval": null,
       "eval_ref": {
         "ref_words": 555,
@@ -110,8 +110,8 @@
       "doc_id": "syn_cs_two_column",
       "status": "ok",
       "blocks": 13,
-      "warnings": 1,
-      "parse_sec": 50.45,
+      "warnings": 0,
+      "parse_sec": 51.93,
       "eval": {
         "doc_id": "syn_cs_two_column",
         "gt_blocks": 13,
@@ -144,7 +144,7 @@
       "status": "ok",
       "blocks": 10,
       "warnings": 0,
-      "parse_sec": 79.18,
+      "parse_sec": 73.91,
       "eval": {
         "doc_id": "syn_exam_physics",
         "gt_blocks": 10,
@@ -176,8 +176,8 @@
       "doc_id": "syn_math_calculus",
       "status": "ok",
       "blocks": 9,
-      "warnings": 1,
-      "parse_sec": 126.86,
+      "warnings": 0,
+      "parse_sec": 114.1,
       "eval": {
         "doc_id": "syn_math_calculus",
         "gt_blocks": 9,
@@ -192,7 +192,7 @@
         "page_chars": 468,
         "formula_display_n": 3,
         "formula_display_recall": 1.0,
-        "formula_exact_match": 0.6666666666666666,
+        "formula_exact_match": 1.0,
         "formula_exact_n": 3,
         "inline_math_n": 4,
         "inline_math_recall_exact": 0.5,
@@ -209,8 +209,8 @@
       "doc_id": "syn_physics_newton",
       "status": "ok",
       "blocks": 8,
-      "warnings": 1,
-      "parse_sec": 63.06,
+      "warnings": 0,
+      "parse_sec": 62.85,
       "eval": {
         "doc_id": "syn_physics_newton",
         "gt_blocks": 8,
@@ -238,5 +238,62 @@
       "eval_ref": null,
       "error": null
     }
-  ]
+  ],
+  "translation_smoke": {
+    "env": {
+      "python": "3.13.18",
+      "torch": "2.11.0+cpu",
+      "transformers": "4.53.2",
+      "device": "cpu",
+      "fp16": false,
+      "gpu": null,
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "model_revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "init_sec": 20.96
+    },
+    "n_sentences": 22,
+    "baseline_unprotected": {
+      "protected_lost": 30,
+      "protected_total": 36,
+      "number_issues": 2,
+      "seconds": 30.64
+    },
+    "styles": {
+      "url": {
+        "seconds": 45.66,
+        "masked_rate": 1.0,
+        "spanwise": 0,
+        "failed": 0,
+        "protected_total": 36,
+        "protected_lost": 0,
+        "number_issues": 0,
+        "rows_with_warnings": 1
+      },
+      "bracket": {
+        "seconds": 49.43,
+        "masked_rate": 0.9090909090909091,
+        "spanwise": 2,
+        "failed": 0,
+        "protected_total": 36,
+        "protected_lost": 0,
+        "number_issues": 0,
+        "rows_with_warnings": 3
+      },
+      "token": {
+        "seconds": 55.03,
+        "masked_rate": 1.0,
+        "spanwise": 0,
+        "failed": 0,
+        "protected_total": 36,
+        "protected_lost": 0,
+        "number_issues": 0,
+        "rows_with_warnings": 1
+      }
+    },
+    "recommended_style": "url",
+    "deterministic": true,
+    "peak_gpu_mem_mb": null,
+    "peak_rss_mb": 2807.7,
+    "note": "Automatic checks only (preservation, script, length, repetition, glossary). Hindi adequacy requires human review: see review_template.json."
+  }
 }

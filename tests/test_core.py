@@ -289,3 +289,41 @@ def test_compound_units_protected():
 def test_symbol_loss_flagged():
     w, checks = protect.verify_translation("area is 4 units² here", "क्षेत्र 4 units 2 है", [])
     assert checks["symbols_missing"] == ["²"] and any("symbol" in x for x in w)
+
+
+def test_intervals_and_section_numbers_protected():
+    # regression (reconstruction v1, real pages): "[0, 1)" -> "[0,1]", "[8, 4.2]" -> "[8,2]",
+    # "2.3" -> "2. 3", "Sections 4.3, 4.4" -> "4.3,4"
+    src = "On [0, 1) the factor (compare [8, 4.2]); see Sections 4.3, 4.4 and 8.1. 2.3 Newton's law (2014, 2016)."
+    by = {s.text: s.kind for s in protect.find_protected(src)}
+    for t in ["[0, 1)", "[8, 4.2]", "(2014, 2016)"]:
+        assert by.get(t) == "interval", (t, by)
+    for t in ["4.3", "4.4", "8.1", "2.3"]:
+        assert by.get(t) == "number", (t, by)
+    # quantities keep precedence over bare decimals
+    assert dict((s.text, s.kind) for s in protect.find_protected("g is 9.8 m/s² here"))["9.8 m/s²"] == "quantity"
+
+
+def test_variable_loss_not_counted_from_letters_in_words():
+    # regression (reconstruction v1): str.count("s") counted every letter s of the English
+    # source, flagging variables as lost although the Hindi kept them
+    src = "the area gives the displacement s of the trolley."
+    spans = protect.find_protected(src)
+    _, checks = protect.verify_translation(src, "क्षेत्र ट्रॉली का विस्थापन s देता है।", spans)
+    assert checks["protected_lost"] == 0
+    _, checks = protect.verify_translation(src, "क्षेत्र ट्रॉली का विस्थापन देता है।", spans)
+    assert checks["protected_lost"] == 1
+
+
+def test_variable_inside_math_does_not_mask_loss_or_leak_latex_words():
+    src = r"any influencer v selects $\operatorname{b}_{v}=(\operatorname{b}_{v}(c_{1}),\ldots)$ here"
+    spans = protect.find_protected(src)
+    math = [s.text for s in spans if s.kind == "math"][0]
+    _, checks = protect.verify_translation(src, f"कोई भी इन्फ्लुएंसर {math} चुनता है", spans)
+    assert checks["protected_lost"] == 1                       # the standalone v is gone
+    assert not any("operatorname" in w for w in checks["untranslated_latin_words"])
+
+
+def test_number_check_separates_comma_lists():
+    assert protect.numbers_in("(2014,2016)") == ["2014", "2016"]
+    assert protect.numbers_in("1,000,000 cells") == ["1000000"]

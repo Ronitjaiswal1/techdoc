@@ -36,10 +36,15 @@ _PROTECT_PATTERNS = [
     ("url", r"\bhttps?://[^\s<>\"]+[^\s<>\".,;:)]"),
     ("email", r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
     ("citation", r"\[\d+(?:\s*[,–-]\s*\d+)*\]"),
+    # numeric intervals / pairs: "[0, 1)", "(2014, 2016)", "[8, 4.2]" -- on real pages the
+    # model closed a half-open interval and dropped "4.2" (reconstruction v1)
+    ("interval", r"[\[(]\s*[+-]?\d+(?:\.\d+)?\s*,\s*[+-]?\d+(?:\.\d+)?\s*[\])]"),
     # number + (compound) unit: "5 kg", "9.8 m/s²", "1000 kg/m³", "3 N·m", "2 m s^-1"
     ("quantity", r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?:\s?[x×]\s?10\^?[-−]?\d+)?\s?(?:" + UNITS + r")"
                  r"(?:\s?[/·]\s?(?:" + UNITS + r"))*(?:[²³¹⁻]+|\^[-−]?\d+)?(?![\w])"),
     ("code", r"\b[A-Za-z_]+(?:_[A-Za-z0-9]+)+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\(?\)?"),
+    # decimals and section numbers: "2.3" -> "2. 3" and "4.3, 4.4" -> "4.3,4" seen in v1
+    ("number", r"(?<![\w.])\d+(?:\.\d+)+(?!\w|\.\d)"),
     # isolated single-letter variables the parser left as plain text ("mass m moving with
     # speed v").  Excludes the words a/A/I, abbreviations (e.g.), hyphenations (x-axis),
     # possessives and letters glued to digits.
@@ -48,7 +53,8 @@ _PROTECT_PATTERNS = [
 PROTECT_RE = re.compile("|".join(f"(?P<{n}{i}>{p})" for i, (n, p) in enumerate(_PROTECT_PATTERNS)), re.S)
 
 SYMBOLS = set("²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺°ΩµμΔπ∞≤≥≠±×÷√∑∫∂∇‰")
-NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
+# thousands separators only before exactly 3 digits, so "(2014,2016)" is two numbers
+NUMBER_RE = re.compile(r"\d+(?:,\d{3}(?!\d))*(?:\.\d+)?")
 DEVANAGARI_RE = re.compile(r"[ऀ-ॿ]")
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{2,}\b")
@@ -188,7 +194,9 @@ def verify_translation(source: str, translated: str, spans: list[Span],
     warnings: list[str] = []
     checks: dict = {}
     # protected spans survive exactly, with the same multiplicity
-    lost = [s.text for s in spans if translated.count(s.text) < source.count(s.text)]
+    # Expected count = how many times the span was protected.  (A raw substring count made
+    # str.count("s") count every letter s of the English source -> false "lost" flags.)
+    lost = _lost_spans(translated, spans)
     checks["protected_total"] = len(spans)
     checks["protected_lost"] = len(lost)
     if lost:
@@ -234,9 +242,33 @@ def verify_translation(source: str, translated: str, spans: list[Span],
     return warnings, checks
 
 
-def strip_protected_text(s: str, spans: list[Span]) -> str:
+def _token_re(t: str) -> re.Pattern:
+    """A protected span as a whole token: a variable "s" never matches inside a word."""
+    return re.compile((r"(?<![A-Za-z0-9])" if t[0].isalnum() else "") + re.escape(t)
+                      + (r"(?![A-Za-z0-9])" if t[-1].isalnum() else ""))
+
+
+def _lost_spans(translated: str, spans: list[Span]) -> list[str]:
+    need: dict[str, int] = {}
     for sp in spans:
-        s = s.replace(sp.text, " ")
+        need[sp.text] = need.get(sp.text, 0) + 1
+    work, lost = translated, []
+    # longest first, consuming matches, so the variable "v" is not credited by the "v"
+    # inside a restored math span "$r_{v}$"
+    for t in sorted(need, key=len, reverse=True):
+        rx = _token_re(t)
+        have = len(rx.findall(work))
+        if have < need[t]:
+            lost += [t] * (need[t] - have)
+        work = rx.sub(" ", work)
+    return lost
+
+
+def strip_protected_text(s: str, spans: list[Span]) -> str:
+    # longest first (stripping "v" first used to break "$\operatorname{b}_{v}$" apart and
+    # report "operatorname" as untranslated English)
+    for t in sorted({sp.text for sp in spans}, key=len, reverse=True):
+        s = _token_re(t).sub(" ", s)
     return s
 
 

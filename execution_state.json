@@ -1,7 +1,7 @@
 {
   "parser": {
     "slug": "ronitjaiswal01/techdoc-01-document-parser",
-    "status": "running",
+    "status": "verified",
     "attempts": [
       {
         "version": 1,
@@ -66,8 +66,20 @@
         "revision": "0149390-dirty",
         "accelerator": "cpu",
         "submitted": "2026-12-03T20:26:04+00:00",
-        "status": "running",
-        "why": "previous attempt did not fail"
+        "status": "verified",
+        "why": "previous attempt did not fail",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T20:59:17+00:00",
+        "outputs": 153,
+        "output_dir": "runs\\parser\\v5\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 8,
+            "failed_docs": []
+          }
+        }
       }
     ]
   },
@@ -174,5 +186,40 @@
         }
       }
     ]
+  },
+  "reconstruction": {
+    "slug": "ronitjaiswal01/techdoc-03-mvp-reconstruction",
+    "attempts": [
+      {
+        "version": 1,
+        "sha256": "bced32ef7c035c510ceeb99eb42a59df97643343f09f389f9da07a0a0bdda913",
+        "revision": "2b626db-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T21:02:39+00:00",
+        "status": "verified",
+        "why": "first submission",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-03T21:22:54+00:00",
+        "outputs": 169,
+        "output_dir": "runs\\reconstruction\\v1\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 8
+          }
+        }
+      },
+      {
+        "version": 2,
+        "sha256": "2d80be279ddd4a315d6c6baad1a7a2849a82895e8b5f2cabcf3cf9ed1cc48717",
+        "revision": "2b626db-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-03T21:29:52+00:00",
+        "status": "running",
+        "why": "previous attempt did not fail"
+      }
+    ],
+    "status": "running"
   }
 }
