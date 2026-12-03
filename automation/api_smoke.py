@@ -134,7 +134,8 @@ def main(run_dir: Path, label: str):
     for title, cmd, body in examples:
         lines += [f"### {title}", ""] + ([f"```\n{cmd}\n```"] if cmd else []) + \
                  ["```json", json.dumps(body, ensure_ascii=False, indent=2)[:2500], "```", ""]
-    (ROOT / "reports" / "API_TEST_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
+    (ROOT / "reports" / "API_TEST_REPORT.md").write_text("\n".join(lines), encoding="utf-8", newline="
+")
     print(f"{passed}/{len(rows)} passed")
     for r in rows:
         print(r)

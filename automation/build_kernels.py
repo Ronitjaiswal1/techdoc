@@ -119,9 +119,11 @@ def build(stage: str, cfg: dict | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     owner = cfg["kaggle_owner"]
     slug = k["slug"]
-    (out_dir / f"{slug}.ipynb").write_text(text, encoding="utf-8")
+    (out_dir / f"{slug}.ipynb").write_text(text, encoding="utf-8", newline="
+")
     (ROOT / "notebooks").mkdir(exist_ok=True)
-    (ROOT / "notebooks" / Path(k["source"]).with_suffix(".ipynb").name).write_text(text, encoding="utf-8")
+    (ROOT / "notebooks" / Path(k["source"]).with_suffix(".ipynb").name).write_text(text, encoding="utf-8", newline="
+")
     alias = {"samples": cfg["samples_dataset"], "model": cfg.get("model_dataset")}
     datasets = [alias.get(d) or d for d in k.get("datasets", [])]
     meta = {
@@ -131,7 +133,8 @@ def build(stage: str, cfg: dict | None = None) -> dict:
         "kernel_sources": [f"{owner}/{cfg['kernels'][d]['slug']}" for d in k.get("kernels", [])],
         "competition_sources": [], "model_sources": [],
     }
-    (out_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (out_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8", newline="
+")
     digest = hashlib.sha256(text.encode()).hexdigest()
     return {"stage": stage, "path": str(out_dir), "slug": meta["id"], "sha256": digest, "revision": git_rev(),
             "gpu": meta["enable_gpu"]}

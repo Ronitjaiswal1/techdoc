@@ -93,7 +93,8 @@ summary["math_preservation_n"] = n
 ev = [r["eval"] for r in summary["docs"] if r.get("eval")]
 if ev:
     summary["eval_aggregate"] = metrics.aggregate(ev)
-(OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+(OUT / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8", newline="
+")
 print(json.dumps({k: v for k, v in summary.items() if k != "docs"}, ensure_ascii=False, indent=1))
 assert any(r["status"] in ("completed", "partial") for r in summary["docs"]), "RECONSTRUCTION_FAILED for every document"
 

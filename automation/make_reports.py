@@ -132,8 +132,10 @@ def main():
         lines += ["## Reconstruction — pending (no verified run)", ""]
 
     (ROOT / "reports").mkdir(exist_ok=True)
-    (ROOT / "reports" / "ml_metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    (ROOT / "reports" / "ML_VERIFICATION_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "reports" / "ml_metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8", newline="
+")
+    (ROOT / "reports" / "ML_VERIFICATION_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="
+")
     print("\n".join(lines))
 
 

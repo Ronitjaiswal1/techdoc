@@ -79,7 +79,8 @@ def _finish(doc: dict, out_dir: Path, prov: Provenance) -> JobOutput:
     missing = reconstruct.missing_assets(doc, out_dir)
     if missing:
         raise RuntimeError(f"result references missing assets: {missing[:5]}")
-    (out_dir / "provenance.json").write_text(json.dumps(asdict(prov), ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "provenance.json").write_text(json.dumps(asdict(prov), ensure_ascii=False, indent=2), encoding="utf-8",
+                                             newline="\n")
     return JobOutput(doc=doc, out_dir=out_dir, provenance=prov)
 
 
