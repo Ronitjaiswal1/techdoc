@@ -38,6 +38,10 @@ _PROTECT_PATTERNS = [
     ("citation", r"\[\d+(?:\s*[,–-]\s*\d+)*\]"),
     ("quantity", r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?:\s?[x×]\s?10\^?[-−]?\d+)?\s?(?:" + UNITS + r")(?![\w])"),
     ("code", r"\b[A-Za-z_]+(?:_[A-Za-z0-9]+)+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\(?\)?"),
+    # isolated single-letter variables the parser left as plain text ("mass m moving with
+    # speed v").  Excludes the words a/A/I, abbreviations (e.g.), hyphenations (x-axis),
+    # possessives and letters glued to digits.
+    ("variable", r"(?<![\w$\\.'’-])[b-zB-HJ-Z](?![\w$\\'’-]|\.\w)"),
 ]
 PROTECT_RE = re.compile("|".join(f"(?P<{n}{i}>{p})" for i, (n, p) in enumerate(_PROTECT_PATTERNS)), re.S)
 

@@ -252,12 +252,13 @@ def build_blocks(raw: dict, image, out_dir: Path, *, crop_pad: int = 4,
     for it in items:
         i = len(blocks) + 1
         bid = f"b{i:03d}"
-        bbox = it["bbox"]
-        if "number_bbox" in it:  # crop covers the equation + its number
+        bbox = it["bbox"]  # the block's own region (never widened: keeps source mapping exact)
+        cb = bbox
+        if "number_bbox" in it:  # only the verification crop also covers the equation number
             nb = it["number_bbox"]
-            bbox = [min(bbox[0], nb[0]), min(bbox[1], nb[1]), max(bbox[2], nb[2]), max(bbox[3], nb[3])]
-        crop_box = (max(0, bbox[0] - crop_pad), max(0, bbox[1] - crop_pad),
-                    min(W, bbox[2] + crop_pad), min(H, bbox[3] + crop_pad))
+            cb = [min(bbox[0], nb[0]), min(bbox[1], nb[1]), max(bbox[2], nb[2]), max(bbox[3], nb[3])]
+        crop_box = (max(0, cb[0] - crop_pad), max(0, cb[1] - crop_pad),
+                    min(W, cb[2] + crop_pad), min(H, cb[3] + crop_pad))
         crop = image.crop(crop_box)
         asset = f"assets/{bid}.png"
         crop.save(out_dir / asset)

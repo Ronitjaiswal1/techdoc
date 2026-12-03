@@ -57,6 +57,7 @@ def test_build_blocks_types_order_and_numbers(tmp_path):
                      ("graph", "image"), ("text", "figure_title")]
     eq = doc["blocks"][2]
     assert eq["latex"] == "F = m a" and eq["equation_number"] == "1"
+    assert eq["bbox"] == [120, 130, 260, 170]
     assert doc["blocks"][1]["inline_math"] == ["a=2"]
     assert doc["blocks"][3]["caption_block_id"] == doc["blocks"][4]["block_id"]
     assert all((tmp_path / b["source_asset"]).is_file() for b in doc["blocks"])
@@ -233,3 +234,19 @@ def test_synthetic_gt_is_consistent():
         gt = json.loads(f.read_text(encoding="utf-8"))
         assert [b["order"] for b in gt["blocks"]] == list(range(1, len(gt["blocks"]) + 1))
         assert (f.parent / gt["image"]).is_file()
+
+
+def test_equation_bbox_not_widened_by_number(tmp_path):
+    # regression (parser v2): widening the bbox to the right-margin number broke the
+    # source mapping and made 5/8 correct equations unmatchable in evaluation.
+    doc, _ = build(tmp_path)
+    eq = doc["blocks"][2]
+    assert eq["bbox"] == [120, 130, 260, 170]
+    crop = Image.open(tmp_path / eq["source_asset"])
+    assert crop.width > 260 - 120 + 8  # the verification crop still includes the number
+
+
+def test_single_letter_variables_protected():
+    spans = protect.find_protected("a body of mass m moving with speed v has energy E, see the x-axis, e.g. here and A or I.")
+    vars_ = [s.text for s in spans if s.kind == "variable"]
+    assert vars_ == ["m", "v", "E"]
