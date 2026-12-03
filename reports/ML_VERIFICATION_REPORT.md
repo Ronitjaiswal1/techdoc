@@ -17,22 +17,22 @@ Versions: paddle 3.2.2, paddleocr 3.8.0, python 3.13.18; model init 35.0s; peak 
 | syn_math_calculus | ok | 9 | 0 | 114.1 | 2.99% | 100.00% | 100.00% | 100.00% | 100.00% | — |
 | syn_physics_newton | ok | 8 | 0 | 62.85 | 1.62% | 100.00% | 100.00% | 100.00% | 100.00% | — |
 
-## Translation validation — `techdoc-02-translation-smoke` vui-2026-12-03T203402 (as set in UI)
+## Translation validation — `techdoc-02-translation-smoke` v9 (cpu)
 
 Model ai4bharat/indictrans2-en-indic-dist-200M @ `2cfd0a20057756d756bf3e53528f492afc52f91a`, transformers 4.53.2, device cpu fp16=False; 22 original test sentences.
 
 | setting | masked-path rate | span-wise fallbacks | protected lost / total | sentences with number issues | seconds |
 |---|---|---|---|---|---|
-| baseline (no protection) | — | — | 30 / 36 | 2 | 30.64 |
-| style `url` | 100.00% | 0 | 0 / 36 | 0 | 45.66 |
-| style `bracket` | 90.91% | 2 | 0 / 36 | 0 | 49.43 |
-| style `token` | 100.00% | 0 | 0 / 36 | 0 | 55.03 |
+| baseline (no protection) | — | — | 30 / 39 | 2 | 112.4 |
+| style `url` | 100.00% | 0 | 0 / 39 | 0 | 66.15 |
+| style `bracket` | 95.45% | 1 | 0 / 39 | 0 | 70.97 |
+| style `token` | 100.00% | 0 | 0 / 39 | 0 | 78.88 |
 
 Recommended style: **url**; deterministic: True; peak GPU None MB.
 
 ## Reconstruction — `techdoc-03-mvp-reconstruction` v2 (cpu)
 
-Schema valid: 8/8 · missing assets: none · math preservation after translation: 100.00% (n=83) · KaTeX render validity (vendored 0.16.22, strict throw): 183/183
+Schema valid: 8/8 · missing assets: none · math preservation after translation: 100.00% (n=83) · KaTeX render validity (vendored 0.19.1, strict throw): 183/183
 
 | page | status | blocks | warnings | masked/span-wise/failed | math kept | number-issue blocks | total s |
 |---|---|---|---|---|---|---|---|

@@ -249,42 +249,42 @@
       "gpu": null,
       "model": "ai4bharat/indictrans2-en-indic-dist-200M",
       "model_revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
-      "init_sec": 20.96
+      "init_sec": 26.37
     },
     "n_sentences": 22,
     "baseline_unprotected": {
       "protected_lost": 30,
-      "protected_total": 36,
+      "protected_total": 39,
       "number_issues": 2,
-      "seconds": 30.64
+      "seconds": 112.4
     },
     "styles": {
       "url": {
-        "seconds": 45.66,
+        "seconds": 66.15,
         "masked_rate": 1.0,
         "spanwise": 0,
         "failed": 0,
-        "protected_total": 36,
+        "protected_total": 39,
         "protected_lost": 0,
         "number_issues": 0,
         "rows_with_warnings": 1
       },
       "bracket": {
-        "seconds": 49.43,
-        "masked_rate": 0.9090909090909091,
-        "spanwise": 2,
+        "seconds": 70.97,
+        "masked_rate": 0.9545454545454546,
+        "spanwise": 1,
         "failed": 0,
-        "protected_total": 36,
+        "protected_total": 39,
         "protected_lost": 0,
         "number_issues": 0,
-        "rows_with_warnings": 3
+        "rows_with_warnings": 2
       },
       "token": {
-        "seconds": 55.03,
+        "seconds": 78.88,
         "masked_rate": 1.0,
         "spanwise": 0,
         "failed": 0,
-        "protected_total": 36,
+        "protected_total": 39,
         "protected_lost": 0,
         "number_issues": 0,
         "rows_with_warnings": 1
@@ -293,7 +293,7 @@
     "recommended_style": "url",
     "deterministic": true,
     "peak_gpu_mem_mb": null,
-    "peak_rss_mb": 2807.7,
+    "peak_rss_mb": 2755.7,
     "note": "Automatic checks only (preservation, script, length, repetition, glossary). Hindi adequacy requires human review: see review_template.json."
   },
   "reconstruction": {
