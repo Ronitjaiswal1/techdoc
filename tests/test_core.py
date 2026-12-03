@@ -277,3 +277,15 @@ def test_column_order_ignores_page_furniture():
          [660, 135, 1170, 180], [660, 188, 1170, 310]]        # right column
     labels = ["header", "number", "text", "text", "text", "text"]
     assert layout.column_aware_order(b, W, labels) == [0, 1, 2, 3, 4, 5]
+
+
+def test_compound_units_protected():
+    # regression (translation run): "1000 kg/m³" was protected only as "1000 kg"; the model
+    # turned "/m³" into "/m 3"
+    texts = [s.text for s in protect.find_protected("density 1000 kg/m³ and g = 9.8 m/s² and 3 N·m")]
+    assert "1000 kg/m³" in texts and "9.8 m/s²" in texts and "3 N·m" in texts
+
+
+def test_symbol_loss_flagged():
+    w, checks = protect.verify_translation("area is 4 units² here", "क्षेत्र 4 units 2 है", [])
+    assert checks["symbols_missing"] == ["²"] and any("symbol" in x for x in w)

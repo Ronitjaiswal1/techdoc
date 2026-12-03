@@ -36,7 +36,9 @@ _PROTECT_PATTERNS = [
     ("url", r"\bhttps?://[^\s<>\"]+[^\s<>\".,;:)]"),
     ("email", r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
     ("citation", r"\[\d+(?:\s*[,–-]\s*\d+)*\]"),
-    ("quantity", r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?:\s?[x×]\s?10\^?[-−]?\d+)?\s?(?:" + UNITS + r")(?![\w])"),
+    # number + (compound) unit: "5 kg", "9.8 m/s²", "1000 kg/m³", "3 N·m", "2 m s^-1"
+    ("quantity", r"(?<![\w.])[+-]?\d+(?:[.,]\d+)*(?:\s?[x×]\s?10\^?[-−]?\d+)?\s?(?:" + UNITS + r")"
+                 r"(?:\s?[/·]\s?(?:" + UNITS + r"))*(?:[²³¹⁻]+|\^[-−]?\d+)?(?![\w])"),
     ("code", r"\b[A-Za-z_]+(?:_[A-Za-z0-9]+)+\b|\b[a-z]+[A-Z][A-Za-z0-9]*\(?\)?"),
     # isolated single-letter variables the parser left as plain text ("mass m moving with
     # speed v").  Excludes the words a/A/I, abbreviations (e.g.), hyphenations (x-axis),
@@ -45,6 +47,7 @@ _PROTECT_PATTERNS = [
 ]
 PROTECT_RE = re.compile("|".join(f"(?P<{n}{i}>{p})" for i, (n, p) in enumerate(_PROTECT_PATTERNS)), re.S)
 
+SYMBOLS = set("²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺°ΩµμΔπ∞≤≥≠±×÷√∑∫∂∇‰")
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
 DEVANAGARI_RE = re.compile(r"[ऀ-ॿ]")
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -196,6 +199,12 @@ def verify_translation(source: str, translated: str, spans: list[Span],
     for s in spans:
         if s.kind in ("math", "url", "email", "code"):
             dst_plain = dst_plain.replace(s.text, " ")
+    # technical symbols (superscripts, degree, ohm, micro, per-mille...) outside protected spans
+    sym = lambda t: [c for c in t if c in SYMBOLS]
+    lost_sym = _multiset_missing(sym(src_plain), sym(dst_plain))
+    checks["symbols_missing"] = lost_sym
+    if lost_sym:
+        warnings.append(f"symbol(s) changed or missing in translation: {lost_sym[:8]}")
     miss = _multiset_missing(numbers_in(src_plain), numbers_in(dst_plain))
     checks["numbers_missing"] = miss
     if miss:
