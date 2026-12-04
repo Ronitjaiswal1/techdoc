@@ -311,5 +311,58 @@
       }
     ],
     "status": "verified"
+  },
+  "batch_parser": {
+    "slug": "ronitjaiswal01/techdoc-11-batch-parser",
+    "attempts": [
+      {
+        "version": 1,
+        "sha256": "d38783e4629fe46ccac260300ba3cb1b8d5b519ff5e35bf36a1744ebbb62c8c2",
+        "revision": "9365c04-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-04T03:23:19+00:00",
+        "status": "verified",
+        "why": "first submission",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-04T03:26:40+00:00",
+        "outputs": 17,
+        "output_dir": "runs\\batch_parser\\v1\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 1,
+            "failed_docs": []
+          }
+        }
+      }
+    ],
+    "status": "verified"
+  },
+  "batch_reconstruction": {
+    "slug": "ronitjaiswal01/techdoc-13-batch-reconstruction",
+    "attempts": [
+      {
+        "version": 1,
+        "sha256": "4378e64261d415cc3a09a177a5cc34421be5a16d250ae88746ebb70921cba520",
+        "revision": "9365c04-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-04T03:27:06+00:00",
+        "status": "verified",
+        "why": "first submission",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-04T03:32:02+00:00",
+        "outputs": 19,
+        "output_dir": "runs\\batch_reconstruction\\v1\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "docs": 1
+          }
+        }
+      }
+    ],
+    "status": "verified"
   }
 }

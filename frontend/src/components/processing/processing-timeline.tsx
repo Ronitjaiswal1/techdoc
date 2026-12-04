@@ -1,6 +1,6 @@
 import { Check, Circle, Loader2, X } from "lucide-react";
 import type { StatusResponse } from "@/lib/api";
-import { cn, formatSeconds } from "@/lib/utils";
+import { cn, formatSeconds, formatTime } from "@/lib/utils";
 
 const LABELS: Record<string, string> = {
   upload: "Upload received",
@@ -8,18 +8,20 @@ const LABELS: Record<string, string> = {
   translation: "Translation to Hindi",
   reconstruction: "Reconstruction",
   validation: "Validation",
-  import: "Import precomputed batch result",
+  import: "Load batch result",
+  batch_wait: "Waiting for a batch run",
   remote: "Remote inference",
 };
 const NOTES: Record<string, string> = {
   parse: "One PP-StructureV3 pass; on a CPU this takes from about a minute to over ten minutes for dense pages.",
   translation: "IndicTrans2, block by block, with equations and numbers locked.",
-  import: "No live model here: the result computed earlier by a batch run for this exact image is loaded.",
+  import: "The result a batch run produced for this exact image is checked (schema, assets) and loaded.",
+  batch_wait: "No live model on this server: the page is queued for an offline run on private Kaggle notebooks, started by the operator. This usually takes 20–60 minutes once started; you can close this page.",
 };
 
 /** Renders only what the backend recorded: finished stages, the running stage, and real block counts. */
 export function ProcessingTimeline({ status }: { status: StatusResponse }) {
-  const current = status.stages.filter((s) => s.attempt === status.attempts || s.name === "upload");
+  const current = status.stages.filter((s) => s.attempt === status.attempts || s.name === "upload" || s.name === "batch_wait");
   const byName = new Map(current.map((s) => [s.name, s]));
   const terminal = ["completed", "partial", "failed", "cancelled"].includes(status.status);
   const failed = status.status === "failed" || status.status === "cancelled";
@@ -56,7 +58,7 @@ export function ProcessingTimeline({ status }: { status: StatusResponse }) {
               <p className="text-sm text-muted">
                 {done && st?.seconds != null ? `Finished in ${formatSeconds(st.seconds)}` : null}
                 {running && tr ? `${tr.blocks_done} of ${tr.blocks_total} text blocks translated` : null}
-                {running && !tr ? "In progress" : null}
+                {running && !tr ? (name === "batch_wait" && st ? `Queued since ${formatTime(st.started_at)}` : "In progress") : null}
               </p>
               {(running || (!done && !terminal)) && NOTES[name] ? <p className="mt-0.5 text-xs text-muted">{NOTES[name]}</p> : null}
             </div>

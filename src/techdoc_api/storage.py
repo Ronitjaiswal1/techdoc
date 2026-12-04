@@ -70,6 +70,34 @@ class LocalStorage:
     def clear_result(self, task_id: str) -> None:
         shutil.rmtree(self.result_dir(task_id), ignore_errors=True)
 
+    # -- batch-inference queue (outbox -> private Kaggle dataset; imports <- Kaggle run output) --
+    @property
+    def batch_root(self) -> Path:
+        return self.root / "batch"
+
+    def batch_enqueue(self, image: Path, key: str) -> Path:
+        """Copy an upload into the outbox as ``<key>.<ext>`` (no user file name leaves the server)."""
+        assert len(key) == 32 and key.isalnum()
+        out = self.batch_root / "outbox"
+        out.mkdir(parents=True, exist_ok=True)
+        dst = out / f"{key}{Path(image).suffix.lower()}"
+        if not dst.exists():
+            tmp = dst.with_suffix(dst.suffix + ".part")
+            shutil.copyfile(image, tmp)
+            tmp.replace(dst)
+        return dst
+
+    def batch_outbox_file(self, key: str) -> Path | None:
+        return next(iter(sorted((self.batch_root / "outbox").glob(f"{key}.*"))), None)
+
+    def batch_prune(self, key: str) -> None:
+        """Remove every batch copy of an input (outbox image + imported results)."""
+        assert len(key) == 32 and key.isalnum()
+        for p in (self.batch_root / "outbox").glob(f"{key}.*"):
+            p.unlink(missing_ok=True)
+        for d in (self.batch_root / "imports").glob(f"*/mvp/{key}"):
+            shutil.rmtree(d, ignore_errors=True)
+
     def writable(self) -> bool:
         probe = self.root / ".write_probe"
         try:

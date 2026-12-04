@@ -52,6 +52,10 @@ class Provenance:
     model_versions: dict
     note: str
     produced_at: str
+    # live: inference ran on this upload now (local/remote engines)
+    # batch: inference ran on this exact upload in an offline batch run (Kaggle), imported afterwards
+    # demo: a precomputed result for a known sample page, matched by identical bytes
+    mode: str = "live"
 
 
 @dataclass
@@ -209,6 +213,7 @@ class BatchArtifactProvider(InferenceProvider):
     are identical (SHA-256) to a page that run processed.  It never claims live inference, and it
     never returns a result for an image it has not seen: unknown inputs raise NotInBatchIndex."""
     name = "batch_artifact"
+    mode = "demo"
 
     def __init__(self, run_output: Path, input_dirs: list[Path], source_label: str, *, sri: Optional[dict] = None):
         self.run_output = Path(run_output)
@@ -232,6 +237,10 @@ class BatchArtifactProvider(InferenceProvider):
     def lookup(self, sha256: str) -> Optional[str]:
         return self.index.get(sha256)
 
+    def _note(self, doc_id: str) -> str:
+        return (f"precomputed by {self.source_label} for sample document '{doc_id}' (byte-identical input); "
+                "NOT live inference on this upload; timings are those of the batch run")
+
     STAGES = ("import",)
 
     def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
@@ -249,11 +258,65 @@ class BatchArtifactProvider(InferenceProvider):
         # result.json -- the batch run's output -- is served unchanged
         reconstruct.write_outputs(doc, out_dir, **({"sri": self.sri} if self.sri else {}))
         prov = Provenance(self.name, False, self.source_label, sha, doc.get("model_versions", {}),
-                          f"precomputed by {self.source_label} for document '{doc_id}' (byte-identical input); "
-                          "NOT live inference on this upload; timings are those of the batch run", _now())
+                          self._note(doc_id), _now(), mode=self.mode)
         out = _finish(doc, out_dir, prov)
         progress("import", "done", {"document": doc_id})
         return out
+
+
+class BatchImportProvider(BatchArtifactProvider):
+    """Results of offline batch runs (Kaggle) of pages that *this server* queued.
+
+    The worker defers an upload it cannot process live: the image is copied to the outbox as
+    ``<key>.<ext>`` with ``key = sha256[:32]``; ``automation/batch_bridge.py`` sends the outbox to a
+    private Kaggle dataset, runs the batch notebooks and imports their output under
+    ``imports/<run>/mvp/<key>/``.  This provider serves such a result only for an image whose
+    SHA-256 matches the key, so the result is real model output for this very upload -- but it was
+    produced offline, not live; provenance says so (mode "batch").  The index is rescanned on every
+    lookup so imports are picked up without a restart."""
+    name = "batch_import"
+    mode = "batch"
+
+    def __init__(self, batch_dir: Path, *, sri: Optional[dict] = None):
+        self.batch_dir = Path(batch_dir)
+        self.sri = sri
+        self.source_label = "kaggle batch run"
+        self.index, self._results, self._labels = {}, {}, {}
+
+    def _scan(self) -> None:
+        results, labels = {}, {}
+        for res in sorted((self.batch_dir / "imports").glob("*/mvp/*/result.json")):
+            key, run = res.parent.name, res.parent.parent.parent
+            results[key] = res.parent  # later (sorted) imports win
+            info = run / "IMPORT_INFO.json"
+            labels[key] = json.loads(info.read_text(encoding="utf-8")).get("label", run.name) if info.is_file() else run.name
+        self._results, self._labels = results, labels
+        self.index = {}
+        for key in results:
+            for img in (self.batch_dir / "outbox").glob(key + ".*"):
+                if sha256_file(img)[:32] == key:
+                    self.index[sha256_file(img)] = key
+
+    def status(self) -> ProviderStatus:
+        self._scan()
+        return ProviderStatus(self.name, True, False,
+                              "results of offline Kaggle batch runs of pages queued by this server",
+                              {"imported_documents": len(self.index)})
+
+    def lookup(self, sha256: str) -> Optional[str]:
+        key = sha256[:32]
+        if key not in self._results or sha256 not in self.index:
+            self._scan()
+        return self.index.get(sha256)
+
+    def run(self, image: Path, out_dir: Path, job_id: str, progress: Optional[Progress] = None) -> JobOutput:
+        sha = sha256_file(Path(image))
+        self.source_label = self._labels.get(sha[:32], "kaggle batch run") if self.lookup(sha) else self.source_label
+        return super().run(image, out_dir, job_id, progress)
+
+    def _note(self, doc_id: str) -> str:
+        return (f"processed offline by {self.source_label} on this exact upload (queued by this server, imported "
+                "afterwards); real model output, but NOT live inference; timings are those of the batch run")
 
 
 # ----------------------------------------------------------------------------- remote

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { MixedText, Tex } from "@/components/math/tex";
+import { AssetImage } from "@/components/document-viewer/asset-image";
 import { ProvenanceBanner } from "@/components/document-viewer/provenance-banner";
 import { QualityWarning, warningCategory } from "@/components/quality-review/quality-warning";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { hasResult, useTaskResult, useTaskStatus } from "@/hooks/use-task";
 import type { Block, EquationBlock } from "@/lib/api";
+import { MODE, modeOf } from "@/lib/mode";
 import { formatSeconds } from "@/lib/utils";
 
 const METRIC_LABELS: Record<string, string> = {
@@ -169,12 +171,7 @@ export default function ReviewPage() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-muted">Original crop</p>
-                  {asset(e.source_asset) ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- API asset
-                    <img src={asset(e.source_asset)} alt={`Original crop of equation block ${e.order}`} loading="lazy" className="mt-1 max-w-full rounded border border-line bg-white" />
-                  ) : (
-                    <p className="text-sm text-danger">Crop missing</p>
-                  )}
+                  <AssetImage src={asset(e.source_asset)} alt={`Original crop of equation block ${e.order}`} className="mt-1 max-w-full rounded border border-line bg-white" fallbackClassName="mt-1" />
                 </div>
               </li>
             ))}
@@ -249,7 +246,7 @@ export default function ReviewPage() {
             <Row k="Translation" v={`${String(tr.model ?? "—")} @ ${String(tr.revision ?? "—").slice(0, 10)}`} />
             <Row k="Placeholder style" v={String(tr.placeholder_style ?? "—")} />
             <Row k="Pipeline" v={`techdoc ${String(mv.techdoc ?? "—")} · schema ${doc.schema_version}`} />
-            <Row k="Provenance" v={`${r.provenance.provider} — ${r.provenance.live ? "live" : "precomputed batch result"}`} />
+            <Row k="Operating mode" v={`${MODE[modeOf(r.provenance.mode, r.provenance.live) ?? "demo"].label} (${r.provenance.provider})`} />
           </dl>
         </div>
       </section>

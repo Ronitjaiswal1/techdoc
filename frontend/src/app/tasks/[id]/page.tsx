@@ -64,7 +64,7 @@ export default function TaskPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-serif text-3xl text-ink">{s.filename ?? "Document"}</h1>
         <Badge tone={STATE_TONE[s.status]} data-testid="task-state">
-          {STATE_TEXT[s.status]}
+          {s.status === "queued" && s.batch_state === "waiting" ? "Waiting for batch run" : STATE_TEXT[s.status]}
         </Badge>
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -91,6 +91,21 @@ export default function TaskPage() {
 
         <section aria-label="Actions and messages" className="space-y-4">
           {s.status === "failed" && s.error ? <FailureNotice category={s.error.category} message={s.error.message} /> : null}
+          {s.status === "queued" && s.batch_state === "waiting" ? (
+            <div data-testid="batch-wait">
+            <Notice title="Queued for batch inference">
+              <p>
+                This server has no live model, so the page is waiting for the next offline batch run. The operator starts
+                runs on private Kaggle notebooks; the models then process this exact page, and the result is imported and shown
+                here, labelled <strong>Batch inference</strong>.
+              </p>
+              <p className="mt-2">
+                Privacy: only the page image is sent, named by its content hash — not its file name. Cancel to withdraw it before a
+                run starts.
+              </p>
+            </Notice>
+            </div>
+          ) : null}
           {s.status === "cancelled" ? <Notice title="Cancelled">Processing was stopped at your request. Nothing was saved.</Notice> : null}
           {s.cancel_requested && active ? (
             <Notice role="status" title="Cancelling">

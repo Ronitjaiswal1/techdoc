@@ -13,13 +13,19 @@ export function ServerMode({ className }: { className?: string }) {
     dot = "bg-danger";
     text = "The processing server is not reachable.";
   } else if (q.data) {
-    if (q.data.live_inference_available) {
+    const d = q.data;
+    if (d.live_inference_available) {
       dot = "bg-ok";
-      text = "Live processing is available on this server.";
-    } else if (q.data.batch_results_available) {
+      text = "Live inference is available: new pages are processed on this server.";
+    } else if (d.batch_queue_enabled) {
+      dot = "bg-accent";
+      text =
+        "Batch mode: this server has no live model. New pages are queued for an offline batch run on private Kaggle notebooks and appear here when imported (usually within an hour once a run starts)." +
+        (d.demo_results_available ? " Sample pages open immediately as labelled demo results." : "");
+    } else if (d.demo_results_available) {
       dot = "bg-warn-line";
       text =
-        "Demo mode: this server has no live model. It returns results precomputed by a batch run for known sample pages; new pages are not processed here.";
+        "Demo mode: this server has no live model. It returns results precomputed for known sample pages; new pages are not processed here.";
     } else {
       dot = "bg-danger";
       text = "No inference provider is configured on this server; uploads will not be processed.";

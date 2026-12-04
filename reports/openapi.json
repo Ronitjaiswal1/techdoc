@@ -1253,6 +1253,15 @@
           "produced_at": {
             "type": "string",
             "title": "Produced At"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "batch",
+              "demo"
+            ],
+            "title": "Mode"
           }
         },
         "type": "object",
@@ -1263,7 +1272,8 @@
           "image_sha256",
           "model_versions",
           "note",
-          "produced_at"
+          "produced_at",
+          "mode"
         ],
         "title": "ProvenanceModel"
       },
@@ -1330,6 +1340,14 @@
             "type": "boolean",
             "title": "Batch Results Available"
           },
+          "demo_results_available": {
+            "type": "boolean",
+            "title": "Demo Results Available"
+          },
+          "batch_queue_enabled": {
+            "type": "boolean",
+            "title": "Batch Queue Enabled"
+          },
           "worker_in_process": {
             "type": "boolean",
             "title": "Worker In Process"
@@ -1350,6 +1368,8 @@
           "providers",
           "live_inference_available",
           "batch_results_available",
+          "demo_results_available",
+          "batch_queue_enabled",
           "worker_in_process",
           "queue"
         ],
@@ -1499,6 +1519,39 @@
             ],
             "title": "Live"
           },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "batch",
+                  "demo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode",
+            "description": "operating mode of the result: live inference now, offline batch inference of this upload, or a precomputed demo sample"
+          },
+          "batch_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "ready"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch State",
+            "description": "waiting: queued for an offline batch run; ready: its result was imported"
+          },
           "filename": {
             "anyOf": [
               {
@@ -1638,6 +1691,39 @@
               }
             ],
             "title": "Live"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "batch",
+                  "demo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode",
+            "description": "operating mode of the result: live inference now, offline batch inference of this upload, or a precomputed demo sample"
+          },
+          "batch_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "ready"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch State",
+            "description": "waiting: queued for an offline batch run; ready: its result was imported"
           },
           "filename": {
             "anyOf": [

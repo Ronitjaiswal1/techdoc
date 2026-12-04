@@ -41,7 +41,9 @@ tasks = sa.Table(
     sa.Column("result_status", sa.String(16)), sa.Column("model_versions", sa.Text),
     sa.Column("created_at", sa.String(32), nullable=False), sa.Column("updated_at", sa.String(32), nullable=False),
     sa.Column("finished_at", sa.String(32)),
+    sa.Column("mode", sa.String(8)), sa.Column("batch_state", sa.String(12)), sa.Column("batch_key", sa.String(32)),
     sa.Index("ix_tasks_status_created", "status", "created_at"),
+    sa.Index("ix_tasks_batch_state", "batch_state"),
 )
 attempts = sa.Table(
     "attempts", md,
@@ -142,7 +144,8 @@ class DB:
                       .values(status="failed", error_category="lease_expired",
                               error_message="the worker lease expired on every attempt (worker crash or timeout)",
                               lease_owner=None, lease_expires=None, updated_at=now_iso(), finished_at=now_iso()))
-        claimable = sa.or_(tasks.c.status == "queued",
+        not_waiting = sa.or_(tasks.c.batch_state.is_(None), tasks.c.batch_state != "waiting")
+        claimable = sa.or_(sa.and_(tasks.c.status == "queued", not_waiting),
                            sa.and_(tasks.c.status == "processing", tasks.c.lease_expires < now))
         for _ in range(5):  # lost CAS races are retried with the next candidate
             with self.engine.begin() as c:
@@ -204,13 +207,15 @@ class DB:
 
     def finish(self, tid: str, owner: str, status: str, *, provider: Optional[str] = None, live: Optional[bool] = None,
                error_category: Optional[str] = None, error_message: Optional[str] = None,
-               result_status: Optional[str] = None, model_versions: Optional[dict] = None) -> bool:
+               result_status: Optional[str] = None, model_versions: Optional[dict] = None,
+               mode: Optional[str] = None) -> bool:
         assert status in TERMINAL
         t = now_iso()
         with self.engine.begin() as c:
             n = c.execute(tasks.update().where(tasks.c.id == tid, tasks.c.lease_owner == owner)
                           .values(status=status, current_stage="done" if status in ("completed", "partial") else None,
-                                  provider=provider, live=live,
+                                  provider=provider, live=live, mode=mode,
+                                  batch_state=None,
                                   error_category=error_category, error_message=error_message, result_status=result_status,
                                   model_versions=json.dumps(model_versions) if model_versions else None,
                                   lease_owner=None, lease_expires=None, updated_at=t, finished_at=t)).rowcount
@@ -220,6 +225,45 @@ class DB:
                           .values(outcome=status, provider=provider, error_category=error_category,
                                   error_message=error_message, finished_at=t))
         return n == 1  # False: the lease was lost (another worker owns the task now)
+
+    # -- batch-inference queue --
+    def defer_to_batch(self, tid: str, owner: str, key: str) -> bool:
+        """processing -> queued + batch_state=waiting: released by the worker, not claimable until a batch
+        result for ``key`` is imported (``batch_mark_ready``).  The attempt is closed as deferred."""
+        t = now_iso()
+        with self.engine.begin() as c:
+            n = c.execute(tasks.update().where(tasks.c.id == tid, tasks.c.lease_owner == owner)
+                          .values(status="queued", batch_state="waiting", batch_key=key, current_stage="batch_wait",
+                                  lease_owner=None, lease_expires=None, updated_at=t)).rowcount
+            if n == 1:
+                c.execute(attempts.update().where(attempts.c.task_id == tid, attempts.c.worker == owner,
+                                                  attempts.c.outcome.is_(None))
+                          .values(outcome="deferred_to_batch", finished_at=t))
+        return n == 1
+
+    def batch_waiting(self) -> list[dict]:
+        with self.engine.connect() as c:
+            return [dict(r) for r in c.execute(sa.select(tasks.c.id, tasks.c.batch_key, tasks.c.image_sha256,
+                                                         tasks.c.attempts, tasks.c.created_at)
+                                               .where(tasks.c.status == "queued", tasks.c.batch_state == "waiting")
+                                               .order_by(tasks.c.created_at)).mappings()]
+
+    def batch_mark_ready(self, keys: list[str], info: Optional[dict] = None) -> list[str]:
+        """Waiting tasks whose input was processed by an imported batch run become claimable again."""
+        ready = [w for w in self.batch_waiting() if w["batch_key"] in set(keys)]
+        for w in ready:
+            self.stage(w["id"], w["attempts"], "batch_wait", "done", info or {})
+            with self.engine.begin() as c:
+                c.execute(tasks.update().where(tasks.c.id == w["id"], tasks.c.batch_state == "waiting")
+                          .values(batch_state="ready", updated_at=now_iso()))
+        return [w["id"] for w in ready]
+
+    def batch_key_in_use(self, key: str, *, exclude: Optional[str] = None) -> bool:
+        q = sa.select(sa.func.count()).select_from(tasks).where(tasks.c.batch_key == key)
+        if exclude:
+            q = q.where(tasks.c.id != exclude)
+        with self.engine.connect() as c:
+            return bool(c.execute(q).scalar())
 
     def request_cancel(self, tid: str) -> Optional[str]:
         """queued -> cancelled immediately; processing -> flag checked by the worker at the next stage boundary."""

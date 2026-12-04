@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, ImageIcon, LocateFixed } from "lucide-react";
+import { ChevronDown, LocateFixed } from "lucide-react";
 import { useState } from "react";
 import { MixedText, Tex } from "@/components/math/tex";
 import { QualityWarning } from "@/components/quality-review/quality-warning";
+import { AssetImage } from "./asset-image";
 import { CopyButton } from "@/components/translation/copy-button";
 import type { EquationBlock as EqB, GraphBlock as GrB, TextBlock as TxB } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -82,8 +83,7 @@ function CropToggle({ src, label }: { src?: string; label: string }) {
         {label}
       </button>
       {open ? (
-        // eslint-disable-next-line @next/next/no-img-element -- API asset
-        <img src={src} alt={label} loading="lazy" className="mt-1.5 max-w-full rounded border border-dashed border-line-strong bg-white" />
+        <AssetImage src={src} alt={label} className="mt-1.5 max-w-full rounded border border-dashed border-line-strong bg-white" fallbackClassName="mt-1.5" />
       ) : null}
     </div>
   );
@@ -157,14 +157,12 @@ export function FigureBlockView({ block: b, selected, onSelect, assetUrl, captio
   return (
     <Frame id={b.block_id} selected={selected} onSelect={onSelect} label={`Block ${b.order}, ${b.subtype ?? "figure"} from the original page`}>
       <figure className="my-1">
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- API asset
-          <img src={src} alt={`${b.subtype ?? "Figure"} cropped from the original page (block ${b.order})`} loading="lazy" className="mx-auto max-h-[480px] max-w-full rounded border border-line bg-white" />
-        ) : (
-          <div className="grid h-32 place-items-center rounded border border-dashed border-line-strong text-sm text-muted">
-            <ImageIcon className="size-5" /> Image asset missing
-          </div>
-        )}
+        <AssetImage
+          src={src}
+          alt={`${b.subtype ?? "Figure"} cropped from the original page (block ${b.order})`}
+          className="mx-auto max-h-[480px] max-w-full rounded border border-line bg-white"
+          fallbackClassName="h-32"
+        />
         <figcaption className="mt-1.5 text-center text-xs text-muted">
           {b.subtype === "table" ? "Table kept as an image (V1)" : "Original figure"}
           {captionOrder ? ` · caption: block ${captionOrder}` : ""}

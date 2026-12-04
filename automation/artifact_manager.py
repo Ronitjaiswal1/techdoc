@@ -17,6 +17,7 @@ def _docs(root: Path, name: str) -> list[Path]:
 def verify(stage: str, out_dir: Path) -> dict:
     from techdoc import reconstruct, schema
     problems, info = [], {}
+    stage = {"batch_parser": "parser", "batch_reconstruction": "reconstruction"}.get(stage, stage)
     if stage == "parser":
         man = next(iter(out_dir.rglob("parsed/manifest.json")), None)
         docs = _docs(out_dir, "parsed.json")

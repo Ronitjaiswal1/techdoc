@@ -1,0 +1,19 @@
+{
+  "id": "ronitjaiswal01/techdoc-13-batch-reconstruction",
+  "title": "techdoc-13-batch-reconstruction",
+  "code_file": "techdoc-13-batch-reconstruction.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
+  ],
+  "kernel_sources": [
+    "ronitjaiswal01/techdoc-11-batch-parser"
+  ],
+  "competition_sources": [],
+  "model_sources": []
+}

@@ -383,6 +383,11 @@ export interface components {
             note: string;
             /** Produced At */
             produced_at: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "live" | "batch" | "demo";
         };
         /** ProviderStatusModel */
         ProviderStatusModel: {
@@ -413,6 +418,10 @@ export interface components {
             live_inference_available: boolean;
             /** Batch Results Available */
             batch_results_available: boolean;
+            /** Demo Results Available */
+            demo_results_available: boolean;
+            /** Batch Queue Enabled */
+            batch_queue_enabled: boolean;
             /** Worker In Process */
             worker_in_process: boolean;
             /** Queue */
@@ -469,6 +478,16 @@ export interface components {
             provider?: string | null;
             /** Live */
             live?: boolean | null;
+            /**
+             * Mode
+             * @description operating mode of the result: live inference now, offline batch inference of this upload, or a precomputed demo sample
+             */
+            mode?: ("live" | "batch" | "demo") | null;
+            /**
+             * Batch State
+             * @description waiting: queued for an offline batch run; ready: its result was imported
+             */
+            batch_state?: ("waiting" | "ready") | null;
             /** Filename */
             filename?: string | null;
             /** Created At */
@@ -506,6 +525,16 @@ export interface components {
             provider?: string | null;
             /** Live */
             live?: boolean | null;
+            /**
+             * Mode
+             * @description operating mode of the result: live inference now, offline batch inference of this upload, or a precomputed demo sample
+             */
+            mode?: ("live" | "batch" | "demo") | null;
+            /**
+             * Batch State
+             * @description waiting: queued for an offline batch run; ready: its result was imported
+             */
+            batch_state?: ("waiting" | "ready") | null;
             /** Filename */
             filename?: string | null;
             /** Created At */

@@ -47,7 +47,8 @@ LIVE_STAGES = ["upload", "parse", "translation", "reconstruction", "validation"]
 STAGE_LABELS = {"upload": "Upload", "select_provider": "Provider selection",
                 "parse": "Preprocessing + layout + text OCR + formula OCR (one PP-StructureV3 pass)",
                 "translation": "Translation (IndicTrans2)", "reconstruction": "Reconstruction",
-                "validation": "Validation", "import": "Import precomputed batch result", "remote": "Remote inference"}
+                "validation": "Validation", "import": "Import batch result", "remote": "Remote inference",
+                "batch_wait": "Waiting for an offline batch run (private Kaggle notebooks)"}
 
 
 def sniff_image(data: bytes) -> Optional[str]:
@@ -80,9 +81,10 @@ class RateLimiter:
 
 def progress_of(task: dict, stages: list[dict]) -> dict:
     """Progress from recorded work only: finished stages of the plan, plus translated blocks / total."""
-    cur = [s for s in stages if s["attempt"] == task["attempts"] or s["name"] == "upload"]
+    cur = [s for s in stages if s["attempt"] == task["attempts"] or s["name"] in ("upload", "batch_wait")]
     names = {s["name"] for s in cur}
-    plan = ["upload", "import"] if "import" in names else ["upload", "remote"] if "remote" in names else LIVE_STAGES
+    plan = (["upload", "batch_wait", "import"] if "batch_wait" in names else ["upload", "import"] if "import" in names
+            else ["upload", "remote"] if "remote" in names else LIVE_STAGES)
     done = {s["name"] for s in cur if s["state"] == "done"}
     units = sum(1 for n in plan if n in done)
     tr = next((s for s in cur if s["name"] == "translation"), None)
@@ -117,8 +119,11 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
 
     app = FastAPI(title="techdoc API", version=__version__, lifespan=lifespan,
                   docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
-    app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST", "DELETE"],
-                       allow_headers=["Content-Type", "X-API-Key"], allow_credentials=False)
+    if "*" in s.cors_origins:
+        raise ValueError("TECHDOC_CORS_ORIGINS must list exact origins; '*' is not allowed")
+    if s.cors_origins:
+        app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST", "DELETE"],
+                           allow_headers=["Content-Type", "X-API-Key"], allow_credentials=False)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -147,7 +152,8 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
 
     def summary(t: dict) -> dict:
         return {"task_id": t["id"], "status": t["status"], "current_stage": t["current_stage"],
-                "provider": t["provider"], "live": t["live"], "filename": t["filename"],
+                "provider": t["provider"], "live": t["live"], "mode": t["mode"], "batch_state": t["batch_state"],
+                "filename": t["filename"],
                 "created_at": t["created_at"], "finished_at": t["finished_at"],
                 "error": {"category": t["error_category"], "message": t["error_message"]} if t["error_category"] else None}
 
@@ -167,12 +173,17 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         body = {"ready": db_ok and st_ok, "database": db_ok, "storage": st_ok, "providers": provs,
                 "live_inference_available": any(p["available"] and p["live"] for p in provs),
                 "batch_results_available": any(p["available"] and not p["live"] for p in provs),
+                "demo_results_available": any(p["available"] and p["name"] == "batch_artifact" for p in provs),
+                "batch_queue_enabled": s.batch_queue,
                 "worker_in_process": s.run_worker, "queue": state["db"].counts()}
         return JSONResponse(body, status_code=200 if body["ready"] else 503)
 
     @app.post("/api/v1/translate-image", status_code=202, dependencies=[Depends(auth)], response_model=S.UploadResponse)
     async def translate_image(request: Request, file: UploadFile = File(...)):
         client = request.client.host if request.client else "unknown"
+        fwd = request.headers.get("x-forwarded-for")
+        if fwd and client in s.trusted_proxies:  # only a configured proxy may name the real client
+            client = fwd.split(",")[0].strip()[:64] or client
         if not state["limiter"].allow(client):
             raise HTTPException(429, "too many uploads; try again in a minute")
         data = await file.read(s.max_upload_bytes + 1)
@@ -237,6 +248,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
             prov = json.loads(st.resolve_result_file(t["id"], "provenance.json").read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise HTTPException(409, f"no result available (status: {t['status']})")
+        prov.setdefault("mode", "live" if prov.get("live") else "demo")  # results stored before modes existed
         return doc, prov
 
     @app.get("/api/v1/results/{task_id}", dependencies=[Depends(auth)], response_model=S.ResultResponse)
@@ -275,9 +287,15 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
 
     @app.post("/api/v1/tasks/{task_id}/cancel", dependencies=[Depends(auth)], response_model=S.CancelResponse)
     def cancel(task_id: str):
-        task_or_404(task_id)
+        t = task_or_404(task_id)
         r = state["db"].request_cancel(task_id)
+        if r == "cancelled":
+            prune_batch(t)
         return {"task_id": task_id, "result": r}
+
+    def prune_batch(t: dict) -> None:  # a batch copy of an input lives only as long as a task references it
+        if t["batch_key"] and not state["db"].batch_key_in_use(t["batch_key"], exclude=t["id"] if t else None):
+            state["storage"].batch_prune(t["batch_key"])
 
     @app.delete("/api/v1/tasks/{task_id}", status_code=204, dependencies=[Depends(auth)])
     def delete(task_id: str):
@@ -285,6 +303,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         if t["status"] not in TERMINAL:
             raise HTTPException(409, "task is still active; cancel it first")
         state["storage"].delete_task(task_id, t["image_path"])
+        prune_batch(t)
         state["db"].delete(task_id)
         return Response(status_code=204)
 

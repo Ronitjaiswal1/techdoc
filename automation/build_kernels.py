@@ -120,9 +120,10 @@ def build(stage: str, cfg: dict | None = None) -> dict:
     owner = cfg["kaggle_owner"]
     slug = k["slug"]
     (out_dir / f"{slug}.ipynb").write_text(text, encoding="utf-8", newline="\n")
-    (ROOT / "notebooks").mkdir(exist_ok=True)
-    (ROOT / "notebooks" / Path(k["source"]).with_suffix(".ipynb").name).write_text(text, encoding="utf-8", newline="\n")
-    alias = {"samples": cfg["samples_dataset"], "model": cfg.get("model_dataset")}
+    if k.get("notebook_copy", True):  # batch kernels reuse a G1 source; keep notebooks/ the G1 version
+        (ROOT / "notebooks").mkdir(exist_ok=True)
+        (ROOT / "notebooks" / Path(k["source"]).with_suffix(".ipynb").name).write_text(text, encoding="utf-8", newline="\n")
+    alias = {"samples": cfg["samples_dataset"], "model": cfg.get("model_dataset"), "inbox": cfg.get("batch_inbox_dataset")}
     datasets = [alias.get(d) or d for d in k.get("datasets", [])]
     meta = {
         "id": f"{owner}/{slug}", "title": slug, "code_file": f"{slug}.ipynb", "language": "python",

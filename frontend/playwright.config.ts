@@ -3,17 +3,21 @@ import { rmSync } from "node:fs";
 import path from "node:path";
 
 /**
- * Real-browser e2e (Gate G3). Starts two real processes and stops them afterwards:
- *  - the FastAPI backend (uvicorn) with providers "local,batch": on this laptop local inference is
- *    unavailable, so known sample pages are served by the BatchArtifactProvider from the verified
- *    reconstruction run v2, clearly labelled as not live; unknown pages fail with no_live_provider.
- *  - the production Next.js build (`npm run build` first) on port 3100, proxying /api to the backend.
+ * Real-browser e2e (Gates G3/G4). Starts real processes and stops them afterwards:
+ *  - the FastAPI backend (uvicorn) with providers "local,batch" and the batch queue on: on this laptop
+ *    local inference is unavailable, so known sample pages are served as labelled *demo* results from
+ *    the verified reconstruction run v2, and any other page is queued for *batch* inference;
+ *  - the production Next.js build (`npm run build` first) on port 3100, whose runtime proxy targets
+ *    the backend through TECHDOC_API_URL;
+ *  - a second instance on 3101 whose TECHDOC_API_URL points at a closed port (backend-unavailable test).
  * Uses the installed, signed Google Chrome (channel "chrome") rather than a downloaded browser.
  */
 const ROOT = path.resolve(__dirname, "..");
 const DATA = path.join(ROOT, "var", "e2e");
-const API_PORT = 8000; // must match TECHDOC_API_URL baked into the build (default http://127.0.0.1:8000)
+const API_PORT = 8810;
 const WEB_PORT = 3100;
+const DEAD_WEB_PORT = 3101; // frontend whose backend is unreachable
+const DEAD_API_PORT = 8811; // nothing listens here
 
 if (!process.env.TEST_WORKER_INDEX) rmSync(DATA, { recursive: true, force: true });
 
@@ -53,6 +57,7 @@ export default defineConfig({
         TECHDOC_BATCH_LABEL: "techdoc-03-mvp-reconstruction v2 (Kaggle CPU)",
         TECHDOC_BATCH_INPUT_DIRS: [path.join(ROOT, "samples", "real"), path.join(ROOT, "samples", "synthetic")].join(path.delimiter),
         TECHDOC_RATE_PER_MIN: "300",
+        TECHDOC_BATCH_QUEUE: "1",
       },
     },
     {
@@ -61,7 +66,15 @@ export default defineConfig({
       url: `http://127.0.0.1:${WEB_PORT}/`,
       reuseExistingServer: false,
       timeout: 60_000,
-      env: { NEXT_TELEMETRY_DISABLED: "1" },
+      env: { NEXT_TELEMETRY_DISABLED: "1", TECHDOC_API_URL: `http://127.0.0.1:${API_PORT}` },
+    },
+    {
+      command: `npx next start -p ${DEAD_WEB_PORT} -H 127.0.0.1`,
+      cwd: __dirname,
+      url: `http://127.0.0.1:${DEAD_WEB_PORT}/`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: { NEXT_TELEMETRY_DISABLED: "1", TECHDOC_API_URL: `http://127.0.0.1:${DEAD_API_PORT}` },
     },
   ],
 });

@@ -95,8 +95,8 @@ def preflight() -> bool:
     return ok
 
 
-def submit(stage: str, state: dict, force=False) -> bool:
-    cfg = build_kernels.load_config()
+def submit(stage: str, state: dict, force=False, cfg: dict | None = None) -> bool:
+    cfg = cfg or build_kernels.load_config()
     ready, missing = dependency_graph.ready(stage, state)
     if not ready and not force:
         print(f"[{stage}] blocked: dependencies not verified: {missing}")
@@ -194,6 +194,8 @@ def resume():
     if running:
         wait(running, state)
     for s in dependency_graph.topo_order():
+        if s in dependency_graph.BATCH_STAGES:  # never sent automatically; see automation/batch_bridge.py
+            continue
         if state.get(s, {}).get("status") != "verified" and dependency_graph.ready(s, state)[0]:
             run([s])
             state = load_state()

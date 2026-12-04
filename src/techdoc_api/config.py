@@ -27,14 +27,25 @@ class Settings:
     batch_run_dir: Path | None = field(default_factory=lambda: Path(_env("BATCH_RUN_DIR")) if _env("BATCH_RUN_DIR") else None)
     batch_input_dirs: list[Path] = field(default_factory=lambda: [Path(p) for p in _env("BATCH_INPUT_DIRS", "").split(os.pathsep) if p])
     batch_label: str = field(default_factory=lambda: _env("BATCH_LABEL", "kaggle batch run"))
+    # batch-inference mode: pages that no live provider can take are queued for an offline Kaggle run
+    # (automation/batch_bridge.py) instead of failing; results are imported later (provenance mode "batch")
+    batch_queue: bool = field(default_factory=lambda: _env("BATCH_QUEUE", "0") == "1")
     lease_sec: int = field(default_factory=lambda: int(_env("LEASE_SEC", 1800)))
     max_attempts: int = field(default_factory=lambda: int(_env("MAX_ATTEMPTS", 3)))
     run_worker: bool = field(default_factory=lambda: _env("RUN_WORKER", "1") == "1")  # in-process worker thread
     api_key: str | None = field(default_factory=lambda: _env("API_KEY"))  # optional shared key (X-API-Key)
-    cors_origins: list[str] = field(default_factory=lambda: [o for o in _env("CORS_ORIGINS", "http://localhost:3000").split(",") if o])
+    # the web app reaches the API through its same-origin proxy, so no cross-origin access is needed by default;
+    # list exact origins (no wildcards) only for a browser client served from another origin
+    cors_origins: list[str] = field(default_factory=lambda: [o.strip() for o in _env("CORS_ORIGINS", "").split(",") if o.strip()])
+    # proxies whose X-Forwarded-For is trusted for per-client rate limiting (e.g. the web container's address)
+    trusted_proxies: list[str] = field(default_factory=lambda: [o.strip() for o in _env("TRUSTED_PROXIES", "").split(",") if o.strip()])
     db_url: str | None = field(default_factory=lambda: _env("DB_URL"))  # e.g. postgresql+psycopg://...; default SQLite in data_dir
     retention_days: float = field(default_factory=lambda: float(_env("RETENTION_DAYS", 7)))  # 0 = keep forever
     rate_per_min: int = field(default_factory=lambda: int(_env("RATE_PER_MIN", 30)))  # uploads per client IP per minute
+
+    @property
+    def batch_dir(self) -> Path:
+        return Path(self.data_dir) / "batch"
 
     @property
     def pipeline_config(self) -> dict:

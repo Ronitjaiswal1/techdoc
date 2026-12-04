@@ -72,3 +72,21 @@ def output(slug: str, dest: Path) -> list[Path]:
 
 def dataset_version(folder: Path, message: str) -> str:
     return _run(["datasets", "version", "-p", ".", "-m", message, "-r", "skip"], cwd=folder, timeout=1800)
+
+
+def dataset_create(folder: Path) -> str:
+    """Create a dataset from ``folder`` (dataset-metadata.json inside). Kaggle datasets are private
+    unless --public is passed; it never is here."""
+    return _run(["datasets", "create", "-p", ".", "-r", "skip"], cwd=folder, timeout=1800)
+
+
+def dataset_status(ref: str) -> str:
+    return _run(["datasets", "status", ref], timeout=120).strip().splitlines()[-1].strip().lower()
+
+
+def dataset_exists(ref: str) -> bool:
+    try:
+        dataset_status(ref)
+        return True
+    except KaggleCLIError:
+        return False

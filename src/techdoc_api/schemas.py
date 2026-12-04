@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from techdoc.schema import DocumentResult
 
@@ -23,12 +23,19 @@ class ErrorInfo(BaseModel):
     message: Optional[str] = None
 
 
+Mode = Literal["live", "batch", "demo"]
+
+
 class TaskSummary(BaseModel):
     task_id: str
     status: TaskState
     current_stage: Optional[str] = None
     provider: Optional[str] = None
     live: Optional[bool] = None
+    mode: Optional[Mode] = Field(None, description="operating mode of the result: live inference now, offline batch "
+                                                   "inference of this upload, or a precomputed demo sample")
+    batch_state: Optional[Literal["waiting", "ready"]] = Field(None, description="waiting: queued for an offline "
+                                                                                 "batch run; ready: its result was imported")
     filename: Optional[str] = None
     created_at: str
     finished_at: Optional[str] = None
@@ -95,6 +102,7 @@ class ProvenanceModel(BaseModel):
     model_versions: dict
     note: str
     produced_at: str
+    mode: Mode
 
 
 class ResultResponse(BaseModel):
@@ -119,6 +127,8 @@ class ReadyResponse(BaseModel):
     providers: list[ProviderStatusModel]
     live_inference_available: bool
     batch_results_available: bool
+    demo_results_available: bool
+    batch_queue_enabled: bool
     worker_in_process: bool
     queue: dict[str, int]
 

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { api, HAS_RESULT, TERMINAL, type TaskSummary } from "@/lib/api";
+import { MODE, modeOf } from "@/lib/mode";
 import { readRecent, removeRecent, type RecentEntry } from "@/lib/recent";
 import { formatTime } from "@/lib/utils";
 
@@ -84,7 +85,8 @@ export default function RecentPage() {
                   {t ? (
                     <Badge tone={TONE[t.status]}>
                       {t.status}
-                      {t.live === false ? " · batch" : ""}
+                      {modeOf(t.mode, t.live) && HAS_RESULT.includes(t.status) ? ` · ${MODE[modeOf(t.mode, t.live)!].badge}` : ""}
+                      {t.status === "queued" && t.batch_state === "waiting" ? " · waiting for batch run" : ""}
                     </Badge>
                   ) : q.isLoading ? null : (
                     <Badge>no longer on server</Badge>

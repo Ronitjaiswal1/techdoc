@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
+import { rmSync } from "node:fs";
+import path from "node:path";
+import { batchImport, batchKey, brokenRunOutput, DATA, DEAD_BASE, HOLDOUT, latestBatchRun } from "./backend";
 import { expectImagesLoaded, expectNoHorizontalScroll, freshPng, shot } from "./helpers";
 
 type ApiBlock = { block_id: string; type: "text" | "equation" | "graph"; order: number; source_text?: string; bbox: number[] };
@@ -35,7 +39,7 @@ test("landing page renders honestly", async ({ page }, info) => {
 
 test("upload rejects a non-image client-side and a fake PNG server-side", async ({ page }, info) => {
   await page.goto("/upload");
-  await expect(page.getByTestId("server-mode")).toContainText("Demo mode");
+  await expect(page.getByTestId("server-mode")).toContainText("Batch mode");
   await page.getByTestId("file-input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(page.getByTestId("upload-error")).toContainText("is not a PNG, JPEG or WEBP image");
   await shot(page, info, "2-upload-invalid");
@@ -48,7 +52,7 @@ test("upload rejects a non-image client-side and a fake PNG server-side", async 
   await expect(page).toHaveURL(/\/upload$/);
 });
 
-test("sample page: upload → processing → workspace (batch result, labelled not live)", async ({ page }, info) => {
+test("sample page: upload → processing → workspace (demo result, labelled as such)", async ({ page }, info) => {
   await page.goto("/upload");
   await page.getByTestId(`sample-${SAMPLE}`).click();
   await expect(page.getByTestId("file-name")).toHaveText(SAMPLE);
@@ -69,7 +73,8 @@ test("sample page: upload → processing → workspace (batch result, labelled n
   expect(result.provenance.live).toBe(false);
   expect(result.document.status).toBe("completed");
 
-  await expect(page.getByTestId("provenance").first()).toContainText(/not live/i);
+  await expect(page.getByTestId("provenance").first()).toHaveAttribute("data-mode", "demo");
+  await expect(page.getByTestId("provenance").first()).toContainText("Demo result — not processed for this upload");
   await expect(page.getByTestId("doc-status")).toHaveText("Complete");
 
   const viewer = page.getByTestId("translated-viewer");
@@ -100,7 +105,7 @@ test("bounding boxes map both ways between the original and the Hindi text", asy
 
   if (isMobile(page)) {
     await expect(page.getByTestId("original-viewer")).toBeHidden();
-    await page.getByRole("tab", { name: "Original" }).click();
+    await page.getByRole("button", { name: "Original", exact: true }).click();
   }
   await expect(page.getByTestId("original-viewer")).toBeVisible();
   await expectImagesLoaded(page, '[data-testid="original-viewer"] img');
@@ -121,7 +126,7 @@ test("bounding boxes map both ways between the original and the Hindi text", asy
   await expect(txtBlock).toHaveAttribute("data-selected", "true");
   await expect(page.locator(`[data-region="${txt.block_id}"]`)).toHaveAttribute("aria-pressed", "true");
   if (isMobile(page)) {
-    await page.getByRole("tab", { name: "Original" }).click();
+    await page.getByRole("button", { name: "Original", exact: true }).click();
   }
   await expect(page.locator(`[data-region="${txt.block_id}"]`)).toBeInViewport();
 
@@ -131,7 +136,7 @@ test("bounding boxes map both ways between the original and the Hindi text", asy
   await expect(page.locator(`[data-region="${eq.block_id}"]`)).toHaveAttribute("aria-pressed", "true");
 
   // zoom and overlay toggle
-  if (isMobile(page)) await page.getByRole("tab", { name: "Original" }).click();
+  if (isMobile(page)) await page.getByRole("button", { name: "Original", exact: true }).click();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(page.getByTestId("zoom-level")).toHaveText("125%");
   await page.getByTestId("toggle-overlay").click();
@@ -185,7 +190,7 @@ test("quality review lists warnings, formulas with crops, metrics and models", a
   await expect(page.getByTestId("formula-row")).toHaveCount(eqCount);
   await expect(page.locator("[data-testid=formula-row] [data-math-error]")).toHaveCount(0);
   await expectImagesLoaded(page, "[data-testid=formula-row] img");
-  await expect(page.getByText(/— precomputed batch result$/)).toBeVisible();
+  await expect(page.getByText("Demo result (batch_artifact)")).toBeVisible();
   await expect(page.getByText(/not a human verification/)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await shot(page, info, "5-review");
@@ -231,20 +236,119 @@ test("a partial result surfaces every warning in the workspace and the review", 
   }
 });
 
-test("an unknown page fails honestly: no live model, nothing fabricated", async ({ page }, info) => {
+test("an unknown page is queued for batch inference, survives a refresh and can be cancelled", async ({ page }, info) => {
   await page.goto("/upload");
   await page.getByTestId("file-input").setInputFiles({ name: "fresh-page.png", mimeType: "image/png", buffer: freshPng() });
   await page.getByTestId("start-translation").click();
   await page.waitForURL(/\/tasks\/[^/]+$/);
   failedId = page.url().split("/").pop()!;
   await takeRecent(page);
-  await expect(page.getByTestId("task-state")).toHaveText("Failed", { timeout: 30_000 });
-  await expect(page.getByText("This server cannot process new pages")).toBeVisible();
-  await expect(page.getByTestId("error-detail")).toBeVisible();
-  const r = await page.request.get(`/api/v1/results/${failedId}`);
-  expect(r.status()).toBeGreaterThanOrEqual(400); // no result exists
+  await expect(page.getByTestId("task-state")).toHaveText("Waiting for batch run", { timeout: 30_000 });
+  await expect(page.getByTestId("batch-wait")).toContainText("only the page image is sent");
+  await expect(page.locator('[data-stage="batch_wait"]')).toHaveAttribute("data-state", "running");
+  await expect(page.locator('[data-stage="upload"]')).toHaveAttribute("data-state", "done");
+  await shot(page, info, "3-processing-batch-wait");
+  // browser refresh during processing: the state comes from the server, not from the page
+  await page.reload();
+  await expect(page.getByTestId("task-state")).toHaveText("Waiting for batch run");
+  await expect(page.locator('[data-stage="batch_wait"]')).toHaveAttribute("data-state", "running");
+  expect((await page.request.get(`/api/v1/results/${failedId}`)).status()).toBe(409); // nothing fabricated
+  await page.getByTestId("cancel").click();
+  await expect(page.getByTestId("task-state")).toHaveText("Cancelled");
+  await expect(page.getByText("Processing was stopped at your request")).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await shot(page, info, "3-processing-failed");
+});
+
+test("fault injection: a broken batch result fails visibly instead of being shown", async ({ page }) => {
+  const png = freshPng();
+  await page.goto("/upload");
+  await page.getByTestId("file-input").setInputFiles({ name: "broken-run.png", mimeType: "image/png", buffer: png });
+  await page.getByTestId("start-translation").click();
+  await page.waitForURL(/\/tasks\/[^/]+$/);
+  await expect(page.getByTestId("task-state")).toHaveText("Waiting for batch run", { timeout: 30_000 });
+  const imp = batchImport(brokenRunOutput(batchKey(png)), "fault-injection");
+  expect(imp.released_tasks).toBe(1);
+  await expect(page.getByTestId("task-state")).toHaveText("Failed", { timeout: 30_000 });
+  await expect(page.getByText("Processing failed")).toBeVisible();
+  await expect(page.getByText("inference_error", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/tasks\//); // never redirected to a result
+});
+
+test("batch inference: a page processed by the real Kaggle batch run appears with batch provenance", async ({ page }, info) => {
+  const run = latestBatchRun();
+  test.skip(!run, "no collected Kaggle batch_reconstruction run under runs/ (run automation/batch_bridge.py)");
+  await page.goto("/upload");
+  await page.getByTestId("file-input").setInputFiles(HOLDOUT);
+  await page.getByTestId("start-translation").click();
+  await page.waitForURL(/\/tasks\/[^/]+$/);
+  // first time on this server: the page waits for the batch run, then the run is imported.
+  // If an earlier task already brought this exact page's batch result in, it is reused at once.
+  const waiting = page.getByTestId("task-state").filter({ hasText: "Waiting for batch run" });
+  await expect(waiting.or(page.getByTestId("translated-viewer"))).toBeVisible({ timeout: 30_000 });
+  if (await waiting.isVisible()) {
+    const imp = batchImport(run!.dir, `techdoc-13-batch-reconstruction ${run!.version} (Kaggle CPU)`);
+    expect(imp.released_tasks).toBe(1);
+  }
+  await page.waitForURL(/\/documents\/[^/]+$/, { timeout: 45_000 });
+  const banner = page.getByTestId("provenance").first();
+  await expect(banner).toHaveAttribute("data-mode", "batch");
+  await expect(banner).toContainText("Batch inference — not live");
+  await expect(banner).toContainText(`techdoc-13-batch-reconstruction ${run!.version}`);
+  const viewer = page.getByTestId("translated-viewer");
+  await expect(viewer).toContainText(DEVANAGARI);
+  expect(await viewer.locator(".katex-display").count()).toBeGreaterThanOrEqual(1);
+  await expect(viewer.locator("[data-math-error]")).toHaveCount(0);
+  await expectImagesLoaded(page, '[data-testid="translated-viewer"] img');
+  await shot(page, info, "4-workspace-batch");
+});
+
+test("a missing figure file degrades to a visible notice", async ({ page }) => {
+  const fig = result.document.blocks.find((b) => b.type === "graph") as (ApiBlock & { source_asset?: string }) | undefined;
+  expect(fig?.source_asset).toBeTruthy();
+  rmSync(path.join(DATA, "results", taskId, fig!.source_asset!), { force: true });
+  await page.goto(`/documents/${taskId}`);
+  const block = page.locator(`[data-block="${fig!.block_id}"]`);
+  await expect(block.locator("[data-asset-missing]")).toContainText("Image not available");
+  await expect(page.getByTestId("translated-viewer")).toContainText(DEVANAGARI); // the rest still renders
+});
+
+test("backend unavailable: the app says so instead of hanging", async ({ page }) => {
+  await page.goto(`${DEAD_BASE}/upload`);
+  await expect(page.getByTestId("server-mode")).toHaveText("The processing server is not reachable.");
+  await page.getByTestId(`sample-${SAMPLE}`).click();
+  await page.getByTestId("start-translation").click();
+  await expect(page.getByTestId("upload-error")).toContainText("not reachable");
+  await page.goto(`${DEAD_BASE}/documents/${"a".repeat(32)}`);
+  await expect(page.getByText("Could not load this document")).toBeVisible();
+});
+
+test("keyboard: skip link, focus order and visible focus", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: /skip to/i });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main#main")).toBeFocused();
+  await page.goto(`/documents/${taskId}`);
+  const locate = page.locator("[data-locate]").first();
+  await locate.focus();
+  await expect(locate).toHaveCSS("opacity", "1"); // hover-only controls appear on keyboard focus
+  await page.keyboard.press("Enter");
+  await expect(locate).toHaveAttribute("aria-pressed", "true");
+});
+
+test("automated accessibility scan (axe, WCAG 2.1 A/AA) finds no violations", async ({ page }) => {
+  const pages = ["/", "/upload", `/documents/${taskId}`, `/documents/${taskId}/review`, `/documents/${taskId}/export`, "/recent"];
+  const found: string[] = [];
+  for (const url of pages) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    for (const v of r.violations)
+      found.push(`${url} ${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+  }
+  expect(found, found.join("\n")).toEqual([]);
 });
 
 test("recent documents lists this browser's uploads and deletes one", async ({ page }, info) => {
@@ -254,7 +358,8 @@ test("recent documents lists this browser's uploads and deletes one", async ({ p
   const list = page.getByTestId("recent-list");
   await expect(list).toContainText(SAMPLE);
   await expect(list).toContainText("fresh-page.png");
-  await expect(list).toContainText("completed · batch");
+  await expect(list).toContainText("completed · demo");
+  await expect(list).toContainText("cancelled");
   await expectNoHorizontalScroll(page);
   await shot(page, info, "7-recent");
 

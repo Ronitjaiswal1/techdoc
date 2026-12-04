@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// The browser only talks to this origin; /api/* and /backend/* are proxied to the FastAPI service,
-// so asset URLs returned by the API work as same-origin <img> sources and no CORS is needed.
-const API = process.env.TECHDOC_API_URL ?? "http://127.0.0.1:8000";
+// The browser only talks to this origin: /api/v1/* and /backend/{health,ready} are route handlers
+// (src/app/api, src/app/backend) that proxy to TECHDOC_API_URL at request time, so asset URLs work as
+// same-origin <img> sources, no CORS is needed, and one build works against any backend address.
 const isDev = process.env.NODE_ENV !== "production";
 
 const csp = [
@@ -20,13 +20,6 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  async rewrites() {
-    return [
-      { source: "/api/v1/:path*", destination: `${API}/api/v1/:path*` },
-      { source: "/backend/health", destination: `${API}/health` },
-      { source: "/backend/ready", destination: `${API}/ready` },
-    ];
-  },
   async headers() {
     return [
       {

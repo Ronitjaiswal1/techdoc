@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ExportDialog } from "@/components/exports/export-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Segmented } from "@/components/ui/segmented";
 import type { ResultResponse } from "@/lib/api";
 import type { ViewMode } from "./blocks";
 
@@ -42,23 +42,25 @@ export function DocumentToolbar({
       </div>
 
       {/* Mobile: switch panels; desktop shows both side by side */}
-      <Tabs value={panel} onValueChange={(v) => onPanel(v as "original" | "translation")} className="lg:hidden">
-        <TabsList aria-label="Panel">
-          <TabsTrigger value="original">Original</TabsTrigger>
-          <TabsTrigger value="translation">Hindi</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <Tabs value={mode} onValueChange={(v) => onMode(v as ViewMode)}>
-        <TabsList aria-label="Text view">
-          <TabsTrigger value="hindi" data-testid="mode-hindi">
-            <Languages /> Hindi
-          </TabsTrigger>
-          <TabsTrigger value="bilingual" data-testid="mode-bilingual">
-            <Columns2 /> Bilingual
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <Segmented
+        label="Panel"
+        className="lg:hidden"
+        value={panel}
+        onChange={onPanel}
+        options={[
+          { value: "original", label: "Original" },
+          { value: "translation", label: "Hindi" },
+        ]}
+      />
+      <Segmented
+        label="Text view"
+        value={mode}
+        onChange={onMode}
+        options={[
+          { value: "hindi", label: <><Languages /> Hindi</>, testId: "mode-hindi" },
+          { value: "bilingual", label: <><Columns2 /> Bilingual</>, testId: "mode-bilingual" },
+        ]}
+      />
 
       <Button
         variant="ghost"

@@ -93,8 +93,9 @@ def test_batch_provider_result_is_labelled_not_live(tmp_path):
         tid = upload(c, data).json()["task_id"]
         app.state.runtime["worker"].process_one()
         st = c.get(f"/api/v1/status/{tid}").json()
-        assert st["provider"] == "batch_artifact" and st["live"] is False
-        assert "NOT live" in c.get(f"/api/v1/results/{tid}").json()["provenance"]["note"]
+        assert st["provider"] == "batch_artifact" and st["live"] is False and st["mode"] == "demo"
+        prov = c.get(f"/api/v1/results/{tid}").json()["provenance"]
+        assert "NOT live" in prov["note"] and prov["mode"] == "demo"
 
 
 def test_webp_accepted_and_normalised(tmp_path):
@@ -227,3 +228,32 @@ def test_openapi_spec_on_disk_is_current():
     spec = create_app(Settings(run_worker=False)).openapi()
     on_disk = json.loads((Path(__file__).resolve().parents[1] / "reports" / "openapi.json").read_text(encoding="utf-8"))
     assert spec == on_disk, "regenerate reports/openapi.json and run `npm run gen:api` in frontend/"
+
+
+def test_cors_is_off_by_default_and_exact_when_configured(tmp_path):
+    pre = {"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"}
+    app = create_app(Settings(data_dir=tmp_path / "a", run_worker=False), providers=[])
+    with TestClient(app) as c:
+        r = c.options("/api/v1/translate-image", headers=pre)
+        assert "access-control-allow-origin" not in r.headers
+    _, client = make_client(tmp_path, [])  # configured: http://localhost:3000
+    with client as c:
+        ok = c.options("/api/v1/translate-image", headers={**pre, "Origin": "http://localhost:3000"})
+        assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
+        bad = c.options("/api/v1/translate-image", headers=pre)
+        assert "access-control-allow-origin" not in bad.headers
+    with pytest.raises(ValueError):
+        create_app(Settings(data_dir=tmp_path / "b", run_worker=False, cors_origins=["*"]), providers=[])
+
+
+def test_forwarded_for_only_trusted_from_configured_proxy(tmp_path):
+    # TestClient's peer address is "testclient"
+    _, client = make_client(tmp_path, [], rate_per_min=1, trusted_proxies=["testclient"])
+    with client as c:
+        assert upload(c, headers={"X-Forwarded-For": "10.0.0.1"}).status_code == 202
+        assert upload(c, headers={"X-Forwarded-For": "10.0.0.2"}).status_code == 202   # a different client
+        assert upload(c, headers={"X-Forwarded-For": "10.0.0.1"}).status_code == 429
+    _, client = make_client(tmp_path / "u", [], rate_per_min=1)                     # proxy not trusted
+    with client as c:
+        assert upload(c, headers={"X-Forwarded-For": "10.0.0.1"}).status_code == 202
+        assert upload(c, headers={"X-Forwarded-For": "10.0.0.2"}).status_code == 429   # spoofing does not help

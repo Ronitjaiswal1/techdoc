@@ -264,6 +264,25 @@ def page_exam(out):
 PAGES = [page_physics, page_math, page_cs_two_column, page_exam]
 
 
+def page_chemistry(out):
+    """Held-out page: never used while developing the pipeline; processed end to end through the
+    application's batch-inference mode (upload -> Kaggle batch run -> import) as G4 evidence."""
+    p = Page("syn_chem_kinetics", "Reaction rates")
+    p.heading("5.2 Rate of a Chemical Reaction", subtype="paragraph_title")
+    p.paragraph("The rate of a reaction tells us how quickly the concentration of a reactant decreases. "
+                "For a first-order reaction the rate is proportional to the concentration of the reactant.")
+    p.equation(r"\frac{d[A]}{dt} = -k[A]", number="5.3")
+    p.paragraph("The rate constant depends strongly on temperature. At 300 K the rate constant of a reaction "
+                "is 0.25 per minute, and it roughly doubles for every 10 K rise in temperature.")
+    p.equation(r"k = A e^{-E_a / RT}", number="5.4")
+    p.figure("bars", "Figure 5.1: Measured values for three sample sizes.")
+    p.paragraph("The half-life $t_{1/2}$ of a first-order reaction does not depend on the initial concentration.")
+    p.save(out)
+
+
+HOLDOUT = [page_chemistry]
+
+
 def generate(out_dir: str | Path):
     out = Path(out_dir)
     for fn in PAGES:

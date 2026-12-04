@@ -64,6 +64,30 @@
       "kernels": [
         "reconstruction"
       ]
+    },
+    "batch_parser": {
+      "slug": "techdoc-11-batch-parser",
+      "source": "01_document_parser.py",
+      "gpu": false,
+      "datasets": [
+        "inbox"
+      ],
+      "kernels": [],
+      "notebook_copy": false,
+      "purpose": "batch-inference mode: parse pages queued by the application (inbox dataset)"
+    },
+    "batch_reconstruction": {
+      "slug": "techdoc-13-batch-reconstruction",
+      "source": "03_mvp_reconstruction.py",
+      "gpu": false,
+      "datasets": [
+        "model"
+      ],
+      "kernels": [
+        "batch_parser"
+      ],
+      "notebook_copy": false,
+      "purpose": "batch-inference mode: translate + reconstruct the batch parser output"
     }
   },
   "katex": {
@@ -73,5 +97,6 @@
       "katex.min.js": "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
     }
   },
-  "model_dataset": "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
+  "model_dataset": "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m",
+  "batch_inbox_dataset": "ronitjaiswal01/techdoc-batch-inbox"
 }
