@@ -41,12 +41,12 @@ if USE_GPU:
 else:
     cmd = [sys.executable, "-m", "pip", "install", "-q", f"paddlepaddle=={pp['paddle_version']}"]
 subprocess.check_call(cmd)
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", f"paddleocr[doc-parser]=={pp['paddleocr_version']}"])
 if USE_GPU:
     # Paddle's CUDA wheels replace NCCL with a version the preinstalled torch was not built against
     # (batch_parser v2: "libtorch_cuda.so: undefined symbol: ncclCommWindowDeregister"), and paddlex imports torch
     # indirectly (modelscope). The parser does not use torch, so it is removed from this session only.
     subprocess.check_call([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torch", "torchvision", "torchaudio"])
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", f"paddleocr[doc-parser]=={pp['paddleocr_version']}"])
 print(f"install {time.perf_counter() - t_install:.0f}s")
 
 # %%
