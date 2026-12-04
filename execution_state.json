@@ -413,8 +413,17 @@
           "transient": false,
           "signature": "manifest entry without size/sha256"
         }
+      },
+      {
+        "version": 2,
+        "sha256": "ad40b30230facda4cef502eb560256ba4ff7a281e650a6869ec9a129760f47f6",
+        "revision": "149e27b-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-04T05:28:17+00:00",
+        "status": "running",
+        "why": "code changed since the failed attempt"
       }
     ],
-    "status": "verified"
+    "status": "running"
   }
 }

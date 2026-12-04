@@ -61,6 +61,20 @@ def export_and_upload(cfg: dict) -> dict | None:
     return man
 
 
+def wheel_cache_reusable(state: dict, cfg: dict) -> bool:
+    """The cache's content depends only on the paddle version and index, not on our code revision (which is part
+    of every kernel's hash), so a verified cache for the same pins is reused instead of re-downloading 3.7 GB."""
+    att = state.get("wheel_cache", {}).get("attempts", [{}])[-1]
+    if att.get("status") != "verified" or not att.get("output_dir"):
+        return False
+    man = next(iter((ROOT / att["output_dir"]).rglob("wheels/manifest.json")), None)
+    if man is None:
+        return False
+    m = json.loads(man.read_text(encoding="utf-8"))
+    pp = cfg["parser"]
+    return m.get("paddle_version") == pp["paddle_version"] and m.get("index") == pp["paddle_gpu_index"]
+
+
 def run_stage(stage: str, state: dict, cfg: dict) -> dict | None:
     if not orchestrator.submit(stage, state, cfg=cfg):
         att = state.get(stage, {}).get("attempts", [{}])[-1]
@@ -104,7 +118,9 @@ def main(cmd: str) -> int:
         # one-time wheel cache (unchanged + verified => not resubmitted); built without the inbox digest so new
         # pages do not trigger a new download
         wcfg = {k: v for k, v in cfg.items() if k != "batch_inbox_digest"}
-        if run_stage("wheel_cache", state, wcfg) is None:
+        if wheel_cache_reusable(state, cfg):
+            print("wheel_cache: reusing the verified cache (same paddle version and index)")
+        elif run_stage("wheel_cache", state, wcfg) is None:
             print("wheel_cache did not verify; see runs/wheel_cache")
             return 1
         state = orchestrator.load_state()
