@@ -30,10 +30,22 @@ print("python", platform.python_version(), "| GPU:", gpu if HAS_GPU else "none",
 # %%
 t_install = time.perf_counter()
 if USE_GPU:
-    cmd = [sys.executable, "-m", "pip", "install", "-q", f"paddlepaddle-gpu=={pp['paddle_version']}", "-i", pp["paddle_gpu_index"]]
+    # wheels cached by kernel techdoc-10 (attached input): local install instead of the slow Paddle index (485 s)
+    cache = sorted({w.parent for w in Path("/kaggle/input").rglob(f"paddlepaddle_gpu-{pp['paddle_version']}-*.whl")})
+    if cache:
+        cmd = [sys.executable, "-m", "pip", "install", "-q", "--no-index", "--find-links", str(cache[0]),
+               f"paddlepaddle-gpu=={pp['paddle_version']}"]
+    else:
+        cmd = [sys.executable, "-m", "pip", "install", "-q", f"paddlepaddle-gpu=={pp['paddle_version']}", "-i", pp["paddle_gpu_index"]]
+    print("paddlepaddle-gpu from", cache[0] if cache else pp["paddle_gpu_index"])
 else:
     cmd = [sys.executable, "-m", "pip", "install", "-q", f"paddlepaddle=={pp['paddle_version']}"]
 subprocess.check_call(cmd)
+if USE_GPU:
+    # Paddle's CUDA wheels replace NCCL with a version the preinstalled torch was not built against
+    # (batch_parser v2: "libtorch_cuda.so: undefined symbol: ncclCommWindowDeregister"), and paddlex imports torch
+    # indirectly (modelscope). The parser does not use torch, so it is removed from this session only.
+    subprocess.check_call([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torch", "torchvision", "torchaudio"])
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", f"paddleocr[doc-parser]=={pp['paddleocr_version']}"])
 print(f"install {time.perf_counter() - t_install:.0f}s")
 

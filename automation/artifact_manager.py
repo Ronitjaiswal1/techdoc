@@ -71,6 +71,19 @@ def verify(stage: str, out_dir: Path) -> dict:
             untranslated = [b["block_id"] for b in d["blocks"] if b["type"] == "text" and b.get("translated_text") is None]
             if untranslated:
                 problems.append(f"{p.parent.name}: untranslated blocks {untranslated[:5]}")
+    elif stage == "wheel_cache":
+        man = next(iter(out_dir.rglob("wheels/manifest.json")), None)
+        if man is None:
+            problems.append("wheels/manifest.json missing")
+        else:
+            m = json.loads(man.read_text(encoding="utf-8"))
+            info.update(wheels=len(m["wheels"]), total_mb=m["total_mb"], download_sec=m["download_sec"])
+            names = {w["name"] for w in m["wheels"]}
+            if not any(n.startswith("paddlepaddle_gpu-") for n in names):
+                problems.append("paddlepaddle-gpu wheel missing")
+            missing = [n for n in names if not (man.parent / n).is_file()]
+            if missing:
+                problems.append(f"wheels listed but not downloaded: {missing[:3]}")
     elif stage == "review":
         if not _docs(out_dir, "quality_report.json"):
             problems.append("quality_report.json missing")

@@ -64,9 +64,10 @@ def logs(slug: str) -> str:
         return f"<logs unavailable: {e}>"
 
 
-def output(slug: str, dest: Path) -> list[Path]:
+def output(slug: str, dest: Path, pattern: str | None = None) -> list[Path]:
     dest.mkdir(parents=True, exist_ok=True)
-    _run(["kernels", "output", slug, "-p", str(dest.resolve()), "-o", "-q"], timeout=1800)
+    _run(["kernels", "output", slug, "-p", str(dest.resolve()), "-o", "-q",
+          *(["--file-pattern", pattern] if pattern else [])], timeout=1800)
     return [p for p in dest.rglob("*") if p.is_file()]
 
 

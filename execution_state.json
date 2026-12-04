@@ -335,9 +335,28 @@
             "failed_docs": []
           }
         }
+      },
+      {
+        "version": 2,
+        "sha256": "07eb827861da92126fcf6b596cec916ab67d67086037ce96faefa7785dbac4f3",
+        "revision": "3a297f1-dirty",
+        "accelerator": "NvidiaTeslaT4",
+        "submitted": "2026-12-04T04:59:33+00:00",
+        "status": "failed",
+        "why": "previous attempt did not fail",
+        "kaggle_status": "ERROR",
+        "completed": "2026-12-04T05:08:36+00:00",
+        "outputs": 1,
+        "output_dir": "runs\\batch_parser\\v2\\output",
+        "error": {
+          "category": "dependency",
+          "transient": false,
+          "signature": "ImportError                               Traceback (most recent call last)",
+          "excerpt": "7 from ._models import (\n\n/usr/local/lib/python3.13/dist-packages/paddlex/__init__.py in <module>\n     51 \n     52 \n---> 53 from .inference import create_pipeline, create_predictor\n     54 from .model import create_model\n     55 from .modules import build_dataset_checker, build_evaluator, build_trainer\n\n/usr/local/lib/python3.13/dist-packages/paddlex/inference/__init__.py in <module>\n     14 \n     15 from ..utils import logging\n---> 16 from .models import HPIConfig, PaddlePredictorOption, create_predictor\n     17 from .pipelines import create_pipeline, load_pipeline_config\n\n/usr/local/lib/python3.13/dist-packages/paddlex/inference/models/__init__.py in <module>\n     23 \n     24 from ...utils import errors, logging\n---> 25 from ..utils.official_models import official_models\n     26 from .anomaly_detection import UadPredictor\n     27 from .bindings import (\n\n/usr/local/lib/python3.13/dist-packages/paddlex/inference/utils/official_models.py in <module>\n     31 \n     32 os.environ[\"AISTUDIO_LOG\"] = \"critical\"\n---> 33 import modelscope\n     34 from aistudio_sdk.errors import NotExistError\n     35 from aistudio_sdk.snapshot_download import snapshot_download as aistudio_download\n\n/usr/local/lib/python3.13/dist-packages/modelscope/__init__.py in <module>\n      3 from typing import TYPE_CHECKING\n      4 \n----> 5 from modelscope.utils.import_utils import (LazyImportModule,\n      6                                            is_transformers_available)\n      7 \n\n/usr/local/lib/python3.13/"
+        }
       }
     ],
-    "status": "verified"
+    "status": "failed"
   },
   "batch_reconstruction": {
     "slug": "ronitjaiswal01/techdoc-13-batch-reconstruction",

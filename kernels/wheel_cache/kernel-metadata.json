@@ -1,0 +1,15 @@
+{
+  "id": "ronitjaiswal01/techdoc-10-paddle-gpu-wheels",
+  "title": "techdoc-10-paddle-gpu-wheels",
+  "code_file": "techdoc-10-paddle-gpu-wheels.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

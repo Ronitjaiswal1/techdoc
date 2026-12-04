@@ -74,7 +74,11 @@ def import_last(state: dict) -> dict:
     att = state["batch_reconstruction"]["attempts"][-1]
     if att.get("status") != "verified":
         raise SystemExit(f"last batch_reconstruction run is {att.get('status')}; nothing to import")
-    label = f"techdoc-13-batch-reconstruction v{att['version']} (Kaggle CPU)"
+    hw = {"NvidiaTeslaT4": "Kaggle T4 GPU"}
+    parse_att = state.get("batch_parser", {}).get("attempts", [{}])[-1]
+    p_hw, r_hw = hw.get(parse_att.get("accelerator"), "Kaggle CPU"), hw.get(att.get("accelerator"), "Kaggle CPU")
+    where = p_hw if p_hw == r_hw else f"parser on {p_hw}, translation on {r_hw}"
+    label = f"techdoc-13-batch-reconstruction v{att['version']} ({where})"
     out = batch.import_run(Settings(), ROOT / att["output_dir"], label)
     print(json.dumps({k: out[k] for k in ("label", "keys", "released_tasks", "not_waiting")}, indent=2))
     return out
@@ -96,6 +100,14 @@ def main(cmd: str) -> int:
     if man is None:
         return 0
     cfg["batch_inbox_digest"] = man["digest"]  # new pages => new kernel sha (retry policy stays meaningful)
+    if cfg["kernels"]["batch_parser"].get("gpu"):
+        # one-time wheel cache (unchanged + verified => not resubmitted); built without the inbox digest so new
+        # pages do not trigger a new download
+        wcfg = {k: v for k, v in cfg.items() if k != "batch_inbox_digest"}
+        if run_stage("wheel_cache", state, wcfg) is None:
+            print("wheel_cache did not verify; see runs/wheel_cache")
+            return 1
+        state = orchestrator.load_state()
     if run_stage("batch_parser", state, cfg) is None:
         print("batch_parser did not verify; see runs/batch_parser and execution_state.json")
         return 1

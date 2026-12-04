@@ -35,6 +35,8 @@ import log_analyzer  # noqa: E402
 import retry_manager  # noqa: E402
 
 STATE = ROOT / "execution_state.json"
+# stages whose full output stays on Kaggle (only what verification needs is downloaded)
+OUTPUT_PATTERN = {"wheel_cache": r".*(manifest\.json|\.log)$"}
 SETTINGS = {"poll_sec": 45, "max_wait_sec": 3 * 3600, "max_retries": 3, "gpu_accelerator": "NvidiaTeslaT4"}
 
 
@@ -141,7 +143,7 @@ def collect(stage: str, state: dict, final_status: str | None = None):
     att["kaggle_status"] = status
     att["completed"] = now()
     try:
-        files = kc.output(st["slug"], run_dir / "output")
+        files = kc.output(st["slug"], run_dir / "output", OUTPUT_PATTERN.get(stage))
     except Exception as e:
         files = []
         att["output_error"] = str(e)[:300]

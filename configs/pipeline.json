@@ -65,6 +65,15 @@
         "reconstruction"
       ]
     },
+    "wheel_cache": {
+      "slug": "techdoc-10-paddle-gpu-wheels",
+      "source": "10_paddle_gpu_wheels.py",
+      "gpu": false,
+      "datasets": [],
+      "kernels": [],
+      "notebook_copy": false,
+      "purpose": "batch-inference mode: cache paddlepaddle-gpu + CUDA wheels so the GPU batch parser installs from local disk"
+    },
     "batch_parser": {
       "slug": "techdoc-11-batch-parser",
       "source": "01_document_parser.py",
@@ -72,7 +81,9 @@
       "datasets": [
         "inbox"
       ],
-      "kernels": [],
+      "kernels": [
+        "wheel_cache"
+      ],
       "notebook_copy": false,
       "purpose": "batch-inference mode: parse pages queued by the application (inbox dataset); Kaggle T4 GPU (free) for demo-speed turnaround"
     },

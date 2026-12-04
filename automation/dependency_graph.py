@@ -12,10 +12,11 @@ DEPENDS_ON = {
     "reconstruction": ["parser", "translation"],
     "review": ["reconstruction"],
     # batch-inference mode (pages queued by the application); run only via automation/batch_bridge.py
-    "batch_parser": [],
+    "wheel_cache": [],
+    "batch_parser": ["wheel_cache"],
     "batch_reconstruction": ["batch_parser"],
 }
-BATCH_STAGES = {"batch_parser", "batch_reconstruction"}
+BATCH_STAGES = {"wheel_cache", "batch_parser", "batch_reconstruction"}
 
 
 def ready(stage: str, state: dict) -> tuple[bool, list[str]]:

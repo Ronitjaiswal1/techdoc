@@ -11,7 +11,9 @@
   "dataset_sources": [
     "ronitjaiswal01/techdoc-batch-inbox"
   ],
-  "kernel_sources": [],
+  "kernel_sources": [
+    "ronitjaiswal01/techdoc-10-paddle-gpu-wheels"
+  ],
   "competition_sources": [],
   "model_sources": []
 }
