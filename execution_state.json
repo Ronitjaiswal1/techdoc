@@ -383,5 +383,38 @@
       }
     ],
     "status": "verified"
+  },
+  "wheel_cache": {
+    "slug": "ronitjaiswal01/techdoc-10-paddle-gpu-wheels",
+    "attempts": [
+      {
+        "version": 1,
+        "sha256": "6a25c9892191897c1e20db386e9f4e43d77e39feb8796cd9a9872260a4200b8c",
+        "revision": "788ab56-dirty",
+        "accelerator": "cpu",
+        "submitted": "2026-12-04T05:16:17+00:00",
+        "status": "verified",
+        "why": "first submission",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-04T05:26:10+00:00",
+        "outputs": 2,
+        "output_dir": "runs\\wheel_cache\\v1\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "wheels": 29,
+            "total_mb": 3746.3,
+            "download_sec": 473.8
+          }
+        },
+        "error": {
+          "category": "incorrect_prediction",
+          "transient": false,
+          "signature": "manifest entry without size/sha256"
+        }
+      }
+    ],
+    "status": "verified"
   }
 }

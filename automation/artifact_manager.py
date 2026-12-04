@@ -81,9 +81,10 @@ def verify(stage: str, out_dir: Path) -> dict:
             names = {w["name"] for w in m["wheels"]}
             if not any(n.startswith("paddlepaddle_gpu-") for n in names):
                 problems.append("paddlepaddle-gpu wheel missing")
-            missing = [n for n in names if not (man.parent / n).is_file()]
-            if missing:
-                problems.append(f"wheels listed but not downloaded: {missing[:3]}")
+            # the wheels themselves stay on Kaggle (orchestrator.OUTPUT_PATTERN); the kernel asserted they exist and
+            # the manifest records their sha256
+            if any(len(w.get("sha256") or "") != 64 or "mb" not in w for w in m["wheels"]):
+                problems.append("manifest entry without size/sha256")
     elif stage == "review":
         if not _docs(out_dir, "quality_report.json"):
             problems.append("quality_report.json missing")
