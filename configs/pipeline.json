@@ -68,18 +68,18 @@
     "batch_parser": {
       "slug": "techdoc-11-batch-parser",
       "source": "01_document_parser.py",
-      "gpu": false,
+      "gpu": true,
       "datasets": [
         "inbox"
       ],
       "kernels": [],
       "notebook_copy": false,
-      "purpose": "batch-inference mode: parse pages queued by the application (inbox dataset)"
+      "purpose": "batch-inference mode: parse pages queued by the application (inbox dataset); Kaggle T4 GPU (free) for demo-speed turnaround"
     },
     "batch_reconstruction": {
       "slug": "techdoc-13-batch-reconstruction",
       "source": "03_mvp_reconstruction.py",
-      "gpu": false,
+      "gpu": true,
       "datasets": [
         "model"
       ],
@@ -87,7 +87,7 @@
         "batch_parser"
       ],
       "notebook_copy": false,
-      "purpose": "batch-inference mode: translate + reconstruct the batch parser output"
+      "purpose": "batch-inference mode: translate + reconstruct the batch parser output; Kaggle T4 GPU (free)"
     }
   },
   "katex": {

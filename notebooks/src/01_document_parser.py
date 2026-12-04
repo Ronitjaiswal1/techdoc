@@ -23,7 +23,8 @@ def sh(cmd):
 
 gpu = sh("nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader")
 HAS_GPU = "MiB" in gpu
-USE_GPU = HAS_GPU and pp.get("use_gpu_if_available", False)
+# a kernel configured with a GPU (configs/pipeline.json kernels.<stage>.gpu) always uses it
+USE_GPU = HAS_GPU and (pp.get("use_gpu_if_available", False) or CONFIG["kernels"][KERNEL_STAGE].get("gpu", False))
 print("python", platform.python_version(), "| GPU:", gpu if HAS_GPU else "none", "| USE_GPU:", USE_GPU)
 
 # %%
