@@ -1,0 +1,127 @@
+{
+ "source": "runs/parser/v5 (Kaggle CPU, PP-StructureV3)",
+ "image_width": 1275,
+ "image_height": 1650,
+ "blocks": [
+  {
+   "type": "text",
+   "order": 1,
+   "bbox": [
+    1158,
+    92,
+    1168,
+    106
+   ]
+  },
+  {
+   "type": "graph",
+   "order": 2,
+   "bbox": [
+    104,
+    128,
+    1169,
+    445
+   ]
+  },
+  {
+   "type": "text",
+   "order": 3,
+   "bbox": [
+    98,
+    470,
+    1169,
+    605
+   ]
+  },
+  {
+   "type": "text",
+   "order": 4,
+   "bbox": [
+    99,
+    621,
+    608,
+    928
+   ]
+  },
+  {
+   "type": "text",
+   "order": 5,
+   "bbox": [
+    99,
+    934,
+    608,
+    1239
+   ]
+  },
+  {
+   "type": "text",
+   "order": 6,
+   "bbox": [
+    200,
+    1281,
+    510,
+    1299
+   ]
+  },
+  {
+   "type": "text",
+   "order": 7,
+   "bbox": [
+    100,
+    1314,
+    607,
+    1439
+   ]
+  },
+  {
+   "type": "equation",
+   "order": 8,
+   "bbox": [
+    178,
+    1473,
+    529,
+    1499
+   ]
+  },
+  {
+   "type": "text",
+   "order": 9,
+   "bbox": [
+    661,
+    621,
+    1169,
+    1083
+   ]
+  },
+  {
+   "type": "text",
+   "order": 10,
+   "bbox": [
+    660,
+    1088,
+    1170,
+    1264
+   ]
+  },
+  {
+   "type": "text",
+   "order": 11,
+   "bbox": [
+    754,
+    1286,
+    1081,
+    1305
+   ]
+  },
+  {
+   "type": "text",
+   "order": 12,
+   "bbox": [
+    660,
+    1319,
+    1169,
+    1496
+   ]
+  }
+ ]
+}

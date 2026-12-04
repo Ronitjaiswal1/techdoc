@@ -1,0 +1,87 @@
+{
+ "source": "runs/parser/v5 (Kaggle CPU, PP-StructureV3)",
+ "image_width": 1275,
+ "image_height": 1650,
+ "blocks": [
+  {
+   "type": "text",
+   "order": 1,
+   "bbox": [
+    88,
+    105,
+    714,
+    138
+   ]
+  },
+  {
+   "type": "text",
+   "order": 2,
+   "bbox": [
+    88,
+    170,
+    1160,
+    242
+   ]
+  },
+  {
+   "type": "equation",
+   "order": 3,
+   "bbox": [
+    583,
+    266,
+    687,
+    300
+   ]
+  },
+  {
+   "type": "text",
+   "order": 4,
+   "bbox": [
+    88,
+    339,
+    1171,
+    412
+   ]
+  },
+  {
+   "type": "equation",
+   "order": 5,
+   "bbox": [
+    569,
+    435,
+    700,
+    480
+   ]
+  },
+  {
+   "type": "graph",
+   "order": 6,
+   "bbox": [
+    336,
+    525,
+    932,
+    880
+   ]
+  },
+  {
+   "type": "text",
+   "order": 7,
+   "bbox": [
+    353,
+    912,
+    910,
+    939
+   ]
+  },
+  {
+   "type": "text",
+   "order": 8,
+   "bbox": [
+    88,
+    976,
+    1159,
+    1051
+   ]
+  }
+ ]
+}
