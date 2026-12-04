@@ -12,7 +12,7 @@ export const batchKey = (bytes: Buffer) => createHash("sha256").update(bytes).di
 
 /** `python -m techdoc_api.batch import` against the e2e backend's data directory. */
 export function batchImport(runOutput: string, label: string): { keys: string[]; released_tasks: number } {
-  const out = execFileSync("python", ["-m", "techdoc_api.batch", "import", runOutput, "--label", label], {
+  const out = execFileSync(process.env.TECHDOC_PYTHON || "python", ["-m", "techdoc_api.batch", "import", runOutput, "--label", label], {
     cwd: ROOT,
     env: { ...process.env, PYTHONPATH: path.join(ROOT, "src"), TECHDOC_DATA_DIR: DATA, TECHDOC_BATCH_QUEUE: "1" },
     encoding: "utf8",

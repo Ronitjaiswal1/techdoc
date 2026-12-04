@@ -3,11 +3,12 @@ name = "techdoc"
 version = "0.2.0"
 description = "English-to-Hindi technical document intelligence MVP (PP-StructureV3 + IndicTrans2)"
 requires-python = ">=3.10"
-dependencies = ["pydantic>=2.6", "pillow>=10"]
+dependencies = ["pydantic>=2.6", "pillow>=13"]
 
 [project.optional-dependencies]
-# HTTP API + job queue (src/techdoc_api); versions verified locally 2026-12-04
-api = ["fastapi>=0.128,<0.129", "uvicorn>=0.40", "python-multipart>=0.0.22", "httpx>=0.28"]
+# HTTP API + job queue (src/techdoc_api); floors exclude versions with published advisories (pip-audit 2026-12-04)
+api = ["fastapi>=0.165", "starlette>=1.3.1", "uvicorn>=0.40", "python-multipart>=0.0.31", "httpx>=0.28",
+       "sqlalchemy>=2.0.40,<2.1", "alembic>=1.12"]  # exact tested pins: requirements/api.txt
 # live in-process inference (LocalProvider); pins per CLAUDE.md
 ml = ["paddlepaddle==3.2.2", "paddleocr[doc-parser]==3.8.0", "transformers==4.53.2", "IndicTransToolkit==1.1.1",
       "sentencepiece", "sacremoses", "torch"]

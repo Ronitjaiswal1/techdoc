@@ -1,0 +1,8 @@
+# Build context for infrastructure/docker/api.Dockerfile: only requirements/, src/ and configs/ are copied.
+# Everything else stays out of the context (credentials, private documents, run outputs, model caches).
+**
+!requirements/api.txt
+!src/**
+!configs/**
+**/__pycache__
+**/*.pyc

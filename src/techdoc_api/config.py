@@ -42,6 +42,8 @@ class Settings:
     db_url: str | None = field(default_factory=lambda: _env("DB_URL"))  # e.g. postgresql+psycopg://...; default SQLite in data_dir
     retention_days: float = field(default_factory=lambda: float(_env("RETENTION_DAYS", 7)))  # 0 = keep forever
     rate_per_min: int = field(default_factory=lambda: int(_env("RATE_PER_MIN", 30)))  # uploads per client IP per minute
+    # interactive API docs (/api/docs, /api/openapi.json); off unless explicitly enabled
+    enable_docs: bool = field(default_factory=lambda: _env("ENABLE_DOCS", "0") == "1")
 
     @property
     def batch_dir(self) -> Path:

@@ -12,6 +12,8 @@ import path from "node:path";
  *  - a second instance on 3101 whose TECHDOC_API_URL points at a closed port (backend-unavailable test).
  * Uses the installed, signed Google Chrome (channel "chrome") rather than a downloaded browser.
  */
+/** Python with requirements/test.txt installed (TECHDOC_PYTHON, e.g. var/venv-api/Scripts/python); default "python". */
+export const PYTHON = process.env.TECHDOC_PYTHON || "python";
 const ROOT = path.resolve(__dirname, "..");
 const DATA = path.join(ROOT, "var", "e2e");
 const API_PORT = 8810;
@@ -42,7 +44,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `python -m uvicorn techdoc_api.app:app --host 127.0.0.1 --port ${API_PORT}`,
+      command: `${PYTHON} -m uvicorn techdoc_api.app:app --host 127.0.0.1 --port ${API_PORT}`,
       cwd: ROOT,
       url: `http://127.0.0.1:${API_PORT}/health`,
       reuseExistingServer: false,

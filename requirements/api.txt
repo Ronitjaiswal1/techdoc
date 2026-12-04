@@ -1,0 +1,13 @@
+# Backend (FastAPI API + worker, batch mode; no ML stack). Exact versions tested together on 2026-12-04;
+# pip-audit 2.9.0 reports no known vulnerabilities for this set (reports/SECURITY_REVIEW.md).
+# Used by infrastructure/docker/api.Dockerfile.  Upgraded from fastapi 0.128 / starlette 0.50 /
+# python-multipart 0.0.22 / pillow 11.3, which had 69 published advisories between them.
+fastapi==0.165.1
+starlette==1.10.0
+uvicorn==0.40.0
+python-multipart==0.0.34
+httpx==0.28.1
+SQLAlchemy==2.0.46
+alembic==1.12.1
+pydantic==2.12.5
+pillow==13.0.0

@@ -127,7 +127,8 @@ class Worker:
             log.exception("task %s failed", tid)
             self.storage.clear_result(tid)
             self.db.finish(tid, self.owner, "failed", provider=provider.name if provider else None,
-                           error_category="inference_error", error_message=f"{type(e).__name__}: {str(e)[:400]}")
+                           error_category="inference_error",
+                           error_message=f"the model pipeline raised {type(e).__name__}; details are in the server log")
             return
         if res is None and self.s.batch_queue:
             key = task["image_sha256"][:32]
@@ -140,10 +141,12 @@ class Worker:
         if res is None:
             reasons += [f"{p.name}: {p.status().reason}" for p in self.providers
                         if not any(r.startswith(p.name + ":") for r in reasons)]
+            log.info("task %s: no provider could run it: %s", tid, "; ".join(reasons) or "no providers configured")
+            tried = ", ".join(p.name for p in self.providers) or "none configured"
             self.db.finish(tid, self.owner, "failed", error_category="no_live_provider",
                            error_message=("No live inference provider is available on this server and no precomputed "
                                           "batch result exists for this exact image. It needs a batch run (Kaggle) or a "
-                                          f"configured live provider. Details: {'; '.join(reasons) or 'no providers configured'}")[:900])
+                                          f"configured live provider. Providers tried: {tried}."))
             return
         self.db.add_assets(tid, asset_items(res.doc))
         doc_status = res.doc["status"]

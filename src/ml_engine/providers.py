@@ -65,6 +65,16 @@ class JobOutput:
     provenance: Provenance
 
 
+def copy_result_tree(src: Path, dst: Path) -> None:
+    """Copy a result directory without following symlinks: a link (e.g. planted in a batch run's output)
+    would otherwise copy its target -- any file on this machine -- into the result and its ZIP."""
+    src, dst = Path(src), Path(dst)
+    for f in src.rglob("*"):
+        if f.is_symlink():
+            raise ValueError(f"refusing to import a result containing a symbolic link: {f.relative_to(src)}")
+    shutil.copytree(src, dst, symlinks=True, dirs_exist_ok=True)
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -229,7 +239,7 @@ class BatchArtifactProvider(InferenceProvider):
 
     def status(self) -> ProviderStatus:
         if not self.index:
-            return ProviderStatus(self.name, False, False, f"no indexed results under {self.run_output}")
+            return ProviderStatus(self.name, False, False, "no indexed batch results")
         return ProviderStatus(self.name, True, False,
                               "precomputed results of a verified Kaggle batch run; known inputs only",
                               {"source": self.source_label, "documents": sorted(self.index.values())})
@@ -252,7 +262,7 @@ class BatchArtifactProvider(InferenceProvider):
                                   "(Kaggle) or a live provider")
         out_dir = Path(out_dir)
         progress("import", "running", {"document": doc_id})
-        shutil.copytree(self._results[doc_id], out_dir, dirs_exist_ok=True)
+        copy_result_tree(self._results[doc_id], out_dir)
         doc = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
         # presentation only: re-render HTML/Markdown with the current (patched, SRI-pinned) KaTeX;
         # result.json -- the batch run's output -- is served unchanged
@@ -375,7 +385,7 @@ class RemoteProvider(InferenceProvider):
         out_dir = Path(out_dir)
         safe_extract(r.content, out_dir, self.MAX_FILES, self.MAX_ZIP_BYTES)
         doc = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
-        prov = Provenance(self.name, True, f"remote:{self.base_url}", sha256_file(image), doc.get("model_versions", {}),
+        prov = Provenance(self.name, True, "remote", sha256_file(image), doc.get("model_versions", {}),
                           "live inference by the remote server", _now())
         out = _finish(doc, out_dir, prov)
         progress("remote", "done", {})

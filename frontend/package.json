@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 3000 -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -p 3000",
+    "start": "next start -p 3000 -H 127.0.0.1",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "gen:api": "openapi-typescript ../reports/openapi.json -o src/types/api.gen.ts",

@@ -6,13 +6,13 @@ import { splitInlineMath } from "@/lib/inline-math";
 import { cn } from "@/lib/utils";
 
 /** Renders LaTeX with KaTeX. trust:false (no \href/\includegraphics etc. from OCR'd input) and
- *  maxExpand bounds macro expansion. Unparseable input is shown verbatim and marked, never dropped. */
+ *  maxExpand bounds macro expansion and maxSize (em) bounds \rule/\kern boxes. Unparseable input is shown verbatim and marked, never dropped. */
 export const Tex = memo(function Tex({ latex, display = false, className }: { latex: string; display?: boolean; className?: string }) {
   const html = useMemo(() => {
     try {
       return {
         ok: true as const,
-        html: katex.renderToString(latex, { displayMode: display, throwOnError: true, trust: false, strict: "ignore", maxExpand: 500, output: "htmlAndMathml" }),
+        html: katex.renderToString(latex, { displayMode: display, throwOnError: true, trust: false, strict: "ignore", maxExpand: 500, maxSize: 20, output: "htmlAndMathml" }),
       };
     } catch (e) {
       return { ok: false as const, error: e instanceof Error ? e.message : String(e) };

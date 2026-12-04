@@ -21,6 +21,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from ml_engine.providers import copy_result_tree
+
 from .config import Settings
 from .db import DB
 from .storage import LocalStorage
@@ -66,7 +68,7 @@ def import_run(s: Settings, run_output: Path, label: str) -> dict:
     for k in keys:
         dst = dst_run / "mvp" / k
         shutil.rmtree(dst, ignore_errors=True)
-        shutil.copytree(found[k], dst)
+        copy_result_tree(found[k], dst)
     info = {"label": label, "imported_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
             "keys": keys, "source": str(Path(run_output))}
     if keys:

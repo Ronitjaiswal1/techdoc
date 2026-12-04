@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import collections
 import hashlib
+import hmac
 import io
 import json
 import re
@@ -62,14 +63,17 @@ def sniff_image(data: bytes) -> Optional[str]:
 
 
 class RateLimiter:
-    def __init__(self, per_min: int):
-        self.per_min = per_min
+    def __init__(self, per_min: int, max_keys: int = 10_000):
+        self.per_min, self.max_keys = per_min, max_keys
         self.hits: dict[str, collections.deque] = collections.defaultdict(collections.deque)
         self.lock = threading.Lock()
 
     def allow(self, key: str) -> bool:
         now = time.monotonic()
         with self.lock:
+            if len(self.hits) > self.max_keys:  # bounded memory: forget clients with no hit in the last minute
+                for k in [k for k, q in self.hits.items() if not q or now - q[-1] > 60]:
+                    del self.hits[k]
             q = self.hits[key]
             while q and now - q[0] > 60:
                 q.popleft()
@@ -77,6 +81,105 @@ class RateLimiter:
                 return False
             q.append(now)
             return True
+
+
+def client_address(peer: str, forwarded_for: Optional[str], trusted: list[str]) -> str:
+    """The rate-limit key. X-Forwarded-For is only believed when the peer is a configured proxy, and then
+    the rightmost address that is not itself a trusted proxy is used: entries to its left were supplied by
+    the client and can be forged."""
+    if not forwarded_for or peer not in trusted:
+        return peer
+    for hop in reversed([h.strip() for h in forwarded_for.split(",")]):
+        if hop and hop not in trusted:
+            return hop[:64]
+    return peer
+
+
+class BodyLimit:
+    """Reject oversized request bodies before they are parsed or spooled to disk: by Content-Length when
+    present, otherwise by counting the streamed bytes (413 either way)."""
+
+    def __init__(self, app, limit: int):
+        self.app, self.limit = app, limit
+
+    async def _reject(self, send) -> None:
+        body = json.dumps({"detail": f"request body exceeds the {self.limit // 2**20} MB limit"}).encode()
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
+        await send({"type": "http.response.body", "body": body})
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            return await self.app(scope, receive, send)
+        cl = dict(scope["headers"]).get(b"content-length")
+        if cl is not None:
+            try:
+                n = int(cl)
+            except ValueError:
+                n = -1
+            if n < 0 or n > self.limit:
+                return await self._reject(send)
+        seen, over, replaced = 0, False, False
+
+        async def rx():
+            nonlocal seen, over
+            msg = await receive()
+            if msg["type"] == "http.request":
+                seen += len(msg.get("body", b""))
+                if seen > self.limit:
+                    over = True
+                    return {"type": "http.disconnect"}  # stop reading; the app's response is replaced below
+            return msg
+
+        async def tx(msg):
+            nonlocal replaced
+            if over:
+                if not replaced and msg["type"] == "http.response.start":
+                    replaced = True
+                    await self._reject(send)
+                return
+            await send(msg)
+
+        try:
+            await self.app(scope, rx, tx)
+        except Exception:
+            if not over:
+                raise
+            if not replaced:
+                await self._reject(send)
+
+
+def strip_metadata(data: bytes, kind: str) -> bytes:
+    """Lossless removal of metadata that can identify a person or device (EXIF/GPS, XMP, comments, text
+    chunks) before an upload is stored or queued for an external batch run. Pixel data is untouched; a
+    file without such metadata is returned byte-for-byte."""
+    if kind == "png":
+        drop = {b"tEXt", b"zTXt", b"iTXt", b"eXIf", b"tIME"}
+        out, i = [data[:8]], 8
+        while i + 8 <= len(data):
+            n = int.from_bytes(data[i:i + 4], "big")
+            typ, end = data[i + 4:i + 8], i + 12 + n
+            if typ not in drop:
+                out.append(data[i:end])
+            i = end
+            if typ == b"IEND":
+                break
+        return b"".join(out)
+    if kind == "jpg":
+        # keep APP0 (JFIF) and APP14 (Adobe colour transform); drop APP1-13, APP15 (EXIF, XMP, ...) and COM
+        out, i = [data[:2]], 2
+        while i + 4 <= len(data) and data[i] == 0xFF:
+            marker = data[i + 1]
+            if marker == 0xDA:  # start of scan: the rest is image data
+                out.append(data[i:])
+                return b"".join(out)
+            n = int.from_bytes(data[i + 2:i + 4], "big")
+            seg = data[i:i + 2 + n]
+            if not ((0xE1 <= marker <= 0xEF and marker != 0xEE) or marker == 0xFE):
+                out.append(seg)
+            i += 2 + n
+        return data  # unexpected structure: leave unchanged (decoding was already verified)
+    return data
 
 
 def progress_of(task: dict, stages: list[dict]) -> dict:
@@ -117,8 +220,11 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         if th:
             th.join(timeout=5)
 
-    app = FastAPI(title="techdoc API", version=__version__, lifespan=lifespan,
-                  docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+    docs = s.enable_docs
+    app = FastAPI(title="techdoc API", version=__version__, lifespan=lifespan, redoc_url=None,
+                  docs_url="/api/docs" if docs else None, openapi_url="/api/openapi.json" if docs else None)
+    # multipart overhead on top of the file itself
+    app.add_middleware(BodyLimit, limit=s.max_upload_bytes + 64 * 1024)
     if "*" in s.cors_origins:
         raise ValueError("TECHDOC_CORS_ORIGINS must list exact origins; '*' is not allowed")
     if s.cors_origins:
@@ -141,7 +247,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         return JSONResponse({"detail": "internal error"}, status_code=500)
 
     def auth(x_api_key: Optional[str] = Header(default=None)):
-        if s.api_key and x_api_key != s.api_key:
+        if s.api_key and not hmac.compare_digest((x_api_key or "").encode(), s.api_key.encode()):
             raise HTTPException(401, "missing or invalid API key")
 
     def task_or_404(task_id: str) -> dict:
@@ -169,7 +275,13 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         except Exception:
             pass
         st_ok = state["storage"].writable()
-        provs = [vars(p.status()) for p in state["worker"].providers]
+        # unauthenticated: names and availability only (details hold server paths and document names), and
+        # cached briefly so the endpoint cannot be used to make the server re-hash files or call out
+        cached = state.get("ready_cache")
+        if cached is None or time.monotonic() - cached[0] > 10:
+            cached = (time.monotonic(), [{**vars(p.status()), "details": {}} for p in state["worker"].providers])
+            state["ready_cache"] = cached
+        provs = cached[1]
         body = {"ready": db_ok and st_ok, "database": db_ok, "storage": st_ok, "providers": provs,
                 "live_inference_available": any(p["available"] and p["live"] for p in provs),
                 "batch_results_available": any(p["available"] and not p["live"] for p in provs),
@@ -180,10 +292,8 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
 
     @app.post("/api/v1/translate-image", status_code=202, dependencies=[Depends(auth)], response_model=S.UploadResponse)
     async def translate_image(request: Request, file: UploadFile = File(...)):
-        client = request.client.host if request.client else "unknown"
-        fwd = request.headers.get("x-forwarded-for")
-        if fwd and client in s.trusted_proxies:  # only a configured proxy may name the real client
-            client = fwd.split(",")[0].strip()[:64] or client
+        client = client_address(request.client.host if request.client else "unknown",
+                                request.headers.get("x-forwarded-for"), s.trusted_proxies)
         if not state["limiter"].allow(client):
             raise HTTPException(429, "too many uploads; try again in a minute")
         data = await file.read(s.max_upload_bytes + 1)
@@ -201,12 +311,12 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
                 w, h = im.size
                 if w * h > s.max_pixels:
                     raise HTTPException(413, f"image has too many pixels ({w}x{h})")
-                if kind == "webp":  # normalise for the parser; the hash stays that of the uploaded bytes
+                if kind == "webp":  # normalise for the parser (re-encoding also drops any metadata)
                     buf = io.BytesIO()
                     im.convert("RGB").save(buf, "PNG")
                     stored, ext = buf.getvalue(), "png"
                 else:
-                    stored, ext = data, kind
+                    stored, ext = strip_metadata(data, kind), kind
         except HTTPException:
             raise
         except Image.DecompressionBombError:
@@ -219,7 +329,9 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         ref = state["storage"].save_upload(tid, stored, ext)
         name = re.sub(r"[^\w.\- ]", "_", (file.filename or "upload")[:120])
         state["db"].create_task(filename=name, content_type={"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[kind],
-                                sha256=hashlib.sha256(data).hexdigest(), image_path=ref, task_id=tid,
+                                # hash of the STORED bytes: result reuse, demo matching and the batch key all
+                                # hash the stored/queued file, so they must agree (WEBP is stored as PNG)
+                                sha256=hashlib.sha256(stored).hexdigest(), image_path=ref, task_id=tid,
                                 width=w, height=h, size_bytes=len(data))
         return {"task_id": tid, "status": "queued", "status_url": f"/api/v1/status/{tid}",
                 "results_url": f"/api/v1/results/{tid}"}

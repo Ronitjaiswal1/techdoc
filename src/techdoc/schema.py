@@ -12,6 +12,7 @@ Everything else is an optional, documented extension.  Unknown keys are rejected
 """
 from __future__ import annotations
 
+import re
 from typing import Annotated, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -58,6 +59,16 @@ class Metrics(_Strict):
 BBox = Annotated[list[int], Field(min_length=4, max_length=4)]
 
 
+# result-relative asset path: no absolute paths, drive letters, backslashes or parent segments
+ASSET_PATH_RE = re.compile(r"^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_./-]*$")
+
+
+def _asset_path(v):
+    if v is not None and not ASSET_PATH_RE.match(v):
+        raise ValueError(f"asset path must be relative to the result directory: {v!r}")
+    return v
+
+
 class _BlockBase(_Strict):
     order: int = Field(ge=1)
     bbox: BBox
@@ -66,6 +77,8 @@ class _BlockBase(_Strict):
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     warnings: list[str] = Field(default_factory=list)
     source_asset: Optional[str] = None  # crop of the original region, for verification
+
+    _check_source_asset = field_validator("source_asset")(classmethod(lambda cls, v: _asset_path(v)))
 
     @field_validator("bbox")
     @classmethod
@@ -102,6 +115,8 @@ class GraphBlock(_BlockBase):
     asset_url: str
     caption_block_id: Optional[str] = None
 
+    _check_asset_url = field_validator("asset_url")(classmethod(lambda cls, v: _asset_path(v)))
+
 
 Block = Annotated[Union[TextBlock, EquationBlock, GraphBlock], Field(discriminator="type")]
 
@@ -115,6 +130,8 @@ class DocumentResult(_Strict):
     image_width: Optional[int] = Field(default=None, gt=0)
     image_height: Optional[int] = Field(default=None, gt=0)
     source_asset: Optional[str] = None  # original (EXIF-normalised) page image
+
+    _check_page_asset = field_validator("source_asset")(classmethod(lambda cls, v: _asset_path(v)))
     model_versions: dict = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     stage: Optional[Literal["parsed", "translated", "reconstructed"]] = None

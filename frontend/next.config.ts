@@ -20,6 +20,8 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // the Docker image (frontend/Dockerfile) builds the self-contained server; `next start` is used otherwise
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   async headers() {
     return [
       {

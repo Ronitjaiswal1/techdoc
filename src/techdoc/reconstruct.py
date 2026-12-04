@@ -27,7 +27,7 @@ RENDER_JS = (
     "document.addEventListener('DOMContentLoaded',function(){"
     "document.querySelectorAll('[data-latex]').forEach(function(el){"
     "var d=el.tagName==='DIV';"
-    "try{katex.render(el.getAttribute('data-latex'),el,{displayMode:d,throwOnError:true,trust:false,strict:'ignore'});}"
+    "try{katex.render(el.getAttribute('data-latex'),el,{displayMode:d,throwOnError:true,trust:false,strict:'ignore',maxExpand:500,maxSize:20});}"
     "catch(e){el.classList.add('math-error');el.textContent=(d?'$$':'$')+el.getAttribute('data-latex')+(d?'$$':'$');"
     "el.title='KaTeX: '+e.message;}"
     "});"
@@ -68,13 +68,31 @@ def _sri(path: Optional[Path]) -> Optional[str]:
     return "sha384-" + base64.b64encode(hashlib.sha384(path.read_bytes()).digest()).decode()
 
 
+def md_escape(text: str) -> str:
+    """Neutralise Markdown/HTML syntax that OCR'd or translated text could carry into a Markdown viewer
+    (raw HTML tags, links, remote images); math spans are left exactly as they are."""
+    out, last = [], 0
+    for m in INLINE_MATH_RE.finditer(text):
+        out.append(_md_plain(text[last:m.start()]))
+        out.append(m.group())
+        last = m.end()
+    out.append(_md_plain(text[last:]))
+    return "".join(out)
+
+
+def _md_plain(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace("[", "\\[").replace("]", "\\]")
+
+
 def render_markdown(doc: dict) -> str:
     md = []
     for b in doc["blocks"]:
         if b["type"] == "text":
             t = b.get("translated_text")
             if t is None:
-                t = f"{b['source_text']}  \n*[अनुवाद उपलब्ध नहीं — मूल अंग्रेज़ी पाठ]*"
+                t = f"{md_escape(b['source_text'])}  \n*\\[अनुवाद उपलब्ध नहीं — मूल अंग्रेज़ी पाठ\\]*"
+            else:
+                t = md_escape(t)
             if b.get("subtype") in HEADING_SUBTYPES:
                 t = ("# " if b.get("subtype") == "doc_title" else "## ") + t
             md.append(t)
@@ -85,7 +103,7 @@ def render_markdown(doc: dict) -> str:
             alt = b.get("subtype") or "figure"
             md.append(f"![{alt}]({b['asset_url']})")
         if b.get("warnings"):
-            md.append("> ⚠ " + " · ".join(b["warnings"]))
+            md.append("> ⚠ " + md_escape(" · ".join(b["warnings"])))
     return "\n\n".join(md) + "\n"
 
 

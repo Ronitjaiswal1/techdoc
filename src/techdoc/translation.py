@@ -14,6 +14,9 @@ from .protect import translate_text
 SRC_LANG = "eng_Latn"
 TGT_LANG = "hin_Deva"
 DEFAULT_MODEL = "ai4bharat/indictrans2-en-indic-dist-200M"
+# The model needs trust_remote_code=True (its modelling code lives in the repo), so a Hub download is pinned to
+# the reviewed commit: a later push to the repo cannot change the code that runs.  Ignored for a local snapshot.
+MODEL_REVISION = "2cfd0a20057756d756bf3e53528f492afc52f91a"
 
 
 def _import_indic_processor():
@@ -31,7 +34,8 @@ class TruncationError(RuntimeError):
 class IndicTrans2Translator:
     def __init__(self, model_name: str = DEFAULT_MODEL, device: Optional[str] = None,
                  fp16: Optional[bool] = None, batch_size: int = 16, num_beams: int = 5,
-                 max_input_tokens: int = 256, max_new_tokens: int = 256, token: Optional[str] = None):
+                 max_input_tokens: int = 256, max_new_tokens: int = 256, token: Optional[str] = None,
+                 revision: Optional[str] = MODEL_REVISION):
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
@@ -41,9 +45,10 @@ class IndicTrans2Translator:
         self.batch_size, self.num_beams = batch_size, num_beams
         self.max_input_tokens, self.max_new_tokens = max_input_tokens, max_new_tokens
         t = time.perf_counter()
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, token=token)
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True, token=token,
+                                                       revision=revision)
         model = AutoModelForSeq2SeqLM.from_pretrained(
-            model_name, trust_remote_code=True, token=token,
+            model_name, trust_remote_code=True, token=token, revision=revision,
             torch_dtype=torch.float16 if self.fp16 else torch.float32)
         self.model = model.to(self.device).eval()
         self._ip_cls = _import_indic_processor()
