@@ -56,3 +56,40 @@ IndicTrans2/transformers compatibility; findings are folded into AUDIT.md.
   "1 figures" → fixed. Also found a translation error no check caught: heading "Quadratic Equations" → "चतुर्भुज समीकरण"
   (quadrilateral); added glossary term (soft warning for future runs) and limitation #13.
 - **G3 → VERIFIED_COMPLETE (batch provider)**.
+
+## 2026-12-04 — Phase 5 integration
+- Provenance modes live/batch/demo end to end (DB migration 0002, schemas, provider, UI banner, review page, recent list).
+- Batch-inference mode: queue → `automation/batch_bridge.py run` (private inbox dataset, kernels techdoc-11/13) → import →
+  task completes as `batch`. **Real flow executed:** held-out page `syn_chem_kinetics` uploaded through the UI, Kaggle
+  batch_parser v1 + batch_reconstruction v1 verified, imported, shown as "Batch inference — not live"; upload→result 606 s.
+  Held-out evaluation vs exact GT: CER 0.96%, WER 3.4%, blocks 8/8, display formulas 2/2, order 28/28, figure 1/1,
+  inline math 0/1 — and two defects with 0 warnings (limitations #20-22).
+- Runtime proxy (route handlers) replaced build-time rewrites; CORS off by default; trusted-proxy XFF.
+
+## 2026-12-04 — Phase 6 QA
+- Recorded-model regression tests on real Kaggle parser output (9 pages, 35 tests): GT targets, aggregate CER ≤ 3%,
+  formula EM ≥ 85%, crop integrity, protection round-trip. e2e grew to 17 tests × 2 viewports: queued + browser refresh +
+  cancel, fault injection (broken batch result fails visibly), real Kaggle import, missing figure asset, backend
+  unavailable, keyboard, axe WCAG 2.1 A/AA (found and fixed a Radix tabs ARIA violation). Generated reports/TEST_REPORT.md.
+
+## 2026-12-04 — Phase 7 security
+- Independent read-only review: 0 blocker/high, 3 medium, 9 low; all fixed except the inline-script CSP (accepted for
+  private use). pip-audit found 69 advisories in starlette/python-multipart/pillow → upgraded, now clean; npm audit 0.
+  Found and fixed a real bug: WEBP uploads could never be released by a batch import (hash mismatch). 20 new tests in
+  tests/test_security.py, each shown relevant (WEBP test fails without the fix). reports/SECURITY_REVIEW.md.
+
+## 2026-12-04 — Phase 8 performance
+- reports/PERFORMANCE_REPORT.md from recorded runs only: 76–953 s/page on Kaggle CPU (parser 61% of time), model init
+  35 s + 38 s, peak RSS 6.6 GB (parser, 8 pages), 0 transient Kaggle failures. One measured bottleneck optimised: worker
+  idle poll → wake on upload; upload→completed median 1455 → 621 ms (Docker), results unchanged, tests green.
+- Cost per 1,000 pages from measured times × researched list prices (illustrative); free Kaggle credits ≠ unit economics.
+
+## 2026-12-04 — Phase 9 deployment
+- API Dockerfile (no ML, non-root), Next standalone Dockerfile, docker-compose.yml (127.0.0.1, healthchecks, named volume,
+  read-only rootfs, optional split worker), .env.example, docs/DEPLOYMENT.md. Verified: `docker compose up --build`,
+  demo flow through the proxy, queue for batch, ZIP export, persistence across restart / rebuild / down+up, 413 on
+  oversized upload, docs off, split-worker profile, bind-mounted data shared with the host CLI. Nothing deployed publicly.
+
+## 2026-12-04 — Phase 10 commercial assessment
+- reports/COMMERCIAL_ASSESSMENT.md (unit economics, licensing/copyright, privacy incl. the Kaggle data path, throughput,
+  B2B vs B2C, domain quality, operations, future work); LICENSES.md registry from installed metadata.

@@ -333,6 +333,7 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
                                 # hash the stored/queued file, so they must agree (WEBP is stored as PNG)
                                 sha256=hashlib.sha256(stored).hexdigest(), image_path=ref, task_id=tid,
                                 width=w, height=h, size_bytes=len(data))
+        state["worker"].wake()
         return {"task_id": tid, "status": "queued", "status_url": f"/api/v1/status/{tid}",
                 "results_url": f"/api/v1/results/{tid}"}
 

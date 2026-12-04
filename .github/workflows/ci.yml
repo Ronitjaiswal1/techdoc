@@ -1,0 +1,75 @@
+# CI for techdoc. Local file only: nothing has been pushed to a remote, and enabling CI needs the owner's approval.
+# Runs without secrets: no Kaggle access, no model downloads (real model output is covered by recorded fixtures).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements/test.txt
+      - run: python -m pytest -q
+      - name: dependency audit (backend pins)
+        run: pip install pip-audit==2.9.0 && pip-audit -r requirements/api.txt
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm audit --audit-level=moderate
+      - run: npm run build
+
+  e2e:
+    # disabled until the collected Kaggle runs (runs/, git-ignored) are provided to CI as a private artifact
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    needs: [python, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r requirements/test.txt
+      - working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chrome && npm run build
+      # The demo-result and Kaggle-import tests need collected runs under runs/ (git-ignored); without them the
+      # Kaggle-import test skips itself and the demo tests fail, so CI must provide them as an artifact first.
+      - working-directory: frontend
+        run: npx playwright test
+        env:
+          TECHDOC_PYTHON: python
+
+  docker:
+    runs-on: ubuntu-24.04
+    needs: [python]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - run: docker compose up -d --wait
+      - run: curl -fsS http://127.0.0.1:3000/backend/ready
+      - run: docker compose down

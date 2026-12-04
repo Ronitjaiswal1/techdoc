@@ -71,6 +71,7 @@ class Worker:
         self.providers = providers if providers is not None else build_providers(s)
         self.owner = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:6]}"
         self._stop = threading.Event()
+        self._wake = threading.Event()  # set on upload/import: no idle-poll delay
         self._last_cleanup = 0.0
 
     def process_one(self) -> bool:
@@ -182,10 +183,15 @@ class Worker:
                 log.exception("worker iteration failed")
                 busy = False
             if not busy:
-                self._stop.wait(idle_sec)
+                self._wake.wait(idle_sec)
+                self._wake.clear()
+
+    def wake(self) -> None:
+        self._wake.set()
 
     def stop(self) -> None:
         self._stop.set()
+        self._wake.set()
 
 
 def main():

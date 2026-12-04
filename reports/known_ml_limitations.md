@@ -55,3 +55,22 @@ Each item cites the run that exposed it. "Mitigated" means a check/fallback exis
 18. Kaggle batch runs on this account did not receive Kaggle Secrets until the secret label was corrected by the user;
     the model is now snapshotted (pinned SHA) into notebook 02's private output and consumed by 03 without secrets.
 19. Local laptop inference is blocked by Windows Application Control (pandas DLL in the ML venv); no bypass attempted.
+
+## Held-out page in batch mode (2026-12-04, `techdoc-13-batch-reconstruction` v1, page `syn_chem_kinetics`)
+Measured against exact ground truth: CER 0.96% (521 chars), WER 3.4%, blocks 8/8, display formulas exact 2/2,
+reading order 28/28 pairs, figure 1/1, inline math **0/1**.
+20. **"Completed" does not mean correct.** The page finished `completed` with 0 warnings and still contains two
+    defects that no automatic check detected (#21, #22). Status reflects detected problems only; human review is
+    still required before relying on a page.
+21. **OCR run-together "0.25per"** (GT "0.25 per"): the space was lost in OCR; the token passes the number check
+    because "0.25" is preserved.
+22. **Inline math read as plain text, then transliterated**: `$t_{1/2}$` was recognised as the text "t1/2" (not as
+    math), so it was not protected and the translator produced "टी1/2". Same root cause as limitation #1 (low inline-math
+    recall, 3/10 on the synthetic set).
+
+## Security-related (reports/SECURITY_REVIEW.md)
+23. **transformers 4.53.2 has 13 published advisories** (malicious checkpoints / conversion scripts / remote repos).
+    The pin is required by IndicTrans2's remote code (>= 4.54 breaks it). Mitigated: one model only, from a private
+    snapshot of the reviewed commit; Hub downloads pinned to `revision=2cfd0a2…`; no training or conversion code.
+24. **Batch mode is slow by design**: about 10 minutes from upload to result for one page (about 4 min Kaggle job
+    overhead + 80 s model init + inference); the UI says so while waiting.

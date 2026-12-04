@@ -1,0 +1,41 @@
+{
+  "measured_at": "2026-12-04T04:20:18+00:00",
+  "base": "http://127.0.0.1:3000",
+  "machine": "Windows 11, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "page": "syn_math_calculus.png",
+  "page_bytes": 107063,
+  "provider_path": "batch_artifact",
+  "mode": "demo",
+  "upload_202": {
+    "n": 10,
+    "median_ms": 25.5,
+    "p95_ms": 301.8,
+    "max_ms": 301.8
+  },
+  "upload_to_completed": {
+    "n": 10,
+    "median_ms": 621.1,
+    "p95_ms": 913.7,
+    "max_ms": 913.7
+  },
+  "get_result": {
+    "n": 10,
+    "median_ms": 13.0,
+    "p95_ms": 15.2,
+    "max_ms": 15.2
+  },
+  "get_asset": {
+    "n": 10,
+    "median_ms": 13.5,
+    "p95_ms": 30.6,
+    "max_ms": 30.6
+  },
+  "get_zip": {
+    "n": 10,
+    "median_ms": 35.4,
+    "p95_ms": 47.7,
+    "max_ms": 47.7
+  },
+  "zip_bytes": 296757,
+  "note": "serving path only (demo/batch result import, validation, re-render); no model inference. The worker polls its queue every 1 s when idle, which bounds upload_to_completed from below."
+}

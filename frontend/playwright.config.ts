@@ -13,7 +13,8 @@ import path from "node:path";
  * Uses the installed, signed Google Chrome (channel "chrome") rather than a downloaded browser.
  */
 /** Python with requirements/test.txt installed (TECHDOC_PYTHON, e.g. var/venv-api/Scripts/python); default "python". */
-export const PYTHON = process.env.TECHDOC_PYTHON || "python";
+const py = process.env.TECHDOC_PYTHON;
+export const PYTHON = py ? (/[\\/]/.test(py) ? path.resolve(py) : py) : "python"; // a path is resolved from the current directory
 const ROOT = path.resolve(__dirname, "..");
 const DATA = path.join(ROOT, "var", "e2e");
 const API_PORT = 8810;

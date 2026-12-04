@@ -1,36 +1,103 @@
-# Technical document translation — Kaggle MVP
+# techdoc: English → Hindi technical document translation (batch-processing MVP)
 
-## Run order
-A (01 parser) and B (02 translation smoke) can run independently. C (03 MVP) consumes A's saved output; B is a quality gate, not a file dependency. D (04 review) consumes C. No training, paid API, database or frontend hosting needed.
+Upload an image of an English technical page and get a Hindi (Devanagari) version back.
 
-## Setup, click by click
-1. Extract this package on your computer. Sign into https://www.kaggle.com/ and verify your account/phone if required for Internet or accelerators.
-2. Sign into https://huggingface.co/ and open https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M . Accept the checkpoint access conditions. Create a read token at https://huggingface.co/settings/tokens (fine-grained token must allow gated public repositories). Do not paste it into notebook code or publish it.
-3. In Kaggle create a notebook and use File > Import Notebook (or the equivalent upload/import control) to import 01_document_parser.ipynb. Set notebook visibility private and Internet On in Settings. Start with CPU (Accelerator None) or select GPU T4 and set USE_GPU=True in first cell. On CPU the large formula model can be slow; QUALITY=False is a lighter alternative. Run cells from top to bottom. If the install changes already loaded libraries, restart the session kernel and run the remaining cells; do not install both Paddle CPU and GPU wheels into the same session.
-4. The parser generates its own original synthetic page by default. To use a real image, create a private Kaggle dataset with your PNG/JPG/WEBP, attach it using Add Input, copy its exact /kaggle/input/... path into IMAGE_PATH in the sample cell. Use an upright clean image; no auto-rotation/deskew beyond EXIF normalization. Run the parser. Inspect layout overlay, block labels, equations and crops against the original. Save Version > Save & Run All (commit) with output enabled. Wait for the run to finish in Kaggle; check the Output tab for parsed/parsed.json, parsed/assets, parsed/original.png and parsed.zip. If output folders are not exposed, download parsed.zip, extract locally, upload the extracted parsed directory contents as a private Kaggle dataset and attach that instead.
-5. In parallel import 02_translation_smoke.ipynb into a new private notebook. Internet On, Accelerator T4 if available (CPU works more slowly). In Add-ons > Secrets create HF_TOKEN, paste the read token, enable access for this notebook. Review the official model's custom Python code before using trust_remote_code. Run all cells and inspect four examples, especially inline math and numbers. Save output if desired. If quota or concurrency prevents two sessions, use CPU for A and GPU for B, or run sequentially; never bypass Kaggle limits.
-6. Import 03_mvp_reconstruction.ipynb into a separate private notebook. Internet On, T4 or CPU. Grant access to HF_TOKEN. Add Input > Notebook Output and select the completed version of 01 (or the private extracted dataset). The notebook finds parsed.json recursively; if multiple matches exist set PARSED_DIR to the exact containing folder. Run all. B's files are not needed. Inspect warnings and the Markdown preview. Save Version and check Output. Download mvp.zip, extract it, open document.html in a browser (Internet needed for KaTeX CDN); result.json and document.md are also included. Keep assets alongside them. No CDN is needed for JSON or crops.
-7. Import 04_quality_review.ipynb, CPU, Internet not required. Attach 03 output. Run all. Download review_template.json, fill reference_english for text, reference_latex for equations, Hindi adequacy (1–5), figure_correct (true/false), leaving irrelevant fields null. Upload filled file as private dataset, set REVIEW_PATH to its exact path and rerun. Compare the full original page for omitted regions and wrong reading order; the block-only metrics cannot detect missing blocks. Never label synthetic or unreviewed predictions as verified accuracy.
+**What is preserved:**
+- display and inline LaTeX math, byte-for-byte
+- figures and tables, as image crops
+- reading order, including two-column pages
+- a link from every block to its crop of the original page
 
-## Troubleshooting
-- HF 401/403: accept access on same account as token, allow gated repo read, enable secret in each notebook.
-- No GPU: CPU is supported; use lighter parser profile if needed. GPU wheel is CUDA 11.8; verify driver compatibility via nvidia-smi. On a wheel/install error consult https://www.paddleocr.ai/v3.3.0/en/quick_start.html and start a fresh session.
-- Model download error: enable Internet, check official hosts availability, retry. First run includes model downloads; init times are separate.
-- Unexpected parser result schema: inspect raw.json; pinned PaddleOCR version is 3.3.0 but indirect dependencies may vary. Do not substitute guessed block coordinates.
-- Translation output has warnings: inspect original crop; placeholder fallback trades fluency for preservation. No automatic claim of correctness.
-- Out of memory: QUALITY=False, CPU, or restart fresh session. Do not combine Paddle and Torch GPU runtimes unnecessarily.
-- A output not found: commit A, attach notebook output, inspect /kaggle/input tree; exact parsed.json and assets directory must be adjacent.
+**Exports:** JSON, Markdown, HTML (KaTeX) and ZIP.
 
-## MVP quality gate
-Use 5–10 representative pages manually (single-column, two-column, dense equations, charts, exam sheet). One page per run. Review all math and numbers, graph bounds, no missing sections, Hindi technical meaning, and order. Target CER <=3% on clean pages and 100% preservation of *recognized and protected* math; do not claim these are achieved. Record full page recall separately. Expand to 20–30 held-out pages before pilot.
+**Models:**
+- PaddleOCR PP-StructureV3 (layout, OCR, formula recognition)
+- IndicTrans2 en→indic dist-200M (translation)
 
-## Known limitations
-- Integrated parser uses its supported default layout, not a forced PP-DocLayoutV2. Server models are a starting point, not guaranteed best for English. Separate stage timing unavailable: layout_sec/ocr_sec/math_ocr_sec are null; parse_combined_sec is measured. Total is sum of stage execution, excluding startup, transfer, queue and downloads.
-- Inline math protection only applies to expressions already emitted with math delimiters; plain unrecognized variables may be mistranslated. Standalone inline regions are flagged. Figure/table detection can miss content; tables are not semantically translated. No glossary enforcement, no automatic fallback model, no full API or batch processing yet.
-- Output status completed means no detected processing warnings, not guaranteed content correctness. Math braces check is not a full LaTeX or semantic validator. KaTeX has limited macro support. HTML uses third-party CDN assets; for private deployment vendor assets locally and add CSP.
-- Model weights/dependencies have not been downloaded or run in this authoring environment. Notebook syntax and mocked handoff are checked; actual Kaggle integration and performance must be verified. No guaranteed accuracy or zero operating cost in production.
+**Release type: batch-processing MVP.**
+- The models run in **private Kaggle notebooks**, started by an operator.
+- The web app shows every result with its provenance:
 
-## Official docs
-- https://www.paddleocr.ai/v3.3.0/en/quick_start.html
-- https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/PP-StructureV3.html
-- https://huggingface.co/ai4bharat/indictrans2-en-indic-dist-200M
+| label | meaning |
+|---|---|
+| **Live inference** | processed by this server's own models. No deployment here offers this yet: the ML needs about 7–8 GB of RAM. |
+| **Batch inference — not live** | this exact upload was processed by an offline Kaggle run and then imported |
+| **Demo result** | a known sample page; its stored Kaggle result is shown |
+
+Status, evidence and limitations: [FINAL_REPORT.md](FINAL_REPORT.md) ·
+[reports/known_ml_limitations.md](reports/known_ml_limitations.md) · [RELEASE_GATES.md](RELEASE_GATES.md).
+
+> **Private use only.** There are no user accounts. The Docker stack binds `127.0.0.1`. Don't expose it to a
+> network without adding authentication (reports/SECURITY_REVIEW.md §5).
+
+## Quick start (Docker)
+
+```bash
+cp .env.example .env            # optional
+docker compose up --build -d    # about 2 min the first time
+# open http://127.0.0.1:3000  →  "Try a sample page"
+```
+- **Sample pages:** they open immediately as labelled demo results.
+- **Any other page:** it is queued for a batch run. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for persistence,
+  backup, worker options and how to run the Kaggle batch.
+- **Demo results need a collected Kaggle run** in `runs/reconstruction/v2/output`, which is git-ignored. Without one
+  the app still runs and queues every upload.
+
+## Processing queued pages (Kaggle batch)
+
+Prerequisites: the Kaggle CLI is authenticated (`~/.kaggle`, never committed), and the private model dataset exists
+(`configs/pipeline.json`).
+```bash
+export PYTHONPATH=src TECHDOC_DATA_DIR=<the API's data dir> TECHDOC_BATCH_QUEUE=1
+python automation/batch_bridge.py status
+python automation/batch_bridge.py run     # export → private dataset → parser + translation kernels → import
+```
+Only page images named by content hash leave the machine, with metadata stripped. Expect about 10 minutes per run.
+
+## Development
+
+```bash
+python -m venv var/venv-api && var/venv-api/Scripts/python -m pip install -r requirements/test.txt
+var/venv-api/Scripts/python -m pytest -q                         # 122 passed, 2 skipped
+cd frontend && npm ci && npm run typecheck && npm run lint && npm run build
+TECHDOC_PYTHON=../var/venv-api/Scripts/python npx playwright test   # 34 e2e tests (installed Chrome)
+python automation/make_test_report.py [--e2e]                    # → reports/TEST_REPORT.md
+```
+Running the API and web app without Docker is covered in docs/DEPLOYMENT.md §7.
+
+The Kaggle pipeline (the ML core) is driven by the orchestrator:
+```bash
+python automation/build_kernels.py            # embeds src/techdoc + configs into kernels/ and notebooks/
+python automation/orchestrator.py --preflight | --stage <parser|translation|reconstruction|review> | --all | --status
+```
+- Never edit generated `.ipynb` files.
+- Pins and project rules are in [CLAUDE.md](CLAUDE.md), with the reasons in [AUDIT.md](AUDIT.md).
+- The original manual notebook guide is in [docs/KAGGLE_NOTEBOOKS_MANUAL.md](docs/KAGGLE_NOTEBOOKS_MANUAL.md).
+
+## Repository map
+
+| path | what |
+|---|---|
+| `src/techdoc/` | ML core (single source of truth): schema, layout, protection, translation, reconstruction, metrics, synthetic GT |
+| `src/ml_engine/` | inference providers (Local, Remote, BatchArtifact = demo, BatchImport = batch) with provenance |
+| `src/techdoc_api/` | FastAPI app, SQLite/Alembic task queue with leases, storage, worker, batch CLI |
+| `frontend/` | Next.js 16 app: upload, processing, workspace, review, export, recent; runtime API proxy |
+| `automation/` | Kaggle orchestrator, kernel builder, batch bridge, report and measurement scripts |
+| `notebooks/src/`, `kernels/` | notebook sources and generated Kaggle kernels |
+| `tests/` | pytest: unit, recorded real-model regressions, API, batch mode, security |
+| `infrastructure/docker/`, `frontend/Dockerfile`, `docker-compose.yml` | deployment |
+| `reports/` | test, ML, security, performance, hosting and commercial reports, plus UI screenshots |
+| `samples/` | synthetic pages with exact ground truth, 4 CC BY 4.0 arXiv pages, and a held-out page |
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): components, data flow, provenance
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): Docker, persistence, workers, batch bridge, hosting
+- [reports/TEST_REPORT.md](reports/TEST_REPORT.md): generated test results
+- [reports/ML_VERIFICATION_REPORT.md](reports/ML_VERIFICATION_REPORT.md): measured accuracy
+- [reports/SECURITY_REVIEW.md](reports/SECURITY_REVIEW.md)
+- [reports/PERFORMANCE_REPORT.md](reports/PERFORMANCE_REPORT.md)
+- [reports/HOSTING_FEASIBILITY.md](reports/HOSTING_FEASIBILITY.md)
+- [reports/COMMERCIAL_ASSESSMENT.md](reports/COMMERCIAL_ASSESSMENT.md)
+- [LICENSES.md](LICENSES.md): third-party licenses (this project's own license is not chosen yet)
+- [DECISIONS.md](DECISIONS.md), [PROGRESS.md](PROGRESS.md), [PROJECT_STATUS.md](PROJECT_STATUS.md)
