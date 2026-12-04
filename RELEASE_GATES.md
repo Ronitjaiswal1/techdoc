@@ -75,4 +75,27 @@ Caveats: results shown are precomputed batch results, labelled "not live" everyw
 only up to the honest `no_live_provider` failure. Not yet done: automated axe/contrast audit (manual review only),
 cancel of a running job from the UI (backend cancel is tested in pytest; batch jobs finish too fast to catch in the UI),
 CSP still allows inline scripts (Next.js bootstrap) — nonce-based CSP is a Phase 7 item.
-## G4 — Release · NOT_STARTED
+## Phases 5-10 (between G3 and G4) · VERIFIED_COMPLETE, 2026-12-04
+| phase | evidence |
+|---|---|
+| 5 integration | provenance modes live/batch/demo; batch-inference mode; runtime proxy; **real flow:** held-out page via UI → Kaggle batch_parser v1 + batch_reconstruction v1 (verified) → imported → shown as batch inference (task `207ec078…`, 606 s) |
+| 6 QA | reports/TEST_REPORT.md (generated): pytest 122 passed / 2 skipped, e2e 34/34 incl. invalid upload, partial result, failed inference (fault injection), backend unavailable, missing figure asset, refresh during processing, export, keyboard, axe |
+| 7 security | reports/SECURITY_REVIEW.md: 0 blocker/high; 3 medium + 8 low fixed with tests; 1 low accepted (inline-script CSP); pip-audit clean on backend pins, npm audit 0 |
+| 8 performance | reports/PERFORMANCE_REPORT.md: measured per-stage latency, cold/warm, RAM, asset sizes, failure/retry rates; one measured bottleneck fixed (1455 → 621 ms median); cost per 1,000 pages (illustrative vs free credits) |
+| 9 deployment | docs/DEPLOYMENT.md; `docker compose up --build` verified (also from a fresh clone); persistence, split worker, bind mount verified; nothing public |
+| 10 commercial | reports/COMMERCIAL_ASSESSMENT.md; LICENSES.md |
+
+## G4 — Release · **VERIFIED_COMPLETE as a batch-processing MVP (private use), 2026-12-04**
+
+| criterion | state | evidence |
+|---|---|---|
+| ≥ 1 real end-to-end application flow with actual model inference | VERIFIED_COMPLETE (batch) | upload through the web UI → queued → `automation/batch_bridge.py run` → Kaggle PP-StructureV3 + IndicTrans2 on that exact page → import → workspace labelled "Batch inference — not live"; held-out GT: CER 0.96%, display formulas 2/2, order 28/28; e2e test "batch inference: a page processed by the real Kaggle batch run…" replays the import against the collected run |
+| live inference | **NOT AVAILABLE** | no host here can run the ~7-8 GB ML stack; LocalProvider is tested with injected engines only. Per the brief, the release is described as a **batch-processing MVP** |
+| all previous gates passed | VERIFIED_COMPLETE | G1, G2, G3 above; phases 5-10 table |
+| security blockers resolved | VERIFIED_COMPLETE | none found; all medium findings fixed (SECURITY_REVIEW.md) |
+| limitations visible | VERIFIED_COMPLETE | reports/known_ml_limitations.md (#1-24), UI provenance banner + per-block warnings, "completed ≠ correct" (#20) in README/FINAL_REPORT |
+| deployment mode documented | VERIFIED_COMPLETE | local/private Docker, 127.0.0.1, no auth (docs/DEPLOYMENT.md); hosting options researched, none used |
+| reproducible from the README | VERIFIED_COMPLETE | fresh `git clone` → `docker compose up --build --wait` → healthy, ready, upload queued; pytest 122 passed in the clone. Demo results additionally need a collected Kaggle run (git-ignored), as the README states |
+| release archive without credentials / model caches | VERIFIED_COMPLETE | `scripts/make_release.py` (tracked files only + path/content scan) → var/release/ (see FINAL_REPORT.md) |
+
+Not authorised / not done: public deployment, paid resources, pushing to any remote, enabling CI (local workflow file only).
