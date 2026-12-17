@@ -1,0 +1,18 @@
+{
+  "id": "ronitjaiswal01/techdoc-20-finetune-shiksha",
+  "title": "techdoc-20-finetune-shiksha",
+  "code_file": "train_indictrans2_shiksha.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ronitjaiswal01/techdoc-ft-shiksha-enhi",
+    "ronitjaiswal01/techdoc-indictrans2-en-indic-dist-200m"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

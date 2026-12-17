@@ -1,7 +1,9 @@
 # CLAUDE.md — techdoc (English→Hindi technical document MVP)
 
 ## Ground rules
-- Zero paid spend. Kaggle free CPU/T4 only, one account, private notebooks/datasets only. No training/fine-tuning.
+- Zero paid spend. Kaggle free CPU/T4 only, one account, private notebooks/datasets only.
+- Fine-tuning is allowed since 2026-12-15 (user request): only the IndicTrans2 Shiksha run in `finetune/`
+  (Kaggle GPU kernel `techdoc-20-finetune-shiksha`). The app keeps the base model until a fine-tuned one is adopted.
 - Never print or commit credentials (`~/.kaggle/*`, HF token). HF token lives only in the Kaggle Secret `HF_TOKEN`
   attached to notebook 02.
 - Do not load ML models locally (4 GB laptop GPU). All inference happens on Kaggle.
