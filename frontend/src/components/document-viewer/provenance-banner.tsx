@@ -8,9 +8,16 @@ export function ProvenanceBanner({ provenance, className }: { provenance: Result
   const mode = modeOf(provenance.mode, provenance.live) ?? "demo";
   if (mode === "live") {
     return (
-      <p className={cn("text-xs text-muted", className)} data-testid="provenance" data-mode="live">
-        <span className="font-medium">{MODE.live.label}</span> by {provenance.provider} ({provenance.source}) ·{" "}
-        {formatTime(provenance.produced_at)}
+      <p
+        className={cn("flex items-center gap-1.5 text-xs text-muted", className)}
+        data-testid="provenance"
+        data-mode="live"
+        title={`${MODE.live.summary} Provider: ${provenance.provider} (${provenance.source}).`}
+      >
+        <span aria-hidden className="size-1.5 rounded-full bg-ok" />
+        <span>
+          <span className="font-medium text-ink-2">{MODE.live.label}</span> · {formatTime(provenance.produced_at)}
+        </span>
       </p>
     );
   }

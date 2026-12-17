@@ -33,6 +33,7 @@ This project's own code has **no license chosen yet**: all rights are reserved b
 | alembic / Mako | 1.12.1 / 1.4.3 | MIT |
 | pydantic / pydantic-core | 2.12.5 / 2.41.5 | MIT |
 | pillow | 13.0.0 | MIT-CMU |
+| pypdfium2 (bundles PDFium) | 5.15.2 | Apache-2.0 / BSD-3-Clause, plus bundled dependency licenses (from package metadata) |
 | anyio, h11, annotated-types, annotated-doc, typing-inspection, greenlet | — | MIT (greenlet: MIT AND PSF-2.0) |
 | idna, click, MarkupSafe | — | BSD-3-Clause |
 | certifi | 2026.11.20 | MPL-2.0 (unmodified data file; file-level copyleft only) |

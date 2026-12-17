@@ -420,10 +420,23 @@
         "revision": "149e27b-dirty",
         "accelerator": "cpu",
         "submitted": "2026-12-04T05:28:17+00:00",
-        "status": "running",
-        "why": "code changed since the failed attempt"
+        "status": "verified",
+        "why": "code changed since the failed attempt",
+        "kaggle_status": "COMPLETE",
+        "completed": "2026-12-04T11:16:59+00:00",
+        "outputs": 2,
+        "output_dir": "runs\\wheel_cache\\v2\\output",
+        "verification": {
+          "ok": true,
+          "problems": [],
+          "info": {
+            "wheels": 29,
+            "total_mb": 3746.3,
+            "download_sec": 294.5
+          }
+        }
       }
     ],
-    "status": "running"
+    "status": "verified"
   }
 }

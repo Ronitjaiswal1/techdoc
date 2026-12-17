@@ -6,8 +6,10 @@
  *  can use the API through it. Keep the server private (it binds 127.0.0.1 by default). */
 const HOP = new Set(["connection", "keep-alive", "transfer-encoding", "upgrade", "proxy-connection", "te", "trailer", "host"]);
 const PASS_REQ = ["accept", "content-type", "content-length"];
-/** Same limit as the API (TECHDOC_MAX_UPLOAD_MB) plus multipart overhead; checked before streaming. */
+/** Same limits as the API (TECHDOC_MAX_UPLOAD_MB, TECHDOC_MAX_PDF_MB for the PDF upload) plus multipart
+ *  overhead; checked before streaming. */
 const MAX_BODY = (Number(process.env.TECHDOC_MAX_UPLOAD_MB) || 15) * 2 ** 20 + 64 * 1024;
+const MAX_PDF_BODY = (Number(process.env.TECHDOC_MAX_PDF_MB) || 50) * 2 ** 20 + 64 * 1024;
 
 export function apiBase(): string {
   return (process.env.TECHDOC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
@@ -27,8 +29,9 @@ export async function forward(req: Request, path: string): Promise<Response> {
   const xff = req.headers.get("x-forwarded-for");
   if (xff && process.env.TECHDOC_TRUST_FORWARDED === "1") headers.set("x-forwarded-for", xff);
   const len = Number(req.headers.get("content-length") ?? 0);
-  if (len > MAX_BODY) {
-    return Response.json({ detail: `request body exceeds the ${Math.floor(MAX_BODY / 2 ** 20)} MB limit` }, { status: 413 });
+  const limit = path === "/api/v1/translate-pdf" ? MAX_PDF_BODY : MAX_BODY;
+  if (len > limit) {
+    return Response.json({ detail: `request body exceeds the ${Math.floor(limit / 2 ** 20)} MB limit` }, { status: 413 });
   }
   if (process.env.TECHDOC_API_KEY) headers.set("x-api-key", process.env.TECHDOC_API_KEY);
   const hasBody = req.method !== "GET" && req.method !== "HEAD";

@@ -19,6 +19,9 @@ class Settings:
     data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", ROOT / "var")))
     max_upload_bytes: int = field(default_factory=lambda: int(_env("MAX_UPLOAD_MB", 15)) * 2**20)
     max_pixels: int = field(default_factory=lambda: int(_env("MAX_PIXELS", 40_000_000)))
+    # multi-page PDF upload (POST /api/v1/translate-pdf): each page becomes one task
+    max_pdf_bytes: int = field(default_factory=lambda: int(_env("MAX_PDF_MB", 50)) * 2**20)
+    max_pdf_pages: int = field(default_factory=lambda: int(_env("MAX_PDF_PAGES", 20)))
     min_side: int = field(default_factory=lambda: int(_env("MIN_SIDE", 200)))
     # provider priority; "local", "remote", "batch"
     providers: list[str] = field(default_factory=lambda: _env("PROVIDERS", "local,remote,batch").split(","))

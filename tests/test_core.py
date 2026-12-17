@@ -7,7 +7,7 @@ from PIL import Image
 from pydantic import ValidationError
 
 from techdoc import layout, metrics, protect, reconstruct, schema
-from techdoc.translation import translate_document
+from techdoc.translation import IndicTrans2Translator, TruncationError, prefetching_batch, translate_document
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = Path(__file__).parent / "fixtures"
@@ -203,6 +203,73 @@ def test_end_to_end_mock(tmp_path):
     assert "$$\nF = m a \\tag{1}\n$$" in md
     # order in md follows block order
     assert md.index("Newton") < md.index("F = m a") < md.index("assets/b004.png")
+
+
+def test_batch_truncation_retries_only_the_cut_off_rows():
+    tr = object.__new__(IndicTrans2Translator)  # engine logic only; no model weights
+    tr.batch_size, tr.calls, tr.sentences = 8, 0, 0
+    singles = []
+
+    def gen(batch):
+        if len(batch) > 1:  # in a batch, "loop" runs to max_new_tokens; the rest finish
+            raise TruncationError("hit max", partial=[None if s in ("loop", "really long") else "hi " + s for s in batch])
+        singles.append(batch[0])
+        if batch[0] == "really long":
+            raise TruncationError("hit max", partial=[None])
+        return ["hi " + batch[0]]
+    tr._generate = gen
+    assert tr.translate_batch(["a", "loop", "b"]) == ["hi a", "hi loop", "hi b"]
+    assert singles == ["loop"]
+    with pytest.raises(TruncationError):  # a sentence that is cut off on its own still fails
+        tr.translate_batch(["a", "really long"])
+
+    def too_long_input(batch):  # an input-length error has no partial result: every row is redone alone
+        if len(batch) > 1:
+            raise TruncationError("input too long")
+        return ["hi " + batch[0]]
+    tr._generate = too_long_input
+    assert tr.translate_batch(["a", "b"]) == ["hi a", "hi b"]
+
+
+def test_prefetching_batch_matches_per_block_translation_in_fewer_calls():
+    texts = ["Newton's law says $F=ma$ for a mass of 5 kg.", "See [3] and http://a.org/x for details.",
+             "Short title", "Newton's law says $F=ma$ for a mass of 5 kg.", "$x^2$", "The value $E=mc^2$ is famous."]
+
+    def page():
+        return {"blocks": [{"type": "text", "block_id": f"b{i}", "source_text": t, "warnings": []}
+                           for i, t in enumerate(texts)] + [{"type": "equation", "block_id": "e", "latex": "a"}]}
+
+    def counting(fn):
+        calls = []
+        def tb(batch):
+            calls.append(list(batch))
+            return fn(batch)
+        return tb, calls
+
+    def lossy(batch):  # drops the $E=mc^2$ placeholder -> that block takes the span-wise fallback
+        return ["हिंदी " + (re.sub(r"https://p\d+\.x", "", s) if "famous" in s else s) for s in batch]
+
+    plain, plain_calls = counting(lossy)
+    ref = page()
+    ref_details = translate_document(ref, plain)
+    fast, fast_calls = counting(lossy)
+    got = page()
+    batch = prefetching_batch(got, fast, batch_size=16)
+    assert batch.prefetched == 0  # nothing runs until the first call (inside the caller's timer)
+    got_details = translate_document(got, batch)
+    keys = ("translated_text", "translation_method", "warnings")
+    assert [{k: b.get(k) for k in keys} for b in got["blocks"]] == [{k: b.get(k) for k in keys} for b in ref["blocks"]]
+    assert got_details == ref_details
+    assert any(b.get("translation_method") == "spanwise" for b in got["blocks"])
+    assert len(fast_calls) < len(plain_calls)
+    assert len(fast_calls[0]) == batch.prefetched == len(set(fast_calls[0]))  # one de-duplicated batch
+
+    def broken(batch):
+        raise RuntimeError("cuda out of memory")
+    failed = page()
+    translate_document(failed, prefetching_batch(failed, broken))
+    assert all(b["translation_method"] == "failed" for b in failed["blocks"]
+               if b["type"] == "text" and b["source_text"] != "$x^2$")
 
 
 # ----------------------------------------------------------------------------- metrics

@@ -61,8 +61,9 @@ export default function TaskPage() {
   const active = s.status === "queued" || s.status === "processing";
   return (
     <Shell>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl text-ink">{s.filename ?? "Document"}</h1>
+      <p className="text-eyebrow text-muted">Page translation</p>
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-3">
+        <h1 className="text-title min-w-0 truncate text-ink">{s.filename ?? "Document"}</h1>
         <Badge tone={STATE_TONE[s.status]} data-testid="task-state">
           {s.status === "queued" && s.batch_state === "waiting" ? "Waiting for batch run" : STATE_TEXT[s.status]}
         </Badge>
@@ -73,37 +74,50 @@ export default function TaskPage() {
         {s.attempts > 1 ? ` · attempt ${s.attempts} of ${s.max_attempts}` : ""}
       </p>
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section aria-labelledby="stages-h">
-          <h2 id="stages-h" className="sr-only">
-            Stages
-          </h2>
-          <div aria-live="polite">
+      <section
+        aria-labelledby="stages-h"
+        className="mt-8 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-[var(--shadow-soft)]"
+      >
+        <div className="p-5 sm:p-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="stages-h" className="text-[17px] font-medium text-ink">
+              {active ? "Translating your page" : "Processing stages"}
+            </h2>
+            {active ? <span className="text-xs text-muted">{s.progress.percent}%</span> : null}
+          </div>
+          {active ? (
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+              <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${s.progress.percent}%` }} />
+            </div>
+          ) : null}
+          <div aria-live="polite" className="mt-6">
             <ProcessingTimeline status={s} />
           </div>
           {active ? (
             <p className="mt-6 text-sm text-muted">
-              Progress: {s.progress.percent}% of pipeline stages finished. This page updates on its own; you can leave and come back
-              later through <Link className="underline" href="/recent">Recent</Link>.
+              This page updates by itself and opens the result when it is ready. You can also come back later from{" "}
+              <Link className="underline underline-offset-2 hover:text-ink" href="/recent">
+                History
+              </Link>
+              .
             </p>
           ) : null}
-        </section>
+        </div>
 
-        <section aria-label="Actions and messages" className="space-y-4">
+        <div className="space-y-4 border-t border-line bg-paper/50 p-5 sm:p-6">
           {s.status === "failed" && s.error ? <FailureNotice category={s.error.category} message={s.error.message} /> : null}
           {s.status === "queued" && s.batch_state === "waiting" ? (
             <div data-testid="batch-wait">
-            <Notice title="Queued for batch inference">
-              <p>
-                This server has no live model, so the page is waiting for the next offline batch run. The operator starts
-                runs on private Kaggle notebooks; the models then process this exact page, and the result is imported and shown
-                here, labelled <strong>Batch inference</strong>.
-              </p>
-              <p className="mt-2">
-                Privacy: only the page image is sent, named by its content hash — not its file name. Cancel to withdraw it before a
-                run starts.
-              </p>
-            </Notice>
+              <Notice title="Queued for batch inference">
+                <p>
+                  This server has no live model, so the page waits for the next offline batch run on private Kaggle notebooks. The
+                  result then appears here, labelled <strong>Batch inference</strong>.
+                </p>
+                <p className="mt-2">
+                  Privacy: only the page image is sent, named by its content hash — not its file name. Cancel to withdraw it before a
+                  run starts.
+                </p>
+              </Notice>
             </div>
           ) : null}
           {s.status === "cancelled" ? <Notice title="Cancelled">Processing was stopped at your request. Nothing was saved.</Notice> : null}
@@ -112,24 +126,30 @@ export default function TaskPage() {
               The current stage cannot be interrupted; processing stops when it finishes.
             </Notice>
           ) : null}
-          <div className="flex flex-wrap gap-3">
-            {active ? (
-              <Button variant="danger" onClick={() => cancel.mutate()} disabled={cancel.isPending || s.cancel_requested} data-testid="cancel">
-                <Ban /> Cancel
-              </Button>
-            ) : null}
+          <div className="flex flex-col gap-2 sm:flex-row">
             {hasResult(s) ? (
-              <Button asChild variant="primary">
+              <Button asChild variant="primary" size="lg">
                 <Link href={`/documents/${id}`}>
                   Open document <ArrowRight />
                 </Link>
               </Button>
             ) : null}
             {s.status === "failed" || s.status === "cancelled" ? (
-              <Button asChild variant="secondary">
-                <Link href="/upload">
-                  <Upload /> Upload another page
+              <Button asChild variant="secondary" size="lg">
+                <Link href="/">
+                  <Upload /> Translate another page
                 </Link>
+              </Button>
+            ) : null}
+            {active ? (
+              <Button
+                variant="danger"
+                size="lg"
+                onClick={() => cancel.mutate()}
+                disabled={cancel.isPending || s.cancel_requested}
+                data-testid="cancel"
+              >
+                <Ban /> Cancel
               </Button>
             ) : null}
           </div>
@@ -146,8 +166,8 @@ export default function TaskPage() {
               </ul>
             </details>
           ) : null}
-        </section>
-      </div>
+        </div>
+      </section>
     </Shell>
   );
 }
@@ -161,7 +181,7 @@ function FailureNotice({ category, message }: { category: string; message?: stri
           don’t show made-up output.
         </p>
         <p className="mt-2">
-          You can try one of the <Link href="/upload">sample pages</Link>, or run the page through the batch pipeline (Kaggle
+          You can try one of the <Link href="/">sample pages</Link>, or run the page through the batch pipeline (Kaggle
           notebooks) and import the result.
         </p>
         {message ? <p className="mt-2 text-xs opacity-80" data-testid="error-detail">{message}</p> : null}
@@ -180,5 +200,9 @@ function FailureNotice({ category, message }: { category: string; message?: stri
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">{children}</div>;
+  return (
+    <div className="container-page py-10 sm:py-14">
+      <div className="max-w-[760px]">{children}</div>
+    </div>
+  );
 }

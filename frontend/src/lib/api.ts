@@ -14,12 +14,25 @@ export type EquationBlock = S["EquationBlock"];
 export type GraphBlock = S["GraphBlock"];
 export type Block = TextBlock | EquationBlock | GraphBlock;
 export type TaskState = StatusResponse["status"];
+export type PdfUploadResponse = S["PdfUploadResponse"];
+export type PdfJobResponse = S["PdfJobResponse"];
+export type LayoutResponse = S["LayoutResponse"];
+export type LayoutBox = S["LayoutBox"];
+export type BlockEditResponse = S["BlockEditResponse"];
+export const MAX_EDIT_CHARS = 5000;
 
 export const TERMINAL: TaskState[] = ["completed", "partial", "failed", "cancelled"];
 export const HAS_RESULT: TaskState[] = ["completed", "partial"];
 
-export const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
+export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
+export const PDF_TYPE = "application/pdf";
+export const ACCEPTED_TYPES = [...IMAGE_TYPES, PDF_TYPE] as const;
 export const MAX_UPLOAD_MB = 15;
+/** Same as the API's TECHDOC_MAX_PDF_MB / TECHDOC_MAX_PDF_PAGES defaults. */
+export const MAX_PDF_MB = 50;
+export const MAX_PDF_PAGES = 20;
+
+export const isPdf = (f: File) => f.type === PDF_TYPE || f.name.toLowerCase().endsWith(".pdf");
 
 export class ApiError extends Error {
   constructor(
@@ -64,12 +77,32 @@ export const api = {
   tasks: (ids: string[]) => request<{ tasks: TaskSummary[] }>(`/api/v1/tasks?ids=${ids.join(",")}`),
   ready: () => request<ReadyResponse>("/backend/ready"),
   downloadUrl: (id: string, format: "zip" | "json" | "md" | "html") => `/api/v1/results/${id}/download?format=${format}`,
+  uploadPdf(file: File): Promise<PdfUploadResponse> {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request("/api/v1/translate-pdf", { method: "POST", body: fd });
+  },
+  pdfJob: (id: string) => request<PdfJobResponse>(`/api/v1/pdf-jobs/${id}`),
+  pdfDownloadUrl: (id: string) => `/api/v1/pdf-jobs/${id}/download`,
+  layout: (id: string) => request<LayoutResponse>(`/api/v1/results/${id}/layout`),
+  /** `null` drops the correction (back to the machine translation). */
+  editBlock: (id: string, blockId: string, text: string | null) =>
+    request<BlockEditResponse>(`/api/v1/results/${id}/blocks/${encodeURIComponent(blockId)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ translated_text: text }),
+    }),
 };
 
 /** Client-side pre-checks mirroring the server's (the server remains authoritative). */
 export function precheckFile(f: File): string | null {
-  if (!(ACCEPTED_TYPES as readonly string[]).includes(f.type)) {
-    return `“${f.name}” is not a PNG, JPEG or WEBP image.`;
+  if (isPdf(f)) {
+    if (f.size > MAX_PDF_MB * 1024 * 1024) return `“${f.name}” is larger than ${MAX_PDF_MB} MB.`;
+    if (f.size === 0) return `“${f.name}” is empty.`;
+    return null;
+  }
+  if (!(IMAGE_TYPES as readonly string[]).includes(f.type)) {
+    return `“${f.name}” is not a PDF or a PNG, JPEG or WEBP image.`;
   }
   if (f.size > MAX_UPLOAD_MB * 1024 * 1024) return `“${f.name}” is larger than ${MAX_UPLOAD_MB} MB.`;
   if (f.size === 0) return `“${f.name}” is empty.`;

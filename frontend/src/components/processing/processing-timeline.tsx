@@ -4,17 +4,17 @@ import { cn, formatSeconds, formatTime } from "@/lib/utils";
 
 const LABELS: Record<string, string> = {
   upload: "Upload received",
-  parse: "Layout, text OCR and formula OCR",
+  parse: "Reading the page",
   translation: "Translation to Hindi",
-  reconstruction: "Reconstruction",
-  validation: "Validation",
+  reconstruction: "Rebuilding the document",
+  validation: "Checking the result",
   import: "Load batch result",
   batch_wait: "Waiting for a batch run",
   remote: "Remote inference",
 };
 const NOTES: Record<string, string> = {
-  parse: "One PP-StructureV3 pass; on a CPU this takes from about a minute to over ten minutes for dense pages.",
-  translation: "IndicTrans2, block by block, with equations and numbers locked.",
+  parse: "Finds text, formulas and figures in reading order (PP-StructureV3).",
+  translation: "IndicTrans2, with equations and numbers locked so they cannot change.",
   import: "The result a batch run produced for this exact image is checked (schema, assets) and loaded.",
   batch_wait: "No live model on this server: the page is queued for an offline run on private Kaggle notebooks, started by the operator. This usually takes 20–60 minutes once started; you can close this page.",
 };

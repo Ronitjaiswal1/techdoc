@@ -375,7 +375,9 @@ class RemoteProvider(InferenceProvider):
         with open(image, "rb") as f:
             try:
                 r = httpx.post(f"{self.base_url}/v1/process", files={"file": (image.name, f, "application/octet-stream")},
-                               data={"job_id": job_id}, headers=self._headers(), timeout=self.timeout)
+                               data={"job_id": job_id}, headers=self._headers(), timeout=self.timeout,
+                               # Modal answers requests running over 150 s with a 303 to a result URL
+                               follow_redirects=True)
             except httpx.HTTPError as e:
                 raise ProviderUnavailable(f"remote request failed: {type(e).__name__}") from e
         if r.status_code != 200:

@@ -55,6 +55,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/translate-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate Pdf */
+        post: operations["translate_pdf_api_v1_translate_pdf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pdf-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pdf Job */
+        get: operations["pdf_job_api_v1_pdf_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pdf-jobs/{job_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pdf Download */
+        get: operations["pdf_download_api_v1_pdf_jobs__job_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status/{task_id}": {
         parameters: {
             query?: never;
@@ -81,6 +132,47 @@ export interface paths {
         };
         /** Results */
         get: operations["results_api_v1_results__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{task_id}/blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit Block
+         * @description Correct one text block's Hindi (``null`` = back to the machine translation).  The translated PDFs that
+         *     contain this page are rebuilt on their next download.
+         */
+        put: operations["edit_block_api_v1_results__task_id__blocks__block_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/results/{task_id}/layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Layout
+         * @description The page as the translated PDF prints it: text boxes in page pixels over the original image.
+         */
+        get: operations["layout_api_v1_results__task_id__layout_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -195,8 +287,45 @@ export interface components {
             /** Finished At */
             finished_at?: string | null;
         };
+        /**
+         * BlockEdit
+         * @description A person's correction of one block (already applied to ``document``); ``machine_text`` is the model's.
+         */
+        BlockEdit: {
+            /** Text */
+            text: string;
+            /** Machine Text */
+            machine_text?: string | null;
+            /** Edited At */
+            edited_at: string;
+        };
+        /**
+         * BlockEditRequest
+         * @description ``null`` removes the correction (back to the machine translation).
+         */
+        BlockEditRequest: {
+            /** Translated Text */
+            translated_text?: string | null;
+        };
+        /** BlockEditResponse */
+        BlockEditResponse: {
+            /** Block Id */
+            block_id: string;
+            /** Translated Text */
+            translated_text: string | null;
+            /** Edited */
+            edited: boolean;
+        };
         /** Body_translate_image_api_v1_translate_image_post */
         Body_translate_image_api_v1_translate_image_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
+        /** Body_translate_pdf_api_v1_translate_pdf_post */
+        Body_translate_pdf_api_v1_translate_pdf_post: {
             /**
              * File
              * Format: binary
@@ -324,6 +453,60 @@ export interface components {
             /** Content Type */
             content_type?: string | null;
         };
+        /**
+         * LayoutBox
+         * @description A text block on the page, in page pixels, and whether its Hindi text covers the original print.
+         */
+        LayoutBox: {
+            /** Block Id */
+            block_id: string;
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "heading" | "body";
+            /** Covered */
+            covered: boolean;
+            /** Keep Reason */
+            keep_reason?: string | null;
+            /** Edited */
+            edited: boolean;
+            /** Text */
+            text?: string | null;
+            /** Machine Text */
+            machine_text?: string | null;
+            /** Source Text */
+            source_text: string;
+            /** Measure Text */
+            measure_text: string;
+            /** Warnings */
+            warnings: string[];
+            /** Method */
+            method?: string | null;
+        };
+        /** LayoutResponse */
+        LayoutResponse: {
+            /** Task Id */
+            task_id: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Image Url */
+            image_url?: string | null;
+            /** Background */
+            background: string;
+            /** Boxes */
+            boxes: components["schemas"]["LayoutBox"][];
+        };
         /** Metrics */
         Metrics: {
             /** Total Latency Sec */
@@ -352,6 +535,71 @@ export interface components {
             peak_gpu_mem_mb?: number | null;
             /** Timing Notes */
             timing_notes?: string[];
+        };
+        /** PdfJobResponse */
+        PdfJobResponse: {
+            /** Job Id */
+            job_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "processing" | "completed" | "partial" | "failed";
+            /** Pages Total */
+            pages_total: number;
+            /** Pages Finished */
+            pages_finished: number;
+            /** Pages Translated */
+            pages_translated: number;
+            /** Pages */
+            pages: components["schemas"]["PdfPageStatus"][];
+            /** Download Ready */
+            download_ready: boolean;
+            /** Download Url */
+            download_url: string;
+        };
+        /** PdfPageRef */
+        PdfPageRef: {
+            /** Page */
+            page: number;
+            /** Task Id */
+            task_id: string;
+        };
+        /** PdfPageStatus */
+        PdfPageStatus: {
+            /** Page */
+            page: number;
+            /** Task Id */
+            task_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "processing" | "completed" | "partial" | "failed" | "cancelled" | "deleted";
+            /** Mode */
+            mode?: string | null;
+            /** Error */
+            error?: string | null;
+        };
+        /** PdfUploadResponse */
+        PdfUploadResponse: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "queued";
+            /** Filename */
+            filename: string;
+            /** Pages */
+            pages: components["schemas"]["PdfPageRef"][];
+            /** Status Url */
+            status_url: string;
+            /** Download Url */
+            download_url: string;
         };
         /** Progress */
         Progress: {
@@ -437,6 +685,10 @@ export interface components {
             /** Asset Urls */
             asset_urls: {
                 [key: string]: string;
+            };
+            /** Edits */
+            edits?: {
+                [key: string]: components["schemas"]["BlockEdit"];
             };
         };
         /** StageInfo */
@@ -607,10 +859,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -705,6 +953,107 @@ export interface operations {
             };
         };
     };
+    translate_pdf_api_v1_translate_pdf_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_translate_pdf_api_v1_translate_pdf_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfUploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pdf_job_api_v1_pdf_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PdfJobResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pdf_download_api_v1_pdf_jobs__job_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     status_api_v1_status__task_id__get: {
         parameters: {
             query?: never;
@@ -758,6 +1107,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_block_api_v1_results__task_id__blocks__block_id__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
+            path: {
+                task_id: string;
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockEditResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    layout_api_v1_results__task_id__layout_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LayoutResponse"];
                 };
             };
             /** @description Validation Error */

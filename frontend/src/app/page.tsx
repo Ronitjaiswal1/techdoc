@@ -1,8 +1,6 @@
-import { ArrowRight, FileImage, Languages, ScanText, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { Check } from "lucide-react";
 import { Tex, MixedText } from "@/components/math/tex";
-import { ServerMode } from "@/components/site/server-mode";
-import { Button } from "@/components/ui/button";
+import { TranslatePanel } from "@/components/upload/translate-panel";
 
 // Verbatim, unedited input/output from the verified Kaggle batch run (techdoc-03 v2, page syn_math_calculus,
 // blocks b002/b003). Not a mock-up.
@@ -13,133 +11,96 @@ const SPECIMEN = {
   eqNo: "4.1",
 };
 
-const STEPS = [
-  {
-    icon: FileImage,
-    title: "Upload one page",
-    body: "A PNG, JPEG or WEBP image of a single printed page — textbook, paper or exam sheet.",
-  },
-  {
-    icon: ScanText,
-    title: "Layout, text and formulas",
-    body: "PP-StructureV3 finds blocks in reading order, reads the English text and recognises equations as LaTeX.",
-  },
-  {
-    icon: Languages,
-    title: "Hindi, with math protected",
-    body: "IndicTrans2 translates prose; equations, numbers, units, citations and variables are locked so the model cannot alter them.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Review against the original",
-    body: "Every block links to its region on the page. Warnings flag what the checks could not confirm.",
-  },
+const FACTS = [
+  "Download a Hindi PDF with the same pages and layout",
+  "Equations stay as LaTeX: they are never translated",
+  "Every Hindi paragraph links back to its place on the page",
 ];
 
 const LIMITS = [
-  "Single-letter variables inside sentences are often read as plain letters, not math (3 of 10 on our synthetic test pages).",
-  "Hindi fluency and adequacy have not been measured by human reviewers yet; meaning errors in ordinary words occur.",
+  "Single-letter variables inside sentences are sometimes read as plain letters, not math (3 of 10 on our synthetic test pages).",
+  "Hindi quality has not yet been rated by human reviewers; ordinary words can be mistranslated.",
   "Text inside figures is not translated, and tables are kept as images.",
-  "Processing a dense page on CPU takes minutes, not seconds.",
+  "Low-quality scans lose word spacing in OCR; text-based PDFs work best.",
 ];
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-      <section className="grid gap-10 py-12 md:grid-cols-[1.05fr_1fr] md:items-center md:py-20">
-        <div>
-          <p className="text-sm font-medium uppercase tracking-[0.14em] text-accent">English → हिन्दी · technical documents</p>
-          <h1 className="mt-4 font-serif text-4xl leading-[1.12] tracking-tight text-ink sm:text-5xl">
-            Read technical pages in Hindi, with every equation intact.
-          </h1>
-          <p className="mt-5 max-w-[58ch] text-[17px] leading-relaxed text-ink-2">
-            techdoc turns an image of an English textbook or paper page into a structured Hindi document. Prose is translated;
-            equations stay as LaTeX; figures are kept from the original page; and each translated block points back to where it came
-            from.
+    <div className="container-page">
+      <section className="grid gap-8 pb-16 pt-8 sm:gap-10 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:pb-20">
+        <div className="lg:self-center">
+          <p className="text-eyebrow text-accent">
+            English → <span lang="hi" className="font-hindi normal-case tracking-normal">हिन्दी</span> · technical documents
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild variant="primary" size="lg">
-              <Link href="/upload">
-                Upload a page <ArrowRight />
-              </Link>
-            </Button>
-            <span className="text-sm text-muted">PNG · JPEG · WEBP, one page, up to 15 MB</span>
-          </div>
-          <ServerMode className="mt-6" />
-        </div>
-
-        <figure className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
-          <figcaption className="mb-4 flex items-center justify-between gap-2 text-xs text-muted">
-            <span>Unedited output from a verified batch run</span>
-            <span className="font-mono">syn_math_calculus · b002–b003</span>
-          </figcaption>
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted">Source</p>
-              <MixedText className="mt-1 block text-[15px] leading-relaxed text-ink-2" text={SPECIMEN.en} lang="en" />
-            </div>
-            <div className="border-t border-line pt-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted">Hindi</p>
-              <MixedText className="hindi mt-1 block text-ink" text={SPECIMEN.hi} lang="hi" />
-              <div className="mt-2 flex items-center gap-3">
-                <Tex latex={SPECIMEN.eq} display className="flex-1" />
-                <span className="font-serif text-ink-2">({SPECIMEN.eqNo})</span>
-              </div>
-            </div>
-          </div>
-          <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-            The math is byte-identical to the source. The prose is not perfect: “roots” became जड़ें (plant roots) where मूल is the
-            mathematical term — the kind of slip the review screen is for.
+          <h1 className="text-display mt-4 text-ink">Technical documents in Hindi, with every equation intact.</h1>
+          <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-2">
+            Upload an English paper, textbook page or exam sheet. Read it in Hindi, with formulas and figures exactly as they were.
           </p>
-        </figure>
-      </section>
-
-      <section aria-labelledby="how" className="border-t border-line py-14">
-        <h2 id="how" className="font-serif text-2xl text-ink">
-          How it works
-        </h2>
-        <ol className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="relative">
-              <div className="flex items-center gap-3">
-                <span className="font-serif text-2xl text-accent">{i + 1}</span>
-                <s.icon aria-hidden className="size-5 text-muted" />
-              </div>
-              <h3 className="mt-3 font-medium text-ink">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section aria-labelledby="scope" className="grid gap-10 border-t border-line py-14 md:grid-cols-2">
-        <div>
-          <h2 id="scope" className="font-serif text-2xl text-ink">
-            What you get
-          </h2>
-          <ul className="mt-5 space-y-3 text-[15px] text-ink-2">
-            <li>Hindi text in Devanagari, block by block, in reading order — with the English source beside it.</li>
-            <li>Equations as LaTeX, rendered with KaTeX and copyable.</li>
-            <li>Figures, graphs and tables cropped from the original page.</li>
-            <li>Warnings wherever a check failed or the recognition was uncertain.</li>
-            <li>Downloads: JSON, Markdown, HTML, or a ZIP with all assets.</li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="font-serif text-2xl text-ink">Known limits</h2>
-          <ul className="mt-5 space-y-3 text-[15px] text-ink-2">
-            {LIMITS.map((l) => (
-              <li key={l} className="border-l-2 border-warn-line pl-3">
-                {l}
+          <ul className="mt-8 hidden space-y-3 sm:block">
+            {FACTS.map((f) => (
+              <li key={f} className="flex items-start gap-3 text-[15px] text-ink-2">
+                <span aria-hidden className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ok-bg text-ok">
+                  <Check className="size-3.5" strokeWidth={2.5} />
+                </span>
+                {f}
               </li>
             ))}
           </ul>
         </div>
+        <TranslatePanel />
       </section>
 
-      <footer className="border-t border-line py-8 text-xs text-muted">
-        Models: PaddleOCR PP-StructureV3 (layout, OCR, PP-FormulaNet) and AI4Bharat IndicTrans2 en→indic (distilled 200M).
-        Translations are machine-generated and need review before use.
+      <section aria-labelledby="example-h" className="grid gap-8 border-t border-line py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+        <div>
+          <h2 id="example-h" className="text-title text-ink">
+            What the output looks like
+          </h2>
+          <p className="mt-3 max-w-[46ch] text-ink-2">
+            Unedited output from a verified run. The math is byte-identical to the source; the prose is good but not perfect. Here
+            “roots” became <span lang="hi" className="font-hindi">जड़ें</span> (plant roots) where{" "}
+            <span lang="hi" className="font-hindi">मूल</span> is the mathematical term, which is what the review screen is for.
+          </p>
+        </div>
+        <figure className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
+          <div className="grid divide-y divide-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div className="p-5">
+              <p className="text-eyebrow text-muted">English</p>
+              <MixedText className="mt-2 block text-[15px] leading-relaxed text-ink-2" text={SPECIMEN.en} lang="en" />
+            </div>
+            <div className="p-5">
+              <p className="text-eyebrow text-accent">Hindi</p>
+              <MixedText className="hindi mt-2 block text-ink" text={SPECIMEN.hi} lang="hi" />
+            </div>
+          </div>
+          <div className="flex items-center gap-3 border-t border-line bg-paper/50 px-5 py-3">
+            <Tex latex={SPECIMEN.eq} display className="flex-1" />
+            <span className="font-serif text-ink-2">({SPECIMEN.eqNo})</span>
+          </div>
+          <figcaption className="sr-only">Sample page syn_math_calculus, blocks b002–b003</figcaption>
+        </figure>
+      </section>
+
+      <section aria-label="Limitations" className="border-t border-line py-10">
+        <details className="group max-w-[75ch]">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="text-muted transition-transform duration-150 group-open:rotate-90">
+              ›
+            </span>
+            Known limitations
+          </summary>
+          <ul className="mt-4 space-y-2 pl-5 text-[15px] text-ink-2">
+            {LIMITS.map((l) => (
+              <li key={l} className="list-disc marker:text-warn-line">
+                {l}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+
+      <footer className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line py-6 text-xs text-muted">
+        <span>Models: PaddleOCR PP-StructureV3 (layout, OCR, formulas) · AI4Bharat IndicTrans2 en→indic (200M).</span>
+        <span>Machine translation: review before use.</span>
       </footer>
     </div>
   );

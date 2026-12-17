@@ -4,10 +4,15 @@
 
 Endpoints (JSON unless noted)
   POST   /api/v1/translate-image                       multipart "file" (PNG/JPEG/WEBP) -> 202 {task_id}
+  POST   /api/v1/translate-pdf                         multipart "file" (PDF) -> 202 {job_id, pages[{page, task_id}]}
+  GET    /api/v1/pdf-jobs/{job_id}                     per-page status of a PDF job
+  GET    /api/v1/pdf-jobs/{job_id}/download            translated PDF, same layout (attachment; all pages finished)
   GET    /api/v1/status/{task_id}                       state, current stage, recorded stages, progress, attempts
   GET    /api/v1/results/{task_id}                      document + provenance + asset URLs
   GET    /api/v1/results/{task_id}/download?format=zip|json|md|html     (attachment)
   GET    /api/v1/results/{task_id}/assets/{asset_id}    file bytes
+  GET    /api/v1/results/{task_id}/layout              text boxes over the page, as the translated PDF prints them
+  PUT    /api/v1/results/{task_id}/blocks/{block_id}   correct one block's Hindi (kept beside the machine output)
   POST   /api/v1/tasks/{task_id}/cancel
   DELETE /api/v1/tasks/{task_id}                        delete records + files (terminal tasks)
   GET    /api/v1/tasks?ids=a,b                          summaries of the given task ids (recent documents)
@@ -23,6 +28,7 @@ import hashlib
 import hmac
 import io
 import json
+import logging
 import re
 import threading
 import time
@@ -37,6 +43,8 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from . import __version__
 from .config import Settings
 from .db import DB, TERMINAL
+from . import edits as edits_mod
+from . import pdfjobs
 from . import schemas as S
 from .storage import LocalStorage
 from .worker import Worker, build_providers
@@ -97,13 +105,14 @@ def client_address(peer: str, forwarded_for: Optional[str], trusted: list[str]) 
 
 class BodyLimit:
     """Reject oversized request bodies before they are parsed or spooled to disk: by Content-Length when
-    present, otherwise by counting the streamed bytes (413 either way)."""
+    present, otherwise by counting the streamed bytes (413 either way).  ``per_path`` gives a different limit
+    to specific paths (the PDF upload), so a larger PDF limit does not loosen the image upload's."""
 
-    def __init__(self, app, limit: int):
-        self.app, self.limit = app, limit
+    def __init__(self, app, limit: int, per_path: Optional[dict] = None):
+        self.app, self.default, self.per_path = app, limit, per_path or {}
 
-    async def _reject(self, send) -> None:
-        body = json.dumps({"detail": f"request body exceeds the {self.limit // 2**20} MB limit"}).encode()
+    async def _reject(self, send, limit: int) -> None:
+        body = json.dumps({"detail": f"request body exceeds the {limit // 2**20} MB limit"}).encode()
         await send({"type": "http.response.start", "status": 413,
                     "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
         await send({"type": "http.response.body", "body": body})
@@ -111,14 +120,15 @@ class BodyLimit:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
             return await self.app(scope, receive, send)
+        limit = self.per_path.get(scope.get("path"), self.default)
         cl = dict(scope["headers"]).get(b"content-length")
         if cl is not None:
             try:
                 n = int(cl)
             except ValueError:
                 n = -1
-            if n < 0 or n > self.limit:
-                return await self._reject(send)
+            if n < 0 or n > limit:
+                return await self._reject(send, limit)
         seen, over, replaced = 0, False, False
 
         async def rx():
@@ -126,7 +136,7 @@ class BodyLimit:
             msg = await receive()
             if msg["type"] == "http.request":
                 seen += len(msg.get("body", b""))
-                if seen > self.limit:
+                if seen > limit:
                     over = True
                     return {"type": "http.disconnect"}  # stop reading; the app's response is replaced below
             return msg
@@ -136,7 +146,7 @@ class BodyLimit:
             if over:
                 if not replaced and msg["type"] == "http.response.start":
                     replaced = True
-                    await self._reject(send)
+                    await self._reject(send, limit)
                 return
             await send(msg)
 
@@ -146,7 +156,7 @@ class BodyLimit:
             if not over:
                 raise
             if not replaced:
-                await self._reject(send)
+                await self._reject(send, limit)
 
 
 def strip_metadata(data: bytes, kind: str) -> bytes:
@@ -210,7 +220,8 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
         db = DB(s.db_url or s.data_dir / "techdoc.sqlite3")
         storage = LocalStorage(s.data_dir)
         worker = Worker(s, db, storage, providers if providers is not None else build_providers(s))
-        state.update(db=db, storage=storage, worker=worker, limiter=RateLimiter(s.rate_per_min))
+        state.update(db=db, storage=storage, worker=worker, limiter=RateLimiter(s.rate_per_min),
+                     pdfjobs=pdfjobs.PdfJobStore(s.data_dir), pdf_lock=threading.Lock(), pdf_building=set())
         th = None
         if s.run_worker:
             th = threading.Thread(target=worker.loop, name="techdoc-worker", daemon=True)
@@ -224,11 +235,12 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
     app = FastAPI(title="techdoc API", version=__version__, lifespan=lifespan, redoc_url=None,
                   docs_url="/api/docs" if docs else None, openapi_url="/api/openapi.json" if docs else None)
     # multipart overhead on top of the file itself
-    app.add_middleware(BodyLimit, limit=s.max_upload_bytes + 64 * 1024)
+    app.add_middleware(BodyLimit, limit=s.max_upload_bytes + 64 * 1024,
+                       per_path={"/api/v1/translate-pdf": s.max_pdf_bytes + 64 * 1024})
     if "*" in s.cors_origins:
         raise ValueError("TECHDOC_CORS_ORIGINS must list exact origins; '*' is not allowed")
     if s.cors_origins:
-        app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST", "DELETE"],
+        app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_methods=["GET", "POST", "PUT", "DELETE"],
                            allow_headers=["Content-Type", "X-API-Key"], allow_credentials=False)
 
     @app.middleware("http")
@@ -325,17 +337,128 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
             raise HTTPException(400, "the file could not be decoded as an image")
         if min(w, h) < s.min_side:
             raise HTTPException(400, f"image too small ({w}x{h}); the shorter side must be at least {s.min_side}px")
-        tid = uuid.uuid4().hex
-        ref = state["storage"].save_upload(tid, stored, ext)
-        name = re.sub(r"[^\w.\- ]", "_", (file.filename or "upload")[:120])
-        state["db"].create_task(filename=name, content_type={"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[kind],
-                                # hash of the STORED bytes: result reuse, demo matching and the batch key all
-                                # hash the stored/queued file, so they must agree (WEBP is stored as PNG)
-                                sha256=hashlib.sha256(stored).hexdigest(), image_path=ref, task_id=tid,
-                                width=w, height=h, size_bytes=len(data))
+        tid = enqueue(stored, ext, {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[kind],
+                      safe_name(file.filename), w, h, len(data))
         state["worker"].wake()
         return {"task_id": tid, "status": "queued", "status_url": f"/api/v1/status/{tid}",
                 "results_url": f"/api/v1/results/{tid}"}
+
+    def safe_name(filename: Optional[str]) -> str:
+        return re.sub(r"[^\w.\- ]", "_", (filename or "upload")[:120])
+
+    def enqueue(stored: bytes, ext: str, content_type: str, name: str, w: int, h: int, size: int) -> str:
+        tid = uuid.uuid4().hex
+        ref = state["storage"].save_upload(tid, stored, ext)
+        state["db"].create_task(filename=name, content_type=content_type,
+                                # hash of the STORED bytes: result reuse, demo matching and the batch key all
+                                # hash the stored/queued file, so they must agree (WEBP is stored as PNG)
+                                sha256=hashlib.sha256(stored).hexdigest(), image_path=ref, task_id=tid,
+                                width=w, height=h, size_bytes=size)
+        return tid
+
+    # ------------------------------------------------------------------ multi-page PDF
+    @app.post("/api/v1/translate-pdf", status_code=202, dependencies=[Depends(auth)], response_model=S.PdfUploadResponse)
+    async def translate_pdf(request: Request, file: UploadFile = File(...)):
+        client = client_address(request.client.host if request.client else "unknown",
+                                request.headers.get("x-forwarded-for"), s.trusted_proxies)
+        if not state["limiter"].allow(client):
+            raise HTTPException(429, "too many uploads; try again in a minute")
+        data = await file.read(s.max_pdf_bytes + 1)
+        if len(data) > s.max_pdf_bytes:
+            raise HTTPException(413, f"PDF exceeds the {s.max_pdf_bytes // 2**20} MB limit")
+        if not data.startswith(b"%PDF-"):
+            raise HTTPException(415, "unsupported file: upload a PDF")
+        import anyio
+        try:  # rendering pages is CPU work: keep it off the event loop
+            pages = await anyio.to_thread.run_sync(pdfjobs.split_pdf, data, s.max_pdf_pages)
+        except pdfjobs.PdfError as e:
+            raise HTTPException(400, str(e))
+        name = safe_name(file.filename)
+        stem = name[:-4] if name.lower().endswith(".pdf") else name
+        listed = []
+        for i, pg in enumerate(pages, 1):
+            tid = enqueue(pg["png"], "png", "image/png", f"{stem} - page {i}.png", pg["width_px"], pg["height_px"],
+                          len(pg["png"]))
+            listed.append({"page": i, "task_id": tid, "width_pt": pg["width_pt"], "height_pt": pg["height_pt"]})
+        jid = state["pdfjobs"].create(name, listed)
+        state["worker"].wake()
+        return {"job_id": jid, "status": "queued", "filename": name,
+                "pages": [{"page": p["page"], "task_id": p["task_id"]} for p in listed],
+                "status_url": f"/api/v1/pdf-jobs/{jid}", "download_url": f"/api/v1/pdf-jobs/{jid}/download"}
+
+    def job_or_404(job_id: str) -> dict:
+        job = state["pdfjobs"].get(job_id)
+        if not job:
+            raise HTTPException(404, "unknown PDF job")
+        return job
+
+    def build_pdf(job_id: str, job: dict):
+        """Print the job's translated PDF once (pages never change after they finish) and return its path."""
+        out = state["pdfjobs"].pdf_path(job_id)
+        st = state["storage"]
+        with state["pdf_lock"]:  # one Chrome print at a time; pages never change once finished, so cache the file
+            if not out.is_file():
+                sizes = [(p["width_pt"], p["height_pt"]) for p in job["pages"]]
+                names = pdfjobs.page_names(sizes)
+                parts = []
+                for p, (w, h), n in zip(job["pages"], sizes, names):
+                    t = state["db"].get(p["task_id"])
+                    if t and t["status"] in ("completed", "partial"):
+                        doc, _, ed, _ = result_edits(t)
+                        parts.append(pdfjobs.page_html(doc, st.resolve_result_file(t["id"], "original.png"), w, h, n,
+                                                       edited=set(ed)))
+                    elif t:
+                        reason = t["error_message"] or t["status"]
+                        parts.append(pdfjobs.failed_page_html(st.upload_path(t["image_path"]), w, h, n, reason[:120]))
+                try:
+                    pdfjobs.print_pdf(pdfjobs.document_html(parts, sizes, job["filename"]), out)
+                except Exception as e:
+                    logging.getLogger("techdoc.api").error("PDF job %s: building the PDF failed: %s", job_id, e)
+                    raise HTTPException(500, f"could not build the translated PDF: {type(e).__name__}")
+        return out
+
+    def prebuild_pdf(job_id: str, job: dict):
+        try:
+            build_pdf(job_id, job)
+        except Exception:  # already logged; the download request retries the build and reports the error
+            pass
+        finally:
+            state["pdf_building"].discard(job_id)
+
+    @app.get("/api/v1/pdf-jobs/{job_id}", dependencies=[Depends(auth)], response_model=S.PdfJobResponse)
+    def pdf_job(job_id: str):
+        job = job_or_404(job_id)
+        pages = []
+        for p in job["pages"]:
+            t = state["db"].get(p["task_id"])
+            pages.append({"page": p["page"], "task_id": p["task_id"], "status": t["status"] if t else "deleted",
+                          "mode": t["mode"] if t else None,
+                          "error": t["error_message"] if t and t["error_category"] else None})
+        finished = sum(p["status"] in TERMINAL or p["status"] == "deleted" for p in pages)
+        translated = sum(p["status"] in ("completed", "partial") for p in pages)
+        status = ("processing" if finished < len(pages) else "completed" if translated == len(pages)
+                  else "partial" if translated else "failed")
+        ready = finished == len(pages) and translated > 0
+        if ready and not state["pdfjobs"].pdf_path(job_id).is_file() and job_id not in state["pdf_building"]:
+            # build the translated PDF now, so the download is instant (and short-lived links don't time out)
+            state["pdf_building"].add(job_id)
+            threading.Thread(target=prebuild_pdf, args=(job_id, job), daemon=True).start()
+        return {"job_id": job_id, "filename": job["filename"], "status": status, "pages_total": len(pages),
+                "pages_finished": finished, "pages_translated": translated, "pages": pages,
+                "download_ready": ready,
+                "download_url": f"/api/v1/pdf-jobs/{job_id}/download"}
+
+    @app.get("/api/v1/pdf-jobs/{job_id}/download", dependencies=[Depends(auth)])
+    def pdf_download(job_id: str):
+        job = job_or_404(job_id)
+        info = pdf_job(job_id)
+        if not info["download_ready"]:
+            raise HTTPException(409, f"not ready: {info['pages_finished']}/{info['pages_total']} pages finished, "
+                                     f"{info['pages_translated']} translated")
+        out = build_pdf(job_id, job)
+        stem = job["filename"][:-4] if job["filename"].lower().endswith(".pdf") else job["filename"]
+        return FileResponse(out, media_type="application/pdf", filename=f"{stem}.hi.pdf",
+                            content_disposition_type="attachment")
 
     @app.get("/api/v1/status/{task_id}", dependencies=[Depends(auth)], response_model=S.StatusResponse)
     def status(task_id: str):
@@ -352,25 +475,79 @@ def create_app(settings: Optional[Settings] = None, providers=None) -> FastAPI:
                 "attempt_history": [{k: a[k] for k in ("n", "provider", "outcome", "error_category", "error_message",
                                                        "started_at", "finished_at")} for a in db.attempts_for(task_id)]}
 
-    def load_result(t: dict) -> tuple[dict, dict]:
+    def load_result(t: dict, with_edits: bool = True) -> tuple[dict, dict]:
+        """The stored result; with ``with_edits`` (default) people's corrections are applied to it."""
         if t["status"] not in ("completed", "partial", "failed") or t["provider"] is None:
             raise HTTPException(409, f"no result available (status: {t['status']})")
         st = state["storage"]
         try:
-            doc = json.loads(st.resolve_result_file(t["id"], "result.json").read_text(encoding="utf-8"))
+            path = st.resolve_result_file(t["id"], "result.json")
+            doc = json.loads(path.read_text(encoding="utf-8"))
             prov = json.loads(st.resolve_result_file(t["id"], "provenance.json").read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise HTTPException(409, f"no result available (status: {t['status']})")
         prov.setdefault("mode", "live" if prov.get("live") else "demo")  # results stored before modes existed
+        if with_edits:
+            doc = edits_mod.apply(doc, edits_mod.load(path.parent))
         return doc, prov
+
+    def result_edits(t: dict) -> tuple[dict, dict, dict[str, dict], dict[str, str | None]]:
+        """(document with corrections, provenance, corrections, machine translation per block id)."""
+        doc, prov = load_result(t, with_edits=False)
+        machine = {b["block_id"]: b.get("translated_text") for b in doc["blocks"] if b["type"] == "text"}
+        ed = {k: v for k, v in edits_mod.load(state["storage"].resolve_result_file(t["id"], "result.json").parent).items()
+              if k in machine}
+        return edits_mod.apply(doc, ed), prov, ed, machine
 
     @app.get("/api/v1/results/{task_id}", dependencies=[Depends(auth)], response_model=S.ResultResponse)
     def results(task_id: str):
         t = task_or_404(task_id)
-        doc, prov = load_result(t)
+        doc, prov, ed, machine = result_edits(t)
         assets = state["db"].assets_for(task_id)
         return {"task": summary(t), "provenance": prov, "document": doc,
-                "asset_urls": {rel: f"/api/v1/results/{task_id}/assets/{aid}" for rel, aid in assets.items()}}
+                "asset_urls": {rel: f"/api/v1/results/{task_id}/assets/{aid}" for rel, aid in assets.items()},
+                "edits": {k: {"text": v["text"], "machine_text": machine.get(k), "edited_at": v["edited_at"]}
+                          for k, v in ed.items()}}
+
+    @app.put("/api/v1/results/{task_id}/blocks/{block_id}", dependencies=[Depends(auth)],
+             response_model=S.BlockEditResponse)
+    def edit_block(task_id: str, block_id: str, body: S.BlockEditRequest):
+        """Correct one text block's Hindi (``null`` = back to the machine translation).  The translated PDFs that
+        contain this page are rebuilt on their next download."""
+        t = task_or_404(task_id)
+        doc, _ = load_result(t, with_edits=False)
+        blk = next((b for b in doc["blocks"] if b["block_id"] == block_id and b["type"] == "text"), None)
+        if blk is None:
+            raise HTTPException(404, "unknown text block")
+        text = body.translated_text
+        if text is not None:
+            text = text.strip()
+            if text == (blk.get("translated_text") or "").strip():
+                text = None  # identical to the machine translation: nothing to record
+        rdir = state["storage"].resolve_result_file(task_id, "result.json").parent
+        with state["pdf_lock"]:  # after any PDF build in progress, so no PDF with the old text survives
+            edits_mod.save(rdir, block_id, text)
+            state["pdfjobs"].invalidate_task(task_id)
+        return {"block_id": block_id, "translated_text": text if text is not None else blk.get("translated_text"),
+                "edited": text is not None}
+
+    @app.get("/api/v1/results/{task_id}/layout", dependencies=[Depends(auth)], response_model=S.LayoutResponse)
+    def layout(task_id: str):
+        """The page as the translated PDF prints it: text boxes in page pixels over the original image."""
+        t = task_or_404(task_id)
+        doc, _, ed, machine = result_edits(t)
+        boxes = pdfjobs.overlay_boxes(doc, set(ed))
+        for bx in boxes:
+            bx["machine_text"] = machine.get(bx["block_id"])
+        assets = state["db"].assets_for(task_id)
+        rel = doc.get("source_asset") or "original.png"
+        try:
+            background = pdfjobs.page_background(state["storage"].resolve_result_file(task_id, rel))
+        except (FileNotFoundError, OSError):
+            background = "#ffffff"
+        return {"task_id": task_id, "width": doc["image_width"], "height": doc["image_height"],
+                "image_url": f"/api/v1/results/{task_id}/assets/{assets[rel]}" if rel in assets else None,
+                "background": background, "boxes": boxes}
 
     @app.get("/api/v1/results/{task_id}/download", dependencies=[Depends(auth)])
     def download(task_id: str, format: str = Query("zip", pattern="^(zip|json|md|html)$")):

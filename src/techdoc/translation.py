@@ -28,7 +28,11 @@ def _import_indic_processor():
 
 
 class TruncationError(RuntimeError):
-    pass
+    """``partial`` (when set) holds the batch's outputs with ``None`` for the rows that were cut off."""
+
+    def __init__(self, msg: str, partial: Optional[list] = None):
+        super().__init__(msg)
+        self.partial = partial
 
 
 class IndicTrans2Translator:
@@ -71,14 +75,27 @@ class IndicTrans2Translator:
         if enc["input_ids"].shape[1] > self.max_input_tokens:
             raise TruncationError(f"input of {enc['input_ids'].shape[1]} tokens exceeds {self.max_input_tokens}")
         enc = enc.to(self.device)
+        # A batch decodes until its longest row ends, so one row that fails to stop makes the whole batch
+        # run to max_new_tokens.  Batches get a budget of twice the longest input (+16); a row that uses it
+        # all is reported as cut off and redone on its own with the full max_new_tokens.
+        limit = self.max_new_tokens
+        if len(batch) > 1:
+            limit = min(limit, 2 * enc["input_ids"].shape[1] + 16)
         with torch.inference_mode():
             out = self.model.generate(**enc, use_cache=True, min_length=0,
-                                      max_new_tokens=self.max_new_tokens, num_beams=self.num_beams,
+                                      max_new_tokens=limit, num_beams=self.num_beams,
                                       num_return_sequences=1)
-        if out.shape[1] >= self.max_new_tokens:
-            raise TruncationError("generation hit max_new_tokens (possible truncated output)")
         dec = self.tokenizer.batch_decode(out, skip_special_tokens=True, clean_up_tokenization_spaces=True)
-        return self.ip.postprocess_batch(dec, lang=TGT_LANG)
+        res = self.ip.postprocess_batch(dec, lang=TGT_LANG)
+        if out.shape[1] >= limit:
+            # Only rows without an end-of-sentence token were cut off; the others are complete.  (The decoder
+            # start token is also EOS for IndicTrans2, so column 0 is skipped.)
+            eos = self.model.generation_config.eos_token_id
+            eos = torch.tensor(eos if isinstance(eos, list) else [eos], device=out.device)
+            cut = (~torch.isin(out[:, 1:], eos).any(dim=1)).tolist()
+            raise TruncationError("generation hit max_new_tokens (possible truncated output)",
+                                  partial=[None if c else r for c, r in zip(cut, res)])
+        return res
 
     def translate_batch(self, sentences: list[str]) -> list[str]:
         out: list[str] = []
@@ -86,13 +103,64 @@ class IndicTrans2Translator:
             batch = sentences[i:i + self.batch_size]
             try:
                 out.extend(self._generate(batch))
-            except TruncationError:
+            except TruncationError as e:
                 if len(batch) == 1:
                     raise
-                out.extend(self._generate([s])[0] for s in batch)  # isolate the long one
+                # keep the rows that finished; redo only the cut-off ones (or all, if the input was too long)
+                part = e.partial or [None] * len(batch)
+                out.extend(r if r is not None else self._generate([s])[0] for s, r in zip(batch, part))
             self.calls += 1
         self.sentences += len(sentences)
         return out
+
+
+def prefetching_batch(doc: dict, translate_batch, *, batch_size: int = 16, placeholder_style: str = "url",
+                      glossary: Optional[dict] = None):
+    """Return a ``translate_batch`` for :func:`translate_document` that is pre-filled with the whole page.
+
+    ``translate_document`` asks for one text block at a time, so a page of 50 short blocks means 50 small
+    GPU calls.  A dry run with an identity translator records the sentences every block will ask for on
+    the normal (masked) path; they are translated once, de-duplicated, in length-sorted batches of
+    ``batch_size``, and served from that cache.  Anything not in the cache (a span-wise fallback, or a
+    batch that raised) goes to ``translate_batch`` as before, so failures behave exactly as without it.
+    The cache is filled on the first call, so the caller's translation timer includes the batched work.
+    """
+    wanted: dict[str, None] = {}  # insertion-ordered set of sentences the page will ask for
+    cache: dict[str, str] = {}
+    state = {"filled": False}
+
+    def record(sentences: list[str]) -> list[str]:
+        wanted.update(dict.fromkeys(sentences))
+        return list(sentences)
+
+    def fill():
+        state["filled"] = True
+        for b in doc["blocks"]:
+            if b["type"] == "text" and b.get("source_text"):
+                try:
+                    translate_text(b["source_text"], record, style=placeholder_style, glossary=glossary)
+                except Exception:  # the dry run only gathers work; the real call handles this block
+                    pass
+        todo = sorted(wanted, key=len)
+        for i in range(0, len(todo), batch_size):
+            chunk = todo[i:i + batch_size]
+            try:
+                cache.update(zip(chunk, translate_batch(chunk)))
+            except Exception:  # left out of the cache: the per-block call reproduces the error or fallback
+                pass
+        cached.prefetched = len(cache)
+
+    def cached(sentences: list[str]) -> list[str]:
+        if not state["filled"]:
+            fill()
+        miss = [s for s in dict.fromkeys(sentences) if s not in cache]
+        if miss:
+            got = dict(zip(miss, translate_batch(miss)))
+            return [cache[s] if s in cache else got[s] for s in sentences]
+        return [cache[s] for s in sentences]
+
+    cached.prefetched = 0
+    return cached
 
 
 def translate_document(doc: dict, translate_batch, *, glossary: Optional[dict] = None,

@@ -9,7 +9,8 @@ import { CopyButton } from "@/components/translation/copy-button";
 import type { EquationBlock as EqB, GraphBlock as GrB, TextBlock as TxB } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-export type ViewMode = "hindi" | "bilingual";
+/** "layout": the original page beside the Hindi page as the PDF prints it (with corrections) */
+export type ViewMode = "hindi" | "bilingual" | "layout";
 
 const FURNITURE = new Set(["header", "footer", "number", "page_number", "header_image", "footer_image"]);
 

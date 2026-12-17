@@ -3,7 +3,8 @@
 const KEY = "techdoc.recent.v1";
 const MAX = 30;
 
-export type RecentEntry = { id: string; filename: string; createdAt: string };
+/** ``kind: "pdf"`` entries are PDF job ids (opened at /pdf/<id>); older entries without a kind are page tasks. */
+export type RecentEntry = { id: string; filename: string; createdAt: string; kind?: "page" | "pdf" };
 
 export function readRecent(): RecentEntry[] {
   if (typeof window === "undefined") return [];

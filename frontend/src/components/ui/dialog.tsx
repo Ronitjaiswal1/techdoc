@@ -26,7 +26,7 @@ export function DialogContent({
         )}
         {...props}
       >
-        <DialogPrimitive.Title className="font-serif text-xl text-ink">{title}</DialogPrimitive.Title>
+        <DialogPrimitive.Title className="text-section text-ink">{title}</DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description className="mt-1 text-sm text-muted">{description}</DialogPrimitive.Description>
         ) : (

@@ -18,6 +18,40 @@ class UploadResponse(BaseModel):
     results_url: str
 
 
+class PdfPageRef(BaseModel):
+    page: int
+    task_id: str
+
+
+class PdfUploadResponse(BaseModel):
+    job_id: str
+    status: Literal["queued"]
+    filename: str
+    pages: list[PdfPageRef]
+    status_url: str
+    download_url: str
+
+
+class PdfPageStatus(BaseModel):
+    page: int
+    task_id: str
+    status: Literal["queued", "processing", "completed", "partial", "failed", "cancelled", "deleted"]
+    mode: Optional[str] = None
+    error: Optional[str] = None
+
+
+class PdfJobResponse(BaseModel):
+    job_id: str
+    filename: str
+    status: Literal["processing", "completed", "partial", "failed"]
+    pages_total: int
+    pages_finished: int
+    pages_translated: int
+    pages: list[PdfPageStatus]
+    download_ready: bool
+    download_url: str
+
+
 class ErrorInfo(BaseModel):
     category: str
     message: Optional[str] = None
@@ -105,11 +139,58 @@ class ProvenanceModel(BaseModel):
     mode: Mode
 
 
+class BlockEdit(BaseModel):
+    """A person's correction of one block (already applied to ``document``); ``machine_text`` is the model's."""
+    text: str
+    machine_text: Optional[str] = None
+    edited_at: str
+
+
 class ResultResponse(BaseModel):
     task: TaskSummary
     provenance: ProvenanceModel
     document: DocumentResult
     asset_urls: dict[str, str]
+    edits: dict[str, BlockEdit] = Field(default_factory=dict)
+
+
+class BlockEditRequest(BaseModel):
+    """``null`` removes the correction (back to the machine translation)."""
+    translated_text: Optional[str] = Field(default=None, max_length=5000)
+
+
+class BlockEditResponse(BaseModel):
+    block_id: str
+    translated_text: Optional[str]
+    edited: bool
+
+
+class LayoutBox(BaseModel):
+    """A text block on the page, in page pixels, and whether its Hindi text covers the original print."""
+    block_id: str
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    kind: Literal["heading", "body"]
+    covered: bool
+    keep_reason: Optional[str] = None
+    edited: bool
+    text: Optional[str] = None
+    machine_text: Optional[str] = None
+    source_text: str
+    measure_text: str
+    warnings: list[str]
+    method: Optional[str] = None
+
+
+class LayoutResponse(BaseModel):
+    task_id: str
+    width: int
+    height: int
+    image_url: Optional[str] = None
+    background: str
+    boxes: list[LayoutBox]
 
 
 class ProviderStatusModel(BaseModel):

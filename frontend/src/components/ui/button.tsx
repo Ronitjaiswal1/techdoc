@@ -21,6 +21,8 @@ const buttonVariants = cva(
         icon: "size-10",
       },
     },
+    // a text link sits on the content edge: no button padding or fixed height, whatever the size
+    compoundVariants: [{ variant: "link", class: "h-auto px-0 py-1" }],
     defaultVariants: { variant: "secondary", size: "md" },
   },
 );

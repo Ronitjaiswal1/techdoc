@@ -107,6 +107,170 @@
         }
       }
     },
+    "/api/v1/translate-pdf": {
+      "post": {
+        "summary": "Translate Pdf",
+        "operationId": "translate_pdf_api_v1_translate_pdf_post",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_translate_pdf_api_v1_translate_pdf_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf-jobs/{job_id}": {
+      "get": {
+        "summary": "Pdf Job",
+        "operationId": "pdf_job_api_v1_pdf_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdfJobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pdf-jobs/{job_id}/download": {
+      "get": {
+        "summary": "Pdf Download",
+        "operationId": "pdf_download_api_v1_pdf_jobs__job_id__download_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/status/{task_id}": {
       "get": {
         "summary": "Status",
@@ -200,6 +364,137 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResultResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/{task_id}/blocks/{block_id}": {
+      "put": {
+        "summary": "Edit Block",
+        "description": "Correct one text block's Hindi (``null`` = back to the machine translation).  The translated PDFs that\ncontain this page are rebuilt on their next download.",
+        "operationId": "edit_block_api_v1_results__task_id__blocks__block_id__put",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Block Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockEditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockEditResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/results/{task_id}/layout": {
+      "get": {
+        "summary": "Layout",
+        "description": "The page as the translated PDF prints it: text boxes in page pixels over the original image.",
+        "operationId": "layout_api_v1_results__task_id__layout_get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutResponse"
                 }
               }
             }
@@ -579,12 +874,90 @@
         ],
         "title": "AttemptInfo"
       },
+      "BlockEdit": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "machine_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Text"
+          },
+          "edited_at": {
+            "type": "string",
+            "title": "Edited At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "edited_at"
+        ],
+        "title": "BlockEdit",
+        "description": "A person's correction of one block (already applied to ``document``); ``machine_text`` is the model's."
+      },
+      "BlockEditRequest": {
+        "properties": {
+          "translated_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Text"
+          }
+        },
+        "type": "object",
+        "title": "BlockEditRequest",
+        "description": "``null`` removes the correction (back to the machine translation)."
+      },
+      "BlockEditResponse": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "title": "Block Id"
+          },
+          "translated_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translated Text"
+          },
+          "edited": {
+            "type": "boolean",
+            "title": "Edited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_id",
+          "translated_text",
+          "edited"
+        ],
+        "title": "BlockEditResponse"
+      },
       "Body_translate_image_api_v1_translate_image_post": {
         "properties": {
           "file": {
             "type": "string",
             "format": "binary",
-            "contentMediaType": "application/octet-stream",
             "title": "File"
           }
         },
@@ -593,6 +966,20 @@
           "file"
         ],
         "title": "Body_translate_image_api_v1_translate_image_post"
+      },
+      "Body_translate_pdf_api_v1_translate_pdf_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_translate_pdf_api_v1_translate_pdf_post"
       },
       "CancelResponse": {
         "properties": {
@@ -1034,6 +1421,168 @@
         "type": "object",
         "title": "InputInfo"
       },
+      "LayoutBox": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "title": "Block Id"
+          },
+          "x0": {
+            "type": "number",
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "title": "Y1"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "heading",
+              "body"
+            ],
+            "title": "Kind"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered"
+          },
+          "keep_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keep Reason"
+          },
+          "edited": {
+            "type": "boolean",
+            "title": "Edited"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "machine_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Machine Text"
+          },
+          "source_text": {
+            "type": "string",
+            "title": "Source Text"
+          },
+          "measure_text": {
+            "type": "string",
+            "title": "Measure Text"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_id",
+          "x0",
+          "y0",
+          "x1",
+          "y1",
+          "kind",
+          "covered",
+          "edited",
+          "source_text",
+          "measure_text",
+          "warnings"
+        ],
+        "title": "LayoutBox",
+        "description": "A text block on the page, in page pixels, and whether its Hindi text covers the original print."
+      },
+      "LayoutResponse": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "background": {
+            "type": "string",
+            "title": "Background"
+          },
+          "boxes": {
+            "items": {
+              "$ref": "#/components/schemas/LayoutBox"
+            },
+            "type": "array",
+            "title": "Boxes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "width",
+          "height",
+          "background",
+          "boxes"
+        ],
+        "title": "LayoutResponse"
+      },
       "Metrics": {
         "properties": {
           "total_latency_sec": {
@@ -1179,6 +1728,182 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Metrics"
+      },
+      "PdfJobResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "completed",
+              "partial",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "pages_total": {
+            "type": "integer",
+            "title": "Pages Total"
+          },
+          "pages_finished": {
+            "type": "integer",
+            "title": "Pages Finished"
+          },
+          "pages_translated": {
+            "type": "integer",
+            "title": "Pages Translated"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PdfPageStatus"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "download_ready": {
+            "type": "boolean",
+            "title": "Download Ready"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "filename",
+          "status",
+          "pages_total",
+          "pages_finished",
+          "pages_translated",
+          "pages",
+          "download_ready",
+          "download_url"
+        ],
+        "title": "PdfJobResponse"
+      },
+      "PdfPageRef": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "task_id"
+        ],
+        "title": "PdfPageRef"
+      },
+      "PdfPageStatus": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "processing",
+              "completed",
+              "partial",
+              "failed",
+              "cancelled",
+              "deleted"
+            ],
+            "title": "Status"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "task_id",
+          "status"
+        ],
+        "title": "PdfPageStatus"
+      },
+      "PdfUploadResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "queued",
+            "title": "Status"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PdfPageRef"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "status_url": {
+            "type": "string",
+            "title": "Status Url"
+          },
+          "download_url": {
+            "type": "string",
+            "title": "Download Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "filename",
+          "pages",
+          "status_url",
+          "download_url"
+        ],
+        "title": "PdfUploadResponse"
       },
       "Progress": {
         "properties": {
@@ -1393,6 +2118,13 @@
             },
             "type": "object",
             "title": "Asset Urls"
+          },
+          "edits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BlockEdit"
+            },
+            "type": "object",
+            "title": "Edits"
           }
         },
         "type": "object",
@@ -1982,13 +2714,6 @@
           "type": {
             "type": "string",
             "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
           }
         },
         "type": "object",

@@ -92,12 +92,12 @@ export default function ReviewPage() {
           <ArrowLeft /> Back to the document
         </Link>
       </Button>
-      <h1 className="mt-2 font-serif text-3xl text-ink">Quality review</h1>
+      <h1 className="mt-2 text-title text-ink">Quality review</h1>
       <p className="mt-1 text-ink-2">{r.task.filename}</p>
       <ProvenanceBanner provenance={r.provenance} className="mt-4" />
 
       <section aria-labelledby="summary-h" className="mt-8">
-        <h2 id="summary-h" className="font-serif text-xl text-ink">
+        <h2 id="summary-h" className="text-section text-ink">
           Summary
         </h2>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
@@ -113,7 +113,7 @@ export default function ReviewPage() {
       </section>
 
       <section aria-labelledby="warn-h" className="mt-10">
-        <h2 id="warn-h" className="font-serif text-xl text-ink">
+        <h2 id="warn-h" className="text-section text-ink">
           Warnings by category
         </h2>
         {analysis.groups.length === 0 ? (
@@ -150,7 +150,7 @@ export default function ReviewPage() {
       </section>
 
       <section aria-labelledby="eq-h" className="mt-10">
-        <h2 id="eq-h" className="font-serif text-xl text-ink">
+        <h2 id="eq-h" className="text-section text-ink">
           Formula review
         </h2>
         <p className="mt-1 text-sm text-muted">Rendered LaTeX next to the crop it was recognised from. Compare them by eye.</p>
@@ -180,7 +180,7 @@ export default function ReviewPage() {
       </section>
 
       <section aria-labelledby="txt-h" className="mt-10">
-        <h2 id="txt-h" className="font-serif text-xl text-ink">
+        <h2 id="txt-h" className="text-section text-ink">
           Flagged text blocks
         </h2>
         {flaggedText.length === 0 ? <p className="mt-3 text-sm text-muted">No text block was flagged.</p> : null}
@@ -207,7 +207,7 @@ export default function ReviewPage() {
 
       <section aria-labelledby="m-h" className="mt-10 grid gap-10 md:grid-cols-2">
         <div>
-          <h2 id="m-h" className="font-serif text-xl text-ink">
+          <h2 id="m-h" className="text-section text-ink">
             Stage metrics
           </h2>
           {metrics.length ? (
@@ -240,7 +240,7 @@ export default function ReviewPage() {
           ) : null}
         </div>
         <div>
-          <h2 className="font-serif text-xl text-ink">Models</h2>
+          <h2 className="text-section text-ink">Models</h2>
           <dl className="mt-3 space-y-1.5 text-sm">
             <Row k="Parser" v={`paddleocr ${String(mv.paddleocr ?? "—")} · paddle ${String(mv.paddle ?? "—")} · ${String(mv.device ?? "—")}`} />
             <Row k="Translation" v={`${String(tr.model ?? "—")} @ ${String(tr.revision ?? "—").slice(0, 10)}`} />
@@ -273,5 +273,5 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 function Wrap({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-[1100px] px-4 py-8 sm:px-6">{children}</div>;
+  return <div className="container-page py-10 sm:py-14">{children}</div>;
 }

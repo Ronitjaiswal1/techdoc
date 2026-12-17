@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
+import { PageCompare } from "@/components/compare/page-compare";
 import { DocumentToolbar } from "@/components/document-viewer/document-toolbar";
 import { OriginalDocumentViewer } from "@/components/document-viewer/original-document-viewer";
 import { ProvenanceBanner } from "@/components/document-viewer/provenance-banner";
@@ -12,6 +13,7 @@ import type { ViewMode } from "@/components/document-viewer/blocks";
 import { Notice } from "@/components/ui/notice";
 import { hasResult, useTaskResult, useTaskStatus } from "@/hooks/use-task";
 import type { Block } from "@/lib/api";
+import { modeOf } from "@/lib/mode";
 import { cn } from "@/lib/utils";
 
 export default function DocumentPage() {
@@ -57,6 +59,8 @@ export default function DocumentPage() {
   const assetUrl = (rel?: string | null) => (rel ? r.asset_urls[rel] : undefined);
   const original = assetUrl(doc.source_asset ?? "original.png");
   const docWarnings = doc.warnings ?? [];
+  // A live result needs only a one-line note (in the toolbar); demo and batch results keep their full banner.
+  const live = modeOf(r.provenance.mode, r.provenance.live) === "live";
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] flex-col">
@@ -69,50 +73,60 @@ export default function DocumentPage() {
         onOverlay={setOverlay}
         panel={panel}
         onPanel={setPanel}
+        subtitle={live ? <ProvenanceBanner provenance={r.provenance} /> : null}
       />
-      <div className="space-y-2 px-4 pt-2 sm:px-6">
-        <ProvenanceBanner provenance={r.provenance} />
-        {docWarnings.length ? (
-          <details className="text-sm">
-            <summary className="cursor-pointer text-warn">
-              {docWarnings.length} page-level warning{docWarnings.length > 1 ? "s" : ""}
-            </summary>
-            <ul className="mt-1 list-disc space-y-0.5 pl-6 text-xs text-warn">
-              {docWarnings.map((w, i) => (
-                <li key={i}>{w}</li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
-        <section
-          aria-label="Original page"
-          className={cn("min-h-0 border-line lg:block lg:border-r", panel === "original" ? "block" : "hidden")}
-        >
-          {original && doc.image_width && doc.image_height ? (
-            <OriginalDocumentViewer
-              src={original}
-              width={doc.image_width}
-              height={doc.image_height}
-              blocks={doc.blocks as Block[]}
-              selected={selected}
-              overlay={overlay}
-              onSelect={(bid) => {
-                select(bid);
-                setPanel("translation");
-              }}
-            />
-          ) : (
-            <Notice tone="warn" className="m-4">
-              The original page image is not available for this result.
-            </Notice>
-          )}
-        </section>
-        <section aria-label="Hindi document" className={cn("min-h-0 lg:block", panel === "translation" ? "block" : "hidden")}>
-          <TranslatedDocumentViewer doc={doc} mode={mode} selected={selected} onSelect={select} assetUrl={assetUrl} />
-        </section>
-      </div>
+      {!live || docWarnings.length ? (
+        <div className="space-y-2 px-4 pt-2 sm:px-6">
+          {live ? null : <ProvenanceBanner provenance={r.provenance} />}
+          {docWarnings.length ? (
+            <details className="text-sm">
+              <summary className="cursor-pointer text-warn">
+                {docWarnings.length} page-level warning
+                {docWarnings.length > 1 ? "s" : ""}
+              </summary>
+              <ul className="mt-1 list-disc space-y-0.5 pl-6 text-xs text-warn">
+                {docWarnings.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+      {mode === "layout" ? (
+        <div className="min-h-0 flex-1 overflow-auto">
+          <PageCompare taskId={id} className="mx-auto max-w-[1400px] px-4 py-5 sm:px-6" />
+        </div>
+      ) : (
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+          <section
+            aria-label="Original page"
+            className={cn("min-h-0 border-line lg:block lg:border-r", panel === "original" ? "block" : "hidden")}
+          >
+            {original && doc.image_width && doc.image_height ? (
+              <OriginalDocumentViewer
+                src={original}
+                width={doc.image_width}
+                height={doc.image_height}
+                blocks={doc.blocks as Block[]}
+                selected={selected}
+                overlay={overlay}
+                onSelect={(bid) => {
+                  select(bid);
+                  setPanel("translation");
+                }}
+              />
+            ) : (
+              <Notice tone="warn" className="m-4">
+                The original page image is not available for this result.
+              </Notice>
+            )}
+          </section>
+          <section aria-label="Hindi document" className={cn("min-h-0 lg:block", panel === "translation" ? "block" : "hidden")}>
+            <TranslatedDocumentViewer doc={doc} mode={mode} selected={selected} onSelect={select} assetUrl={assetUrl} />
+          </section>
+        </div>
+      )}
     </div>
   );
 }

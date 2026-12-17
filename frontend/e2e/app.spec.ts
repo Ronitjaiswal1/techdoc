@@ -41,7 +41,7 @@ test("upload rejects a non-image client-side and a fake PNG server-side", async 
   await page.goto("/upload");
   await expect(page.getByTestId("server-mode")).toContainText("Batch mode");
   await page.getByTestId("file-input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
-  await expect(page.getByTestId("upload-error")).toContainText("is not a PNG, JPEG or WEBP image");
+  await expect(page.getByTestId("upload-error")).toContainText("is not a PDF or a PNG, JPEG or WEBP image");
   await shot(page, info, "2-upload-invalid");
 
   // passes the browser pre-check (type + size) but the server sniffs the bytes and refuses it
@@ -157,6 +157,40 @@ test("bilingual mode shows the English source next to the Hindi", async ({ page 
   await expect(viewer).not.toContainText(snippet);
 });
 
+test("page mode: the original beside the Hindi page; a correction previews live, saves and reverts", async ({ page }, info) => {
+  await page.goto(`/documents/${taskId}`);
+  await page.getByTestId("mode-layout").click();
+  const hindi = page.getByTestId("compare-hindi");
+  await expect(hindi).toBeVisible();
+  if (!isMobile(page)) await expect(page.getByTestId("compare-original")).toBeVisible();
+  await expectImagesLoaded(page, "[data-testid^=compare-] img");
+  await expectNoHorizontalScroll(page);
+
+  const block = hindi.locator("[data-fit-box]").first();
+  const blockId = await block.getAttribute("data-block");
+  await block.click();
+  const fix = "सुधारा गया अनुवाद";
+  await page.getByTestId("block-editor-text").fill(fix);
+  await expect(hindi).toContainText(fix); // live preview before saving
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+  await shot(page, info, "page-mode-editing");
+  await page.getByTestId("block-editor-save").click();
+  await expect(page.getByTestId("block-editor")).toHaveCount(0);
+  await expect(page.getByTestId("edited-count")).toContainText("1 block corrected");
+  await expect(hindi).toContainText(fix);
+
+  const saved = (await (await page.request.get(`/api/v1/results/${taskId}`)).json()) as { edits: Record<string, { text: string }> };
+  expect(saved.edits[blockId!]?.text).toBe(fix);
+
+  await hindi.locator(`[data-block="${blockId}"]`).click();
+  await page.getByTestId("block-editor-revert").click();
+  await expect(page.getByTestId("edited-count")).toHaveCount(0);
+  await expect(hindi).not.toContainText(fix);
+  const reverted = (await (await page.request.get(`/api/v1/results/${taskId}`)).json()) as { edits: Record<string, unknown> };
+  expect(reverted.edits).toEqual({});
+});
+
 test("export dialog downloads JSON, Markdown, HTML and ZIP", async ({ page }, info) => {
   await page.goto(`/documents/${taskId}`);
   await page.getByTestId("open-export").click();
@@ -199,7 +233,7 @@ test("quality review lists warnings, formulas with crops, metrics and models", a
 test("export page offers the four formats and no PDF", async ({ page }, info) => {
   await page.goto(`/documents/${taskId}/export`);
   for (const f of ["zip", "html", "md", "json"]) await expect(page.getByTestId(`download-${f}`)).toBeVisible();
-  await expect(page.getByText(/PDF export is intentionally not offered/)).toBeVisible();
+  await expect(page.getByText(/PDF export for single pages is not offered/)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await shot(page, info, "6-export");
 });
@@ -314,7 +348,7 @@ test("a missing figure file degrades to a visible notice", async ({ page }) => {
 
 test("backend unavailable: the app says so instead of hanging", async ({ page }) => {
   await page.goto(`${DEAD_BASE}/upload`);
-  await expect(page.getByTestId("server-mode")).toHaveText("The processing server is not reachable.");
+  await expect(page.getByTestId("server-mode")).toContainText("The processing server is not reachable.");
   await page.getByTestId(`sample-${SAMPLE}`).click();
   await page.getByTestId("start-translation").click();
   await expect(page.getByTestId("upload-error")).toContainText("not reachable");
@@ -358,8 +392,8 @@ test("recent documents lists this browser's uploads and deletes one", async ({ p
   const list = page.getByTestId("recent-list");
   await expect(list).toContainText(SAMPLE);
   await expect(list).toContainText("fresh-page.png");
-  await expect(list).toContainText("completed · demo");
-  await expect(list).toContainText("cancelled");
+  await expect(list).toContainText("Done · demo");
+  await expect(list).toContainText("Cancelled");
   await expectNoHorizontalScroll(page);
   await shot(page, info, "7-recent");
 

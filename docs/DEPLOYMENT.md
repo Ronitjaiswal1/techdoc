@@ -128,6 +128,94 @@ cd frontend && npm ci && npm run build && npm start        # http://127.0.0.1:30
 ```
 Use `:` instead of `;` in `TECHDOC_BATCH_INPUT_DIRS` on Linux and macOS.
 
+## 7a. Live GPU demo on this laptop (WSL)
+
+Live inference on the laptop's RTX 3050 (4 GB) inside WSL Ubuntu; the Windows API reaches it through
+`RemoteProvider`. Files: `deploy/local/`. Needs `networkingMode=mirrored` and `memory=10GB` in
+`%USERPROFILE%\.wslconfig`.
+
+```bash
+wsl -d Ubuntu -- bash /mnt/d/technical-document-ai/technical_mvp/deploy/local/setup_wsl.sh   # once (~10-15 GB)
+wsl -d Ubuntu -- bash -c "bash /mnt/d/technical-document-ai/technical_mvp/deploy/local/start_wsl.sh; exec sleep infinity"
+powershell -ExecutionPolicy Bypass -File deploy\local\start_windows.ps1 -Tunnel   # API + web + public trycloudflare link
+```
+- Two processes, because GPU Paddle and torch cannot share one: parser on `127.0.0.1:8101`, translator (the
+  endpoint the API calls) on `:8102`. Models stay loaded: about 1.8 GB of GPU memory idle, 3.9 GB after a dense page.
+- Sample pages are still served from the stored Kaggle results; every other upload runs live (`mode: live`).
+- Measured 2026-12-14, one run each, warm models, upload → result through the web proxy:
+
+| page | Kaggle (CPU batch) | laptop GPU | parse / translation |
+|---|---|---|---|
+| arxiv_cs_rank_p5 (re-encoded JPEG) | 952 s inference | 90 s | 46.0 s / 40.8 s |
+| arxiv_physics_2col_eq_p3 (re-encoded JPEG) | 376 s inference | 115 s | 12.2 s / 98.1 s |
+
+  Block counts and types match the Kaggle results for both pages. Translation (5 beams) is now the larger cost on
+  text-heavy pages.
+- **Translation speed-ups (2026-12-14).** Measured on a dense one-page resume (40 text blocks, 41 sentences), the
+  same page each time:
+  - Before: 146 s of translation, 163 s in total. A trace of every generate call showed why:
+    - the page went to the GPU one block at a time;
+    - a batch whose slowest row failed to stop decoded to the 256-token limit and was then redone sentence by
+      sentence;
+    - the parser and translator together left the 4 GB card full, so the driver spilled to system RAM.
+  - Now: 39 s of translation, 48 s in total. The fixes:
+    - the translator server batches the whole page (`prefetching_batch` in `techdoc.translation`);
+    - a batch gets 2 × its longest input + 16 new tokens, and only the rows that did not finish are redone, each
+      with the full limit;
+    - both servers release cached GPU memory after each page (0.75 GB in use afterwards, was 3.9 GB).
+  - Output: 38 of 40 blocks are identical to before; the other 2 differ by a space, from padding in the batch.
+  - Optional: `TECHDOC_NUM_BEAMS=2` (set before `start_wsl.sh`) brought the same page to 34 s, but changed the wording
+    of 10 of the 40 blocks. The default stays at 5 beams, the setting the Kaggle quality runs used.
+    `TECHDOC_TRANSLATE_BATCH` (16) sets the number of sentences per GPU call; `TECHDOC_TRACE_GENERATE=1` logs each call.
+- The quick-tunnel link changes on every start and has no authentication: anyone with it can upload. Stop the
+  tunnel after a demo.
+- **Quick tunnels drop on this network.**
+  - On 2026-12-14, `cloudflared` held a single connection. It dropped several times an hour and once took 5 minutes
+    to come back: its reconnects tried IPv6 first, which this network cannot reach, and local DNS lookups timed out.
+  - While the tunnel is down, the link shows Cloudflare's 530 error page. A click on Download in that window never
+    reaches the laptop. That is how the first "download not working" report happened.
+  - The script now starts the tunnel with `--edge-ip-version 4`.
+  - Check `var\tunnel.log` for `Registered tunnel connection` before sending the link.
+  - A brand-new link can take a minute or two to resolve in DNS.
+
+**Multi-page PDF → Hindi PDF** (`POST /api/v1/translate-pdf`, page `/pdf/<job>` in the web app):
+- Each page becomes an ordinary task. Text PDFs are rendered at 150 dpi, the resolution of every measured sample page.
+  A page that is one embedded image (a scan) keeps its own pixels.
+- The download (`/api/v1/pdf-jobs/<job>/download`) keeps every page's image and size. Only translated text blocks are
+  covered and replaced by Hindi, fitted to the same box. Equations, figures and tables stay as in the original.
+  Headless Chrome or Edge prints it (`TECHDOC_CHROME` to override), so Devanagari is shaped correctly.
+- Limits: `TECHDOC_MAX_PDF_PAGES` (20) and `TECHDOC_MAX_PDF_MB` (50). The web proxy reads the same `TECHDOC_MAX_PDF_MB`.
+- Measured 2026-12-14 on pages 3–5 of arXiv:2611.31162 (CC BY 4.0), normal word spacing (6.0–6.2 characters per
+  word):
+  - 3 pages took 318 s on the laptop GPU; 120 s after the translation speed-ups above.
+  - Building the PDF takes about 4 s.
+- The API builds the PDF in the background as soon as the last page finishes (first status poll that sees it done),
+  so the download is immediate.
+- The web page fetches the file itself and retries up to 4 times when the connection drops, then shows an error
+  instead of an error page.
+- Low-quality scans lose word spacing in OCR: a test PDF of the synthetic pages stored as JPEG (quality ~75) gave
+  12.4 characters per word, against 5.2 for the same page as the original PNG.
+- How a page is printed (`overlay_boxes`, `FIT_JS` in `src/techdoc_api/pdfjobs.py`):
+  - a block keeps its original print when there is nothing useful to replace it with: a running header, footer or
+    page number; a block copied unchanged; or a translation with no Devanagari in it;
+  - the Hindi is never set larger than the original's estimated print size (from the English text in the same box),
+    and body paragraphs on a page share one size, justified;
+  - a bullet the model dropped is put back; where the parser's boxes overlap, a replaced box is trimmed to its
+    neighbour's edge; cover boxes use the page's paper colour.
+  - Known limit: where the parser's boxes overlap badly (seen in the achievements list of a resume), a block can come
+    out very small and part of the English line beside it can show.
+
+**Compare & correct** (the "Compare & correct" section of `/pdf/<job>`, and the **Page** view of `/documents/<id>`):
+- The original page and the Hindi page side by side. The Hindi page is laid out like the PDF, from
+  `GET /api/v1/results/<id>/layout`, with the same fitting rules (`frontend/src/lib/fit-layout.ts`; keep it the same
+  as `FIT_JS`).
+- Click a block to correct its Hindi. The Hindi page updates while you type; Save stores the correction with
+  `PUT /api/v1/results/<id>/blocks/<block>`; "Back to machine translation" removes it.
+- Corrections are kept in `edits.json` next to the page's `result.json`. The machine translation is never overwritten.
+  The viewer, the layout and every PDF built after the save use the corrections; the PDFs of jobs containing that
+  page are deleted and rebuilt on the next download.
+- The ZIP, JSON, Markdown and HTML exports still contain the machine translation.
+
 ## 8. Hosting beyond this machine
 
 Nothing has been deployed publicly. A public URL or any paid resource needs explicit approval first. The options
