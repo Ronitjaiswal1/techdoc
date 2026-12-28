@@ -1,0 +1,49 @@
+# Static demo on GitHub Pages: replays the committed recorded results in pages-demo/recorded (no inference).
+name: pages
+on:
+  push:
+    branches: [master]
+    paths: ["pages-demo/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: recorded results are intact
+        run: pip install -r requirements/test.txt && python -m pytest -q tests/test_pages_demo.py
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: assemble site (KaTeX pinned to 0.19.1, the version the app uses)
+        run: |
+          mkdir -p _site/katex /tmp/katex
+          cp -r pages-demo/. _site/
+          npm install --prefix /tmp/katex --no-save --ignore-scripts katex@0.19.1
+          cp /tmp/katex/node_modules/katex/dist/katex.min.js /tmp/katex/node_modules/katex/dist/katex.min.css _site/katex/
+          cp -r /tmp/katex/node_modules/katex/dist/fonts _site/katex/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

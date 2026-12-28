@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>techdoc demo: English → Hindi technical pages (recorded results)</title>
+  <meta name="description" content="Browse real recorded outputs of techdoc: PP-StructureV3 layout + OCR + formula recognition and masked IndicTrans2 English→Hindi translation, with LaTeX preserved.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b4461b%22/%3E%3Ctext x=%2232%22 y=%2244%22 font-size=%2232%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3E%E0%A4%85%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__inner">
+      <div>
+        <p class="kicker">techdoc · English → Hindi</p>
+        <h1>Technical pages in Hindi, with every formula intact</h1>
+      </div>
+      <a class="ghost" href="https://github.com/Ronitjaiswal1/techdoc">Source on GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="notice wrap" role="note">
+    <strong>Recorded result: not live inference.</strong>
+    Each page below is the stored output of a real batch run of the full pipeline on a free Kaggle CPU
+    (PP-StructureV3 layout, OCR and formula recognition → masked IndicTrans2 en→hi dist-200M → reconstruction).
+    Nothing is computed in your browser, and nothing has been edited by hand.
+  </div>
+
+  <main class="wrap">
+    <div class="controls">
+      <label class="field">
+        <span>Page</span>
+        <select id="page"></select>
+      </label>
+      <div class="seg" role="group" aria-label="Text shown">
+        <button type="button" data-view="hi" aria-pressed="true">Hindi</button>
+        <button type="button" data-view="bi" aria-pressed="false">Bilingual</button>
+        <button type="button" data-view="en" aria-pressed="false">English (OCR)</button>
+      </div>
+    </div>
+
+    <p class="meta" id="meta" aria-live="polite"></p>
+
+    <div class="split">
+      <figure class="pane pane--page">
+        <figcaption>Original page · hover a box to find its block</figcaption>
+        <div class="page" id="pagebox">
+          <img id="pageimg" alt="">
+          <svg id="overlay" aria-hidden="true"></svg>
+        </div>
+      </figure>
+      <section class="pane pane--blocks" aria-label="Reconstructed blocks in reading order">
+        <ol id="blocks" class="blocks"></ol>
+      </section>
+    </div>
+
+    <details class="prov" id="prov">
+      <summary>Provenance: run, model versions, timings and warnings</summary>
+      <div id="provbody"></div>
+    </details>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Pages: synthetic pages made for this project, and arXiv pages licensed
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (source shown per page).
+      Models: PaddleOCR PP-StructureV3 (Apache-2.0), IndicTrans2 (MIT). Maths rendered with KaTeX.</p>
+  </footer>
+
+  <script src="katex/katex.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

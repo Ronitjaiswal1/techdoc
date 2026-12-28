@@ -1,0 +1,412 @@
+{
+  "task_id": "arxiv_cs_rank_p5-1796330547",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.2080855219999762,
+    "parse_combined_sec": 765.2430307309999,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 187.093680167,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0016988620000120136,
+    "total_latency_sec": 952.5464952819998
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        143,
+        172,
+        1124,
+        245
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Using the above terminology, any infuencer v, selects a bijection $r_{v}$ from $\\mathcal{C}\\;\\mathrm{t o}\\;[m]$ which represents a ranking over C. The vector $\\mathrm{b}_{r}$ ,is then generated as follows: for any $c\\in\\mathcal{C}$ , the innate score of v for item c is defined as $\\operatorname{b}_{v}=(\\operatorname{b}_{v}(c_{1}),\\operatorname{b}_{v}(c_{2}),\\ldots,\\operatorname{b}_{v}(c_{m}))$ ,where $\\mathrm{b}_{v}(c_{i})=\\sigma^{\\mathbf{R_{v}}}(r_{v}(c_{i}))$",
+      "translated_text": "उपरोक्त शब्दावली का उपयोग करते हुए, कोई भी इन्फ्यूएंसर v, $\\mathcal{C}\\;\\mathrm{t o}\\;[m]$ से एक बाइजेक्शन $r_{v}$ का चयन करता है जो C पर रैंकिंग का प्रतिनिधित्व करता है। वेक्टर $\\mathrm{b}_{r}$, फिर निम्नानुसार उत्पन्न होता हैः किसी भी $c\\in\\mathcal{C}$ के लिए, आइटम c के लिए v के जन्मजात स्कोर को $\\operatorname{b}_{v}=(\\operatorname{b}_{v}(c_{1}),\\operatorname{b}_{v}(c_{2}),\\ldots,\\operatorname{b}_{v}(c_{m}))$ के रूप में परिभाषित किया जाता है, जहां $\\mathrm{b}_{v}(c_{i})=\\sigma^{\\mathbf{R_{v}}}(r_{v}(c_{i}))$",
+      "inline_math": [
+        "r_{v}",
+        "\\mathcal{C}\\;\\mathrm{t o}\\;[m]",
+        "\\mathrm{b}_{r}",
+        "c\\in\\mathcal{C}",
+        "\\operatorname{b}_{v}=(\\operatorname{b}_{v}(c_{1}),\\operatorname{b}_{v}(c_{2}),\\ldots,\\operatorname{b}_{v}(c_{m}))",
+        "\\mathrm{b}_{v}(c_{i})=\\sigma^{\\mathbf{R_{v}}}(r_{v}(c_{i}))"
+      ],
+      "confidence": 0.988,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        143,
+        253,
+        1125,
+        327
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Example 1. Consider $\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}$ and $\\sigma^{\\mathbf{R}}=(4,2,0,0)$ Influencer v ranks the items of C as $r(c_{1},c_{2},c_{3},c_{4})\\;=\\;(2,3,1,4)$ ,using R this ranking generated the following scores:$\\mathrm{b}_{v}(c_{1})\\;=\\;2,\\mathrm{b}_{v}(c_{2})\\;=$ \n$0,\\mathrm{b}_{v}(c_{3})=4,\\mathrm{b}_{v}(c_{4})=0$",
+      "translated_text": "उदाहरण 1. $\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}$ पर विचार करें और $\\sigma^{\\mathbf{R}}=(4,2,0,0)$ इन्फ्लुएंसर v ने C की वस्तुओं को $r(c_{1},c_{2},c_{3},c_{4})\\;=\\;(2,3,1,4)$ के रूप में रैंक किया, R का उपयोग करके इस रैंकिंग ने निम्नलिखित अंक उत्पन्न किएः $\\mathrm{b}_{v}(c_{1})\\;=\\;2,\\mathrm{b}_{v}(c_{2})\\;=$ $0,\\mathrm{b}_{v}(c_{3})=4,\\mathrm{b}_{v}(c_{4})=0$",
+      "inline_math": [
+        "\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}",
+        "\\sigma^{\\mathbf{R}}=(4,2,0,0)",
+        "r(c_{1},c_{2},c_{3},c_{4})\\;=\\;(2,3,1,4)",
+        "\\mathrm{b}_{v}(c_{1})\\;=\\;2,\\mathrm{b}_{v}(c_{2})\\;=",
+        "0,\\mathrm{b}_{v}(c_{3})=4,\\mathrm{b}_{v}(c_{4})=0"
+      ],
+      "confidence": 0.9871,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        143,
+        344,
+        1124,
+        491
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b003.png",
+      "warnings": [
+        "low OCR confidence line (min 0.47); verify against crop"
+      ],
+      "type": "text",
+      "source_text": "The agents are connected through a network. We denote the infuence of any agent $s\\in\\mathcal{U}\\cup\\mathcal{I}$ on another agent $t\\in\\mathcal{U}\\cup\\mathcal{I}{\\mathrm{~b y~}}W_{s t}$ We assume the influences are non-negative in general and that $W_{s t}{\\mathrm{~=~}}0{\\mathrm{~i f~}}t\\in{\\mathcal{I}}$ ,i.e., the influencers are not influenced by other agents in the network. The matrix W naturally represents a weighted graph or the convergence form of widely used opinion dynamic models,${\\mathrm{e.g.}}$ , DeGroot (1974) and Friedkin & Johnsen (1990). The users' innate scores will be updated by exchange of information with other agents in the network to expressed scores as follows:",
+      "translated_text": "एजेंटों को एक नेटवर्क के माध्यम से जोड़ा जाता है। हम किसी अन्य एजेंट पर किसी भी एजेंट $s\\in\\mathcal{U}\\cup\\mathcal{I}$ के प्रभाव को दर्शाते हैं $t\\in\\mathcal{U}\\cup\\mathcal{I}{\\mathrm{~b y~}}W_{s t}$ हम मानते हैं कि प्रभाव सामान्य रूप से गैर-नकारात्मक हैं और $W_{s t}{\\mathrm{~=~}}0{\\mathrm{~i f~}}t\\in{\\mathcal{I}}$, यानी, प्रभावकर्ता नेटवर्क में अन्य एजेंटों से प्रभावित नहीं होते हैं। मैट्रिक्स W स्वाभाविक रूप से एक भारित ग्राफ या व्यापक रूप से उपयोग किए जाने वाले ओपिनियन डायनामिक मॉडल, ${\\mathrm{e.g.}}$, डीग्रूट (1974) और फ्रीडकिन एंड जॉन्सन (1990) के अभिसरण रूप का प्रतिनिधित्व करता है। उपयोगकर्ताओं के जन्मजात अंकों को नेटवर्क में अन्य एजेंटों के साथ जानकारी के आदान-प्रदान द्वारा निम्नानुसार अंक व्यक्त करने के लिए अद्यतन किया जाएगाः",
+      "inline_math": [
+        "s\\in\\mathcal{U}\\cup\\mathcal{I}",
+        "t\\in\\mathcal{U}\\cup\\mathcal{I}{\\mathrm{~b y~}}W_{s t}",
+        "W_{s t}{\\mathrm{~=~}}0{\\mathrm{~i f~}}t\\in{\\mathcal{I}}",
+        "{\\mathrm{e.g.}}"
+      ],
+      "confidence": 0.9458,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        423,
+        505,
+        846,
+        553
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\operatorname{f o r a n y}{u\\in\\mathcal{U},c\\in\\mathcal{C}},\\quad\\operatorname{b}_{u}^{*}(c)=\\sum_{s\\in\\mathcal{A}}W_{s u}\\operatorname{b}_{s}(c).",
+      "equation_number": "1",
+      "confidence": 0.9596
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        144,
+        580,
+        1041,
+        602
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "When considering the influence of a subset $S\\subseteq{\\mathcal{A}}$ , the expressed score of $u\\in\\mathcal{U}$ w.r.t S is defined:",
+      "translated_text": "किसी उपसमुच्चय $S\\subseteq{\\mathcal{A}}$ के प्रभाव पर विचार करते समय, $u\\in\\mathcal{U}$ डब्ल्यू. आर. टी. S का व्यक्त स्कोर परिभाषित किया जाता हैः",
+      "inline_math": [
+        "S\\subseteq{\\mathcal{A}}",
+        "u\\in\\mathcal{U}"
+      ],
+      "confidence": 0.9796,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        512,
+        636,
+        755,
+        685
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\operatorname{b}_{u}^{*}(c\\mid S)=\\sum_{s\\in S}W_{s u}\\operatorname{b}_{s}(c).",
+      "equation_number": "2",
+      "confidence": 0.954
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        144,
+        695,
+        653,
+        719
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Thus, for all $u\\in\\mathcal{U},c\\in\\mathcal{C},\\operatorname{b}_{u}^{*}(c)=\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{U})+\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{I})$",
+      "translated_text": "इस प्रकार, सभी के लिए $u\\in\\mathcal{U},c\\in\\mathcal{C},\\operatorname{b}_{u}^{*}(c)=\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{U})+\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{I})$",
+      "inline_math": [
+        "u\\in\\mathcal{U},c\\in\\mathcal{C},\\operatorname{b}_{u}^{*}(c)=\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{U})+\\operatorname{b}_{u}^{*}(c\\mid\\mathcal{I})"
+      ],
+      "confidence": 0.9497,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        143,
+        734,
+        1122,
+        781
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Based on the expressed scores, each user will have an expressed (partial) ranking over the set of items.Formally, we define the expressed ranking of item $c\\in\\mathcal{C}$ for user u w.r.t $S\\subseteq{\\mathcal{A}}$ as:",
+      "translated_text": "व्यक्त किए गए अंकों के आधार पर, प्रत्येक उपयोगकर्ता के पास items.Formally के सेट पर एक व्यक्त (आंशिक) रैंकिंग होगी, हम उपयोगकर्ता u डब्ल्यू. आर. टी $S\\subseteq{\\mathcal{A}}$ के लिए आइटम $c\\in\\mathcal{C}$ की व्यक्त रैंकिंग को इस प्रकार परिभाषित करते हैंः",
+      "inline_math": [
+        "c\\in\\mathcal{C}",
+        "S\\subseteq{\\mathcal{A}}"
+      ],
+      "confidence": 0.9824,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        427,
+        796,
+        841,
+        819
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b009.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "r_{u}^{*}(c\\mid S)=|\\{c^{\\prime}\\mid\\operatorname{b}_{u}^{*}(c^{\\prime}\\mid S)>\\operatorname{b}_{u}^{*}(c\\mid S)\\}|+1.",
+      "equation_number": "3",
+      "confidence": 0.9413
+    },
+    {
+      "block_id": "b010",
+      "order": 10,
+      "bbox": [
+        143,
+        848,
+        1124,
+        946
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b010.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Therefore, the expressed ranking of c for user u is equal to $r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{U}\\cup\\mathcal{I})$ 1. Note that lower rank values correspond to a higher chance that user u will choose the corresponding item, e.g., an item c with $r_{u}^{*}(c)=1$ is the most preferable item for u and has the highest likelihood of being selected. We remark that unlike $\\mathrm{b}_{u}^{*}(c)$ ,it does not hold that $r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{I})+r_{u}^{*}(c\\mid\\mathcal{U})$",
+      "translated_text": "इसलिए, उपयोगकर्ता u के लिए c की व्यक्त रैंकिंग $r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{U}\\cup\\mathcal{I})$ 1 के बराबर है। ध्यान दें कि निम्न श्रेणी मान एक उच्च संभावना के अनुरूप हैं कि उपयोगकर्ता u संबंधित वस्तु का चयन करेगा, उदाहरण के लिए, $r_{u}^{*}(c)=1$ के साथ एक वस्तु c u के लिए सबसे बेहतर वस्तु है और इसमें चुने जाने की सबसे अधिक संभावना है। हम टिप्पणी करते हैं कि $\\mathrm{b}_{u}^{*}(c)$ के विपरीत, यह $r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{I})+r_{u}^{*}(c\\mid\\mathcal{U})$ नहीं रखता है।",
+      "inline_math": [
+        "r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{U}\\cup\\mathcal{I})",
+        "r_{u}^{*}(c)=1",
+        "\\mathrm{b}_{u}^{*}(c)",
+        "r_{u}^{*}(c)=r_{u}^{*}(c\\mid\\mathcal{I})+r_{u}^{*}(c\\mid\\mathcal{U})"
+      ],
+      "confidence": 0.9783,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b011",
+      "order": 11,
+      "bbox": [
+        143,
+        960,
+        1123,
+        1035
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b011.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Influencers can strategically rank items to promote a specific product to users. Their influence depends not only on the strength of social ties but also on the underlying scoring rules, as demonstrated in example 2.Example 2. Consider the following network with users $\\{u_{1},u_{2}\\}$ and influencers $\\mathcal{I}=\\{v\\}$",
+      "translated_text": "प्रभावक उपयोगकर्ताओं के लिए एक विशिष्ट उत्पाद को बढ़ावा देने के लिए वस्तुओं को रणनीतिक रूप से श्रेणीबद्ध कर सकते हैं। उनका प्रभाव न केवल सामाजिक संबंधों की ताकत पर निर्भर करता है, बल्कि अंतर्निहित अंक निर्धारण नियमों पर भी निर्भर करता है, जैसा कि उदाहरण के लिए 2.Example 2 में दिखाया गया है। उपयोगकर्ताओं $\\{u_{1},u_{2}\\}$ और प्रभावकों $\\mathcal{I}=\\{v\\}$ के साथ निम्नलिखित नेटवर्क पर विचार करें।",
+      "inline_math": [
+        "\\{u_{1},u_{2}\\}",
+        "\\mathcal{I}=\\{v\\}"
+      ],
+      "confidence": 0.9728,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b012",
+      "order": 12,
+      "bbox": [
+        703,
+        1092,
+        955,
+        1192
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b012.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\begin{aligned}&The FJ model will converge to\\\\&\\quad W^{\\top}=\\begin{pmatrix}0.55&0.12&0.33\\\\0.2&0.47&0.33\\\\0&0&1\\end{pmatrix}\\end{aligned}",
+      "confidence": 0.6954
+    },
+    {
+      "block_id": "b013",
+      "order": 13,
+      "bbox": [
+        144,
+        1250,
+        1124,
+        1322
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b013.png",
+      "warnings": [
+        "low OCR confidence line (min 0.56); verify against crop"
+      ],
+      "type": "text",
+      "source_text": "Consider $\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}$ and the following innate scores for the users:$\\mathrm{b}_{u_{1}}=(4,1,1,0)$ 1,$\\mathrm{b}_{u_{2}}~=$ $(1,0,4,0)$ ,which will be updated to the expressed scores:$\\mathrm{b}_{u_1}^*(\\mathcal{C}\\mid\\mathcal{U})=(2.32,0.55,1.03,0)$ $\\mathrm{b}_{u_{2}}^{*}(\\mathcal{C}\\mid\\mathcal{U})=$ \n$(1.27,0.20,2.08,0)$",
+      "translated_text": "$\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}$ और उपयोगकर्ताओं के लिए निम्नलिखित जन्मजात अंकों पर विचार करेंः $\\mathrm{b}_{u_{1}}=(4,1,1,0)$ 1, $\\mathrm{b}_{u_{2}}~=$ $(1,0,4,0)$, जिन्हें व्यक्त किए गए अंकों में अद्यतन किया जाएगाः $\\mathrm{b}_{u_1}^*(\\mathcal{C}\\mid\\mathcal{U})=(2.32,0.55,1.03,0)$ $\\mathrm{b}_{u_{2}}^{*}(\\mathcal{C}\\mid\\mathcal{U})=$ $(1.27,0.20,2.08,0)$",
+      "inline_math": [
+        "\\mathcal{C}=\\{c_{1},c_{2},c_{3},c_{4}\\}",
+        "\\mathrm{b}_{u_{1}}=(4,1,1,0)",
+        "\\mathrm{b}_{u_{2}}~=",
+        "(1,0,4,0)",
+        "\\mathrm{b}_{u_1}^*(\\mathcal{C}\\mid\\mathcal{U})=(2.32,0.55,1.03,0)",
+        "\\mathrm{b}_{u_{2}}^{*}(\\mathcal{C}\\mid\\mathcal{U})=",
+        "(1.27,0.20,2.08,0)"
+      ],
+      "confidence": 0.9546,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b014",
+      "order": 14,
+      "bbox": [
+        143,
+        1337,
+        1124,
+        1459
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b014.png",
+      "warnings": [
+        "terminology review: 'current' expected one of ['धारा', 'करंट']"
+      ],
+      "type": "text",
+      "source_text": "Assume that influencer v is interested in promoting $c_{3}$ , which is ranked second and below $c_{1}$ for $u_{1}$ (therefore,there is a gap of order 1.29 in current expressed scores) and it is ranked first by $u_{2}$ . If the scoring rule of v is $\\mathbf{R}=\\left(\\mathbf{4},\\mathbf{0},\\mathbf{0},\\mathbf{0}\\right)$ then by placing $c_{3}$ at rank l and putting the other items below it, v is able to make $c_{3}$ exceed $c_{1}$ in ${u_{1}}^{\\mathrm{{'}}}\\mathrm{{s}}$ expressed ranking. However, if $\\mathbf{R}=(\\mathbf{4},\\mathbf{3},\\mathbf{2},\\mathbf{1})$ there is no way for v to change the ranking of $c_{3}$ .",
+      "translated_text": "मान लीजिए कि प्रभावक v $c_{3}$ को बढ़ावा देने में रुचि रखता है, जो $u_{1}$ के लिए दूसरे और $c_{1}$ से नीचे है (इसलिए, वर्तमान व्यक्त अंकों में क्रम 1.29 का अंतर है) और यह $u_{2}$ द्वारा पहले स्थान पर है। यदि v का स्कोरिंग नियम $\\mathbf{R}=\\left(\\mathbf{4},\\mathbf{0},\\mathbf{0},\\mathbf{0}\\right)$ है तो $c_{3}$ को l रैंक पर रखकर और अन्य वस्तुओं को इसके नीचे रखकर, v ${u_{1}}^{\\mathrm{{'}}}\\mathrm{{s}}$ व्यक्त रैंकिंग में $c_{3}$ को $c_{1}$ से अधिक बनाने में सक्षम है। हालाँकि, यदि $\\mathbf{R}=(\\mathbf{4},\\mathbf{3},\\mathbf{2},\\mathbf{1})$ है तो v के लिए $c_{3}$ की रैंकिंग को बदलने का कोई तरीका नहीं है।",
+      "inline_math": [
+        "c_{3}",
+        "c_{1}",
+        "u_{1}",
+        "u_{2}",
+        "\\mathbf{R}=\\left(\\mathbf{4},\\mathbf{0},\\mathbf{0},\\mathbf{0}\\right)",
+        "c_{3}",
+        "c_{3}",
+        "c_{1}",
+        "{u_{1}}^{\\mathrm{{'}}}\\mathrm{{s}}",
+        "\\mathbf{R}=(\\mathbf{4},\\mathbf{3},\\mathbf{2},\\mathbf{1})",
+        "c_{3}"
+      ],
+      "confidence": 0.9807,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b015",
+      "order": 15,
+      "bbox": [
+        143,
+        1477,
+        1124,
+        1524
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b015.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Using scoring rules $\\mathbf{R_{1}},\\mathbf{R_{2}},\\ldots,\\mathbf{R_{k}}$ (provided by the platform),the goal of the influencers is to rank the items in C and exert their social influence in such a way to promote a preferred item $\\mathbf{c}\\in\\mathcal{C}$ among the users.",
+      "translated_text": "स्कोरिंग नियमों $\\mathbf{R_{1}},\\mathbf{R_{2}},\\ldots,\\mathbf{R_{k}}$ (मंच द्वारा प्रदान किए गए) का उपयोग करते हुए, प्रभावकों का लक्ष्य वस्तुओं को C में श्रेणीबद्ध करना और उपयोगकर्ताओं के बीच एक पसंदीदा वस्तु $\\mathbf{c}\\in\\mathcal{C}$ को बढ़ावा देने के लिए अपने सामाजिक प्रभाव का प्रयोग करना है।",
+      "inline_math": [
+        "\\mathbf{R_{1}},\\mathbf{R_{2}},\\ldots,\\mathbf{R_{k}}",
+        "\\mathbf{c}\\in\\mathcal{C}"
+      ],
+      "confidence": 0.9767,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b016",
+      "order": 16,
+      "bbox": [
+        630,
+        1567,
+        640,
+        1582
+      ],
+      "subtype": "number",
+      "source_asset": "assets/b016.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "5",
+      "translated_text": "5",
+      "inline_math": [],
+      "confidence": 0.9994,
+      "translation_method": "copied"
+    }
+  ],
+  "warnings": [
+    "9 OCR line(s) not covered by any block (possible missing content): 1/2 | 1/6 | 1/2 | 1/2 | u1"
+  ]
+}

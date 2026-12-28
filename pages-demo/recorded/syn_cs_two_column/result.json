@@ -1,0 +1,295 @@
+{
+  "task_id": "syn_cs_two_column-1796331266",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.14404733299988948,
+    "parse_combined_sec": 51.93325616799984,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 51.917935683999985,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0009252950001155114,
+    "total_latency_sec": 103.99616447999983
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        90,
+        106,
+        700,
+        143
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Efficient Search in Sorted Arrays",
+      "translated_text": "क्रमबद्ध सरणी में कुशल खोज",
+      "inline_math": [],
+      "confidence": 0.9722,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        89,
+        180,
+        1142,
+        246
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Abstract. We revisit binary search and analyse its cost on arrays of n elements. We show that the number of comparisons grows logarithmically with the input size.",
+      "translated_text": "सार। हम द्विआधारी खोज पर फिर से विचार करते हैं और n तत्वों की सरणी पर इसकी लागत का विश्लेषण करते हैं। हम दिखाते हैं कि तुलना की संख्या इनपुट आकार के साथ लघुगणक के रूप में बढ़ती है।",
+      "inline_math": [],
+      "confidence": 0.9651,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        91,
+        282,
+        281,
+        305
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b003.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "1 Introduction",
+      "translated_text": "1 परिचय",
+      "inline_math": [],
+      "confidence": 0.9982,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        89,
+        336,
+        608,
+        440
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Searching is a fundamental operation in computer science. A linear scan inspects every element, whereas binary search halves the search interval at each step.",
+      "translated_text": "कंप्यूटर विज्ञान में खोज एक मौलिक कार्य है। एक रैखिक स्कैन प्रत्येक तत्व का निरीक्षण करता है, जबकि द्विआधारी खोज प्रत्येक चरण पर खोज अंतराल को आधा कर देती है।",
+      "inline_math": [],
+      "confidence": 0.9599,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        89,
+        472,
+        553,
+        576
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b005.png",
+      "warnings": [
+        "terminology review: 'algorithm' expected one of ['एल्गोरिदम', 'एल्गोरिथम', 'कलन विधि', 'कलनविधि', 'एल्गोरिद्म']"
+      ],
+      "type": "text",
+      "source_text": "Let T(n) denote the worst-case number of comparisons. The recurrence below captures the halving behaviour of the algorithm.",
+      "translated_text": "मान लीजिए कि T (n) तुलना की सबसे खराब स्थिति संख्या को दर्शाता है। नीचे दी गई पुनरावृत्ति एल्गोरिथ्म के आधे व्यवहार को दर्शाती है।",
+      "inline_math": [],
+      "confidence": 0.9751,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        257,
+        600,
+        445,
+        625
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "T(n)=T(n/2)+1",
+      "equation_number": "1",
+      "confidence": 0.9174
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        90,
+        662,
+        590,
+        726
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Solving the recurrence gives a logarithmic bound on the running time.",
+      "translated_text": "पुनरावृत्ति को हल करने से चलने के समय पर एक लघुगणक सीमा मिलती है।",
+      "inline_math": [],
+      "confidence": 0.9501,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        657,
+        282,
+        793,
+        308
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "2 Analysis",
+      "translated_text": "2 विश्लेषण",
+      "inline_math": [],
+      "confidence": 0.9595,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        655,
+        342,
+        1146,
+        443
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b009.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "For an array of 1000 elements, at most 10comparisons are needed, compared with 1000 for a linear scan.",
+      "translated_text": "1000 तत्वों की एक सरणी के लिए, एक रैखिक स्कैन के लिए 1000 की तुलना में, अधिक से अधिक 10 समानताओं की आवश्यकता होती है।",
+      "inline_math": [],
+      "confidence": 0.9744,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b010",
+      "order": 10,
+      "bbox": [
+        804,
+        466,
+        1030,
+        496
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b010.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "T(n)=\\left\\lceil\\log_2(n+1)\\right\\rceil",
+      "equation_number": "2",
+      "confidence": 0.9175
+    },
+    {
+      "block_id": "b011",
+      "order": 11,
+      "bbox": [
+        679,
+        538,
+        1155,
+        841
+      ],
+      "subtype": "chart",
+      "source_asset": "assets/b011.png",
+      "warnings": [],
+      "type": "graph",
+      "asset_url": "assets/b011.png",
+      "confidence": 0.9458,
+      "caption_block_id": "b012"
+    },
+    {
+      "block_id": "b012",
+      "order": 12,
+      "bbox": [
+        737,
+        875,
+        1094,
+        897
+      ],
+      "subtype": "figure_title",
+      "source_asset": "assets/b012.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Figure 2: Comparisons for three sizes.",
+      "translated_text": "चित्र 2: तीन आकारों की तुलना।",
+      "inline_math": [],
+      "confidence": 0.9716,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b013",
+      "order": 13,
+      "bbox": [
+        657,
+        934,
+        1104,
+        995
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b013.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Binary search requires the input to be sorted in advance.",
+      "translated_text": "द्विआधारी खोज के लिए इनपुट को पहले से क्रमबद्ध करने की आवश्यकता होती है।",
+      "inline_math": [],
+      "confidence": 0.9718,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": []
+}

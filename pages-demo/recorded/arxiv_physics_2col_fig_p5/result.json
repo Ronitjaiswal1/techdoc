@@ -1,0 +1,294 @@
+{
+  "task_id": "arxiv_physics_2col_fig_p5-1796331213",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.19609291100005066,
+    "parse_combined_sec": 187.85253062200013,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 280.3039471569999,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0014312690000224393,
+    "total_latency_sec": 468.35400195900013
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        1158,
+        92,
+        1168,
+        106
+      ],
+      "subtype": "number",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "5",
+      "translated_text": "5",
+      "inline_math": [],
+      "confidence": 0.9994,
+      "translation_method": "copied"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        104,
+        128,
+        1169,
+        445
+      ],
+      "subtype": "chart",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "graph",
+      "asset_url": "assets/b002.png",
+      "confidence": 0.6892,
+      "caption_block_id": "b003"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        98,
+        470,
+        1169,
+        605
+      ],
+      "subtype": "figure_title",
+      "source_asset": "assets/b003.png",
+      "warnings": [
+        "placeholder not preserved by model; span-wise fallback used (check fluency)"
+      ],
+      "type": "text",
+      "source_text": "Figure 1. Accuracy of the hydrodynamics. (a) Density, velocity and pressure of the Sod shock tube at $t=0.2$ along the middle row of a $256^{\\circ}$ grid (points), and the exact solution (lines). (b) Density against distance from the center for the leaf cells of a three-dimensional Sedov blast on the adaptive mesh (finest resolution 256 cells, three levels) at $t=0.06$ , every 33rd of the 6.5 million cells (points), and the similarity solution (line). (c) Mean density error against the number of cells per side for a Gaussian advected once around the periodic box along a diagonal, with the default limiter of B. Koren (1993) and the monotonized central limiter, and for the Sod tube; gray lines show first-, second- and third-order convergence.",
+      "translated_text": "चित्र 1. हाइड्रोडायनामिक्स की सटीकता. (ए) सद शॉक ट्यूब का घनत्व, वेग और दबाव $t=0.2$ ए की बीच की पंक्ति के साथ $256^{\\circ}$ ग्रिड (बिंदु), और सटीक समाधान (रेखाएँ)। b ) अनुकूली जाल (बेहतरीन रिज़ॉल्यूशन 256 कोशिकाएं, तीन स्तर) पर त्रि-आयामी सेडोव विस्फोट की पत्ती कोशिकाओं के लिए केंद्र से दूरी के खिलाफ घनत्व $t=0.06$ हर 33 वें 6.5 मिलियन कोशिकाएँ (बिंदु), और समानता समाधान (रेखा)। c ) एक गॉसियन के लिए प्रति पक्ष कोशिकाओं की संख्या के खिलाफ औसत घनत्व त्रुटि एक विकर्ण के साथ आवधिक बॉक्स के चारों ओर एक बार, के डिफ़ॉल्ट सीमा के साथ। B . कोरेन (1993) और मोनोटोनाइज़्ड सेंट्रल लिमिटर, और सोड ट्यूब के लिए; ग्रे रेखाएं पहले, दूसरे और तीसरे क्रम के अभिसरण को दर्शाती हैं।",
+      "inline_math": [
+        "t=0.2",
+        "256^{\\circ}",
+        "t=0.06"
+      ],
+      "confidence": 0.975,
+      "translation_method": "spanwise"
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        99,
+        621,
+        608,
+        928
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "that the equation of state allows. Where we use it, we rebuild the total energy from it, except in degenerate gas. There we keep the total energy as the conservative update left it and take only the pressure from the internal energy, because a degenerate gas has a pressure,at least that of its cold electrons, even where the total energy minus the kinetic energy is negative. In a collision of two white dwarfs that difference turns negative in the cell ahead of each strong shock. Rebuilding the total energy there added 2.3 percent to it at the moment of greatest compression. Keeping it leaves a change of 0.6 percent through the collision.",
+      "translated_text": "कि अवस्था का समीकरण अनुमति देता है। जहाँ हम इसका उपयोग करते हैं, वहाँ हम अपक्षयी गैस को छोड़कर इससे कुल ऊर्जा का पुनर्निर्माण करते हैं। वहाँ हम कुल ऊर्जा रखते हैं क्योंकि रूढ़िवादी अद्यतन ने इसे छोड़ दिया है और केवल आंतरिक ऊर्जा से दबाव लेते हैं, क्योंकि एक अपक्षयी गैस में एक दबाव होता है, कम से कम उसके ठंडे इलेक्ट्रॉनों का, यहां तक कि जहां कुल ऊर्जा माइनस गतिज ऊर्जा नकारात्मक होती है। दो सफेद बौनों की टक्कर में वह अंतर प्रत्येक मजबूत झटके से पहले कोशिका में नकारात्मक हो जाता है। वहाँ कुल ऊर्जा के पुनर्निर्माण ने सबसे बड़े संपीड़न के समय इसमें 2.3 प्रतिशत जोड़ा। इसे रखने से टक्कर के माध्यम से 0.6 प्रतिशत का परिवर्तन होता है।",
+      "inline_math": [],
+      "confidence": 0.9698,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        99,
+        934,
+        608,
+        1239
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "A face state with a nonpositive density or pressure drops its cell to first order for that step. Next to a cell that a shock detector flags, the flux blends from HLLC toward HLL, which suppresses the carbuncle instability (J. J. Quirk 1994). The detector flags a cell where the flow converges and the pressures of its two neighbors along some axis differ by more than half of the smaller one. It measures that diference against hydrostatic balance (Section 4.4). Density and pressure floors,by default $10^{-10}$ and $10^{-14}$ in code units, catch what remains, and the number of floored cells is reported as a diagnostic.",
+      "translated_text": "एक गैर-सकारात्मक घनत्व या दबाव के साथ एक चेहरे की स्थिति उस चरण के लिए अपनी कोशिका को पहले क्रम में छोड़ देती है। एक कोशिका के बगल में जिसे एक शॉक डिटेक्टर फ्लैग करता है, फ्लक्स एच. एल. एल. सी. से एच. एल. एल. की ओर मिश्रित होता है, जो कार्बंकल अस्थिरता (J. J) को दबा देता है। क्विर्क 1994)। डिटेक्टर एक कोशिका को फ़्लैग करता है जहाँ प्रवाह अभिसरण करता है और कुछ अक्षों के साथ इसके दो पड़ोसियों का दबाव छोटे के आधे से अधिक से भिन्न होता है। यह हाइड्रोस्टैटिक संतुलन (अनुभाग 4.4) के खिलाफ अंतर को मापता है। कोड इकाइयों में घनत्व और दबाव फर्श, डिफ़ॉल्ट रूप से $10^{-10}$ और $10^{-14}$, जो बचा है उसे पकड़ते हैं, और फर्श वाली कोशिकाओं की संख्या को नैदानिक के रूप में बताया जाता है।",
+      "inline_math": [
+        "10^{-10}",
+        "10^{-14}"
+      ],
+      "confidence": 0.9704,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        200,
+        1281,
+        510,
+        1299
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "4.4. Well-balanced reconstruction",
+      "translated_text": "4.4। अच्छी तरह से संतुलित पुनर्निर्माण",
+      "inline_math": [],
+      "confidence": 0.9785,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        100,
+        1314,
+        607,
+        1439
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "In hydrostatic balance the pressure is not smooth across a stratified cell, but its balance with gravity is.Following R. Käppeli & S. Mishra (2014, 2016), we limit and reconstruct each neighbor's deviation from that balance,",
+      "translated_text": "हाइड्रोस्टैटिक संतुलन में एक स्तरीकृत कोशिका में दबाव चिकना नहीं होता है, लेकिन गुरुत्वाकर्षण is.Following R के साथ इसका संतुलन होता है। केपेली & S। मिश्रा (2014, 2016), हम उस संतुलन से प्रत्येक पड़ोसी के विचलन को सीमित और पुनर्निर्मित करते हैं,",
+      "inline_math": [],
+      "confidence": 0.9695,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        178,
+        1473,
+        529,
+        1499
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\delta p=(p_{\\operatorname{n}}-p_{\\operatorname{c}})+{\\textstyle\\frac{1}{2}}(\\rho_{\\operatorname{c}}+\\rho_{\\operatorname{n}})(\\Phi_{\\operatorname{n}}-\\Phi_{\\operatorname{c}}),",
+      "equation_number": "2",
+      "confidence": 0.9126
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        661,
+        621,
+        1169,
+        1083
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b009.png",
+      "warnings": [
+        "terminology review: 'momentum' expected one of ['संवेग']"
+      ],
+      "type": "text",
+      "source_text": "where the subscripts c and n denote the cell and its neighbor. The balanced part of the step to the face,$-\\rho_{\\mathrm{c}}\\Delta\\Phi$ , is added back unlimited, where ∆Φ is half of the potential difference to the neighbor across that face.Where the cells obey the trapezoid rule of Equation (2)with $\\delta p=0$ ,the two cells that share a face reconstruct the same pressure at it. A cell's two face pressures then differ by exactly the momentum that the gravity kick adds, because the kick takes its acceleration from the centered difference of the same potential. The predictor uses the same slopes, so it leaves the gas at rest. With HLLC, whose mass flux vanishes between two states at rest with equal pressures, the state then holds to roundoff however steep it is. HLL keeps a mass flux wherever thetwo densities at a face differ, so it does not hold such a state exactly. The shock detector measures pressure jumps against the same balance, so that a steep atmosphere at rest is not flagged as a shock.",
+      "translated_text": "जहाँ अभिलिखन c और n कोशिका और उसके पड़ोसी को दर्शाते हैं। चेहरे पर कदम के संतुलित हिस्से, $-\\rho_{\\mathrm{c}}\\Delta\\Phi$, को असीमित रूप से वापस जोड़ा जाता है, जहां φ उस face.Where के पार पड़ोसी के लिए संभावित अंतर का आधा है, कोशिकाएं $\\delta p=0$ के साथ समीकरण (2) के ट्रैपेज़ॉइड नियम का पालन करती हैं, दो कोशिकाएं जो एक चेहरे को साझा करती हैं, उस पर एक ही दबाव का पुनर्निर्माण करती हैं। एक कोशिका के दो चेहरे के दबाव तब ठीक उसी गति से भिन्न होते हैं जो गुरुत्वाकर्षण किक जोड़ती है, क्योंकि किक उसी क्षमता के केंद्रित अंतर से अपना त्वरण लेती है। भविष्यवक्ता समान ढलानों का उपयोग करता है, इसलिए यह गैस को आराम पर छोड़ देता है। एच. एल. एल. सी. के साथ, जिसका द्रव्यमान प्रवाह दो अवस्थाओं के बीच समान दबाव के साथ गायब हो जाता है, राज्य फिर राउंडऑफ़ को बनाए रखता है चाहे वह कितना भी तीव्र क्यों न हो। एच. एल. एल. एक द्रव्यमान प्रवाह रखता है जहाँ एक चेहरे पर दो घनत्व भिन्न होते हैं, इसलिए यह ऐसी स्थिति को ठीक से नहीं रखता है। शॉक डिटेक्टर एक ही संतुलन के खिलाफ दबाव कूद को मापता है, ताकि एक स्थिर वातावरण को एक शॉक के रूप में चिह्नित न किया जाए।",
+      "inline_math": [
+        "-\\rho_{\\mathrm{c}}\\Delta\\Phi",
+        "\\delta p=0"
+      ],
+      "confidence": 0.9689,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b010",
+      "order": 10,
+      "bbox": [
+        660,
+        1088,
+        1170,
+        1264
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b010.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "An isothermal column whose density falls by a factor ofe evervfour cells keeps its largest Mach number at $4\\times10^{-5}$ after a sound crossing, against 0.35 without the balanced reconstruction (Figure 2a). The background of the Rayleigh-Taylor problem is 240 times quieter, and the error in the growth rate of the Jeans instability is 12 times smaller.",
+      "translated_text": "एक समताप स्तंभ जिसका घनत्व एवरवफोर कोशिकाओं के एक कारक द्वारा गिरता है, संतुलित पुनर्निर्माण (चित्र 2ए) के बिना ध्वनि पार करने के बाद अपनी सबसे बड़ी मैक संख्या को $4\\times10^{-5}$ पर 0.35 के खिलाफ रखता है। रेले-टेलर समस्या की पृष्ठभूमि 240 गुना शांत है, और जीन्स अस्थिरता की विकास दर में त्रुटि 12 गुना कम है।",
+      "inline_math": [
+        "4\\times10^{-5}"
+      ],
+      "confidence": 0.9677,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b011",
+      "order": 11,
+      "bbox": [
+        754,
+        1286,
+        1081,
+        1305
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b011.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "4.5. Equations of state and cooling",
+      "translated_text": "4.5। अवस्था और शीतलन के समीकरण",
+      "inline_math": [],
+      "confidence": 0.9785,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b012",
+      "order": 12,
+      "bbox": [
+        660,
+        1319,
+        1169,
+        1496
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b012.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Every equation of state implements the same four functions (pressure, sound speed, internal energy from pressure, temperature), so the hydrodynamic passes are independent of it. Shaderous provides an ideal gas, a barotropic gas (isothermal or polytropic), and an ideal gas plus radiation pressure in local thermodynamic equi librium, whose temperature comes from a Newton itera",
+      "translated_text": "अवस्था का प्रत्येक समीकरण एक ही चार कार्यों (दबाव, ध्वनि की गति, दबाव से आंतरिक ऊर्जा, तापमान) को लागू करता है, इसलिए हाइड्रोडायनामिक पास इससे स्वतंत्र होते हैं। शैडरस एक आदर्श गैस, एक बैरोट्रोपिक गैस (आइसोथर्मल या पॉलीट्रोपिक), और स्थानीय थर्मोडायनामिक इक्वी लिब्रियम में एक आदर्श गैस और विकिरण दबाव प्रदान करता है, जिसका तापमान न्यूटन इटेरा से आता है।",
+      "inline_math": [],
+      "confidence": 0.968,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": [
+    "1 OCR line(s) not covered by any block (possible missing content): SHADEROUS"
+  ]
+}

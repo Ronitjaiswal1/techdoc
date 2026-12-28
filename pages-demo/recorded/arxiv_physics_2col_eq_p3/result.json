@@ -1,0 +1,417 @@
+{
+  "task_id": "arxiv_physics_2col_eq_p3-1796331025",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.2187766530000772,
+    "parse_combined_sec": 104.12610106400007,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 271.283327825,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0015355270001009558,
+    "total_latency_sec": 375.62974106900026
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        579,
+        90,
+        689,
+        107
+      ],
+      "subtype": "header",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "SHADEROUS",
+      "translated_text": "छाया",
+      "inline_math": [],
+      "confidence": 0.9954,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        1158,
+        91,
+        1169,
+        107
+      ],
+      "subtype": "number",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "3",
+      "translated_text": "3",
+      "inline_math": [],
+      "confidence": 0.9993,
+      "translation_method": "copied"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        99,
+        135,
+        607,
+        312
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b003.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "(1988), among them K-Athena, Idefix and AthenaK,which follow the unsplit integrators of Athena (T. A.Gardiner & J.M. Stone 2005;J.M. Stone et al.2008:J. M. Stone & T. Gardiner 2009). The MHDsolver of Shaderous uses the same integrator (Section 8), and like those codes it stores its face fluxes and keeps a flux register at refinement boundaries.",
+      "translated_text": "(1988), उनमें से के-एथेना, इडेफिक्स और एथेनाके, जो एथेना (T) के अनस्प्लिट इंटीग्रेटर्स का अनुसरण करते हैं। A.Gardiner & J. M. स्टोन 2005; जे. एम. पत्थर और al.2008: J. M। पत्थर और T। गार्डिनर 2009)। शैडरस का एम. एच. डी. सॉल्वर एक ही इंटीग्रेटर (धारा 8) का उपयोग करता है, और उन कोडों की तरह यह अपने फेस फ्लक्स को संग्रहीत करता है और परिष्करण सीमाओं पर एक फ्लक्स रजिस्टर रखता है।",
+      "inline_math": [],
+      "confidence": 0.9572,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        99,
+        318,
+        607,
+        494
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The browser simulators of A. Kaboudian et al.(2019) and A. W. Baggaley(2026) show that interactive computing on the GPU through WebGL and WebGPU is practical. They solve reaction-diffusion and Schrödinger-type equations on uniform grids, where no conservation law has to hold across a shock or a refinement boundary.",
+      "translated_text": "ए. काबूडियन एट अल. (2019) और ए. W के ब्राउज़र सिमुलेटर। बागले (2026) से पता चलता है कि वेबजीएल और वेबजीपीयू के माध्यम से जीपीयू पर इंटरैक्टिव कंप्यूटिंग व्यावहारिक है। वे समान ग्रिड पर प्रतिक्रिया-प्रसार और श्रोडिंगर-प्रकार के समीकरणों को हल करते हैं, जहां किसी भी संरक्षण कानून को सदमे या परिष्करण सीमा के पार नहीं रखना पड़ता है।",
+      "inline_math": [],
+      "confidence": 0.9705,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        99,
+        500,
+        607,
+        1011
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The closest earlier code is the WebGPU solver for reduced MHD of A.Mallet & E.Abraham (2026), which ports the pseudospectral algorithms of their JAX code taranis to the browser. Like Shaderous, it runs in WebGPU compute shaders in single precision, and it solves a magnetized fuid in two and three dimensions. Reduced MHD assumes a strong guide field and a nearly incompressible plasma, so shocks cannot form, and the pseudospectral method needs a uniform periodic grid.Within those limits, it follows Alfvénic turbulence with little numerical dissipation and offers tools that Shaderous lacks: energy spectra and Elsässer variables. Three parts of Shaderous follow that page: its random forcing in a band of wavenumbers, its driven-turbulence problems and several of its magnetized test problems (colliding Alfvén waves, Elsässer packets, tearing and island coalescence). Shaderous solves the full compressible equations with shocks, gravity and adaptive refinement, but its Godunov scheme dissipates more at a given resolution.",
+      "translated_text": "सबसे निकटतम पहले का कोड A.Mallet और E.Abraham (2026) के कम MHD के लिए वेबजीपीयू सॉल्वर है, जो उनके जेएएक्स कोड तरानी के छद्म वर्णक्रमीय एल्गोरिदम को ब्राउज़र में पोर्ट करता है। शैडरस की तरह, यह वेबजीपीयू गणना शैडर में एकल सटीकता में चलता है, और यह दो और तीन आयामों में एक चुंबकीय द्रव को हल करता है। कम हुआ एम. एच. डी. एक मजबूत मार्गदर्शक क्षेत्र और लगभग असंपीड़ित प्लाज्मा मानता है, इसलिए झटके नहीं बन सकते हैं, और छद्म-वर्णक्रमीय विधि को एक समान आवधिक grid.Within उन सीमाओं की आवश्यकता होती है, यह कम संख्यात्मक अपव्यय के साथ अल्फ्वेनिक अशांति का अनुसरण करता है और ऐसे उपकरण प्रदान करता है जिनकी शैडरस में कमी हैः ऊर्जा वर्णक्रमीय और एल्सेसर चर। शैडरस के तीन भाग उस पृष्ठ का अनुसरण करते हैंः तरंगों के एक समूह में इसका यादृच्छिक बल, इसकी संचालित-अशांति समस्याएं और इसकी कई चुंबकीय परीक्षण समस्याएं (अल्फवेन तरंगों, एल्सेसर पैकेटों से टकराना, फाड़ना और द्वीप एकीकरण)। शैडरस आघात, गुरुत्वाकर्षण और अनुकूली परिष्करण के साथ पूर्ण संपीड़ित समीकरणों को हल करता है, लेकिन इसकी गोडुनोव योजना एक दिए गए संकल्प पर अधिक नष्ट हो जाती है।",
+      "inline_math": [],
+      "confidence": 0.9703,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        106,
+        1050,
+        601,
+        1095
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "3. CONSTRAINTS OF WEBGPU AND THE DATA LAYOUT",
+      "translated_text": "3. वेबजी. पी. यू. के नियम और डेटा कानून",
+      "inline_math": [],
+      "confidence": 0.9861,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        100,
+        1111,
+        608,
+        1158
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Four properties of WebGPU shaped the code. Each is a property of the interface, not of the hardware.",
+      "translated_text": "वेबजीपीयू के चार गुणों ने कोड को आकार दिया। प्रत्येक इंटरफेस का एक गुण है, हार्डवेयर का नहीं।",
+      "inline_math": [],
+      "confidence": 0.9562,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        99,
+        1163,
+        608,
+        1339
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "No read-write access to four-channel floating-point textures. A compute pass can write an rgba32float texture only as a write-only storage texture. Every update therefore reads one copy of the state and writes another. Single-channel r32float textures can be read and written in one pass, which the red-black smoother of the Poisson solver uses.",
+      "translated_text": "चार-चैनल फ्लोटिंग-पॉइंट बनावट तक कोई पढ़ने-लिखने की पहुंच नहीं है। एक गणना पास एक rgba32float बनावट को केवल एक लेखन-केवल भंडारण बनावट के रूप में लिख सकता है। इसलिए प्रत्येक अद्यतन राज्य की एक प्रति पढ़ता है और दूसरी लिखता है। एकल-चैनल r32float बनावट को एक पास में पढ़ा और लिखा जा सकता है, जिसका उपयोग पॉइसन सॉल्वर का लाल-काला चिकना उपयोग करता है।",
+      "inline_math": [],
+      "confidence": 0.9775,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        99,
+        1345,
+        607,
+        1495
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b009.png",
+      "warnings": [
+        "terminology review: 'momentum' expected one of ['संवेग']"
+      ],
+      "type": "text",
+      "source_text": "Limited storaqe buffers. The default limits allow few storage buffers per shader stage and cap a single binding at 128 MB. We hold the state in 3D textures instead:density and momentum in one rgba32float texture,and total energy, internal energy and a passive scalar in a second. We measured the same flux stencil on stor",
+      "translated_text": "सीमित स्टोराक बफर। डिफ़ॉल्ट सीमाएँ प्रति शेडर चरण में कुछ भंडारण बफरों की अनुमति देती हैं और 128 MB पर एक एकल बंधन को कैप करती हैं। हम इसके बजाय स्थिति को 3डी बनावट में रखते हैंः एक rgba32float बनावट में घनत्व और गति, और एक सेकंड में कुल ऊर्जा, आंतरिक ऊर्जा और एक निष्क्रिय स्केलर। हमने भंडार पर एक ही फ्लक्स स्टैंसिल को मापा",
+      "inline_math": [],
+      "confidence": 0.9631,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b010",
+      "order": 10,
+      "bbox": [
+        660,
+        136,
+        1169,
+        181
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b010.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "age buffers and found it about 1.4 times slower than on textures.",
+      "translated_text": "आयु बफर करता है और इसे बनावट की तुलना में लगभग 1.4 गुना धीमा पाया।",
+      "inline_math": [],
+      "confidence": 0.9728,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b011",
+      "order": 11,
+      "bbox": [
+        659,
+        188,
+        1170,
+        313
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b011.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "No double precision. WGSL has no 64-bit floatingpoint type. Every quantity is a 32-bit float, and the scheme has to hold hydrostatic balance, track internal energy in fast flows, and keep the magnetic field free of divergence at that precision (Sections 4.3, 4.4 and 8.1).",
+      "translated_text": "कोई दोहरी सटीकता नहीं है। डब्ल्यू. जी. एस. एल. में कोई 64-बिट फ्लोटिंगप्वाइंट प्रकार नहीं है। प्रत्येक मात्रा एक 32-बिट फ्लोट है, और योजना को जलस्थैतिक संतुलन रखना होता है, तेज प्रवाह में आंतरिक ऊर्जा को ट्रैक करना होता है, और उस सटीकता पर चुंबकीय क्षेत्र को विचलन से मुक्त रखना होता है (खंड 4.3, 4.4 और 8.1)।",
+      "inline_math": [],
+      "confidence": 0.9582,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b012",
+      "order": 12,
+      "bbox": [
+        660,
+        318,
+        1169,
+        494
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b012.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Asynchronous readback. Data return to the CPU only through a mapped buffer, some frames later. A code that reads the timestep back before every step would stall. Shaderous computes the timestep on the GPU,writes it to a small buffer, and lets the following passes read it there. The CPU reads diagnostics and refinement indicators without waiting for them.",
+      "translated_text": "एसिंक्रोनस रीडबैक। डेटा केवल एक मानचित्रित बफर के माध्यम से सीपीयू में लौटता है, कुछ फ्रेम बाद में। एक कोड जो हर कदम से पहले टाइमस्टेप को पढ़ता है, रुक जाता है। शेडरस जी. पी. यू. पर टाइमस्टेप की गणना करता है, इसे एक छोटे से बफर पर लिखता है, और निम्नलिखित पासों को इसे वहाँ पढ़ने देता है। सीपीयू बिना इंतजार किए निदान और परिष्करण संकेतकों को पढ़ता है।",
+      "inline_math": [],
+      "confidence": 0.9731,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b013",
+      "order": 13,
+      "bbox": [
+        660,
+        500,
+        1169,
+        702
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b013.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "WGSL also has no dynamic dispatch. A small preprocessor assembles each shader from modules: the equation of state, the Riemann solver, the slope limiter, the cooling function and the diffusive f uxes in use are chosen when the shaders are built, and changing one rebuilds the affected pipelines. A module that is switched off maps to a stub, so species, cooling and diffusion cost nothing in a run that does not use them.",
+      "translated_text": "डब्ल्यू. जी. एस. एल. के पास कोई गतिशील प्रेषण भी नहीं है। एक छोटा प्रीप्रोसेसर मॉड्यूल से प्रत्येक शेडर को इकट्ठा करता हैः अवस्था का समीकरण, रीमान सॉल्वर, ढलान सीमा, शीतलन कार्य और उपयोग में फैले हुए f uxes को तब चुना जाता है जब शेडर बनाए जाते हैं, और एक को बदलने से प्रभावित पाइपलाइनों का पुनर्निर्माण होता है। एक मॉड्यूल जिसे मानचित्र को एक स्टब में बंद कर दिया जाता है, इसलिए प्रजातियों, शीतलन और प्रसार की लागत एक दौड़ में कुछ भी नहीं है जो उनका उपयोग नहीं करता है।",
+      "inline_math": [],
+      "confidence": 0.9672,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b014",
+      "order": 14,
+      "bbox": [
+        660,
+        707,
+        1169,
+        908
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b014.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Reductions run in stages. The timestep, the diagnostics and the refinement indicators all use them. Each stage folds blocks of $4^{3}$ records from the stage before, so sums are formed hierarchically, which limits the roundoff of single precision. Maxima of non-negative values are accumulated with an atomic maximum on their bit patterns, which order the same way as the floating-point values.",
+      "translated_text": "कटौती चरणबद्ध तरीके से होती है। टाइमस्टेप, डायग्नोस्टिक्स और परिष्करण संकेतक सभी उनका उपयोग करते हैं। प्रत्येक चरण पहले के चरण से $4^{3}$ अभिलेखों के खंडों को मोड़ता है, इसलिए राशि को पदानुक्रमित रूप से बनाया जाता है, जो एकल परिशुद्धता के राउंडऑफ़ को सीमित करता है। गैर-नकारात्मक मानों के अधिकतम को उनके बिट पैटर्न पर एक परमाणु अधिकतम के साथ जमा किया जाता है, जो फ्लोटिंग-पॉइंट मानों के समान क्रम में होते हैं।",
+      "inline_math": [
+        "4^{3}"
+      ],
+      "confidence": 0.9788,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b015",
+      "order": 15,
+      "bbox": [
+        660,
+        915,
+        1169,
+        1247
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b015.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "No browser reports how much memory its GPU has,and a phone that runs out kills the page before WebGPU reports an error. Shaderous therefore estimates a memory budget from what the browser does report: 2.5 GB for a discrete desktop GPU, 2 GB where the GPU shares the system's memory, and 1 GB on a phone. The user can change it. Before each large allocation the page writes a record to the browser's local storage. A record that is still there when the page next loads means that the page crashed holding that much memory, and the budget is then lowered below it for good. A run without a person at the page, on a server, takes its budget from the command line (Section 11).",
+      "translated_text": "कोई भी ब्राउज़र यह नहीं बताता कि उसके जी. पी. यू. में कितनी मेमोरी है, और एक फोन जो वेबजी. पी. यू. की त्रुटि की रिपोर्ट करने से पहले ही खत्म हो जाता है, पृष्ठ को मार देता है। इसलिए शेडरस ब्राउज़र की रिपोर्ट से एक मेमोरी बजट का अनुमान लगाता हैः एक असतत डेस्कटॉप जी. पी. यू. के लिए 2.5 GB, 2 GB जहां जी. पी. यू. सिस्टम की मेमोरी साझा करता है, और फोन पर 1 GB। उपयोगकर्ता इसे बदल सकता है। प्रत्येक बड़े आवंटन से पहले पृष्ठ ब्राउज़र के स्थानीय भंडारण के लिए एक रिकॉर्ड बनाता है। एक रिकॉर्ड जो तब भी मौजूद है जब पेज अगला लोड होता है, इसका मतलब है कि पेज क्रैश हो गया है जिसमें उतनी ही मेमोरी है, और फिर बजट को अच्छे के लिए उससे नीचे कर दिया जाता है। पृष्ठ पर, सर्वर पर किसी व्यक्ति के बिना एक दौड़, कमांड लाइन (धारा 11) से अपना बजट लेती है।",
+      "inline_math": [],
+      "confidence": 0.967,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b016",
+      "order": 16,
+      "bbox": [
+        803,
+        1268,
+        1029,
+        1286
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b016.png",
+      "warnings": [
+        "no Devanagari in translation; review"
+      ],
+      "type": "text",
+      "source_text": "4.HYDRODYNAMICS",
+      "translated_text": "4.HYDRODYNAMICS",
+      "inline_math": [],
+      "confidence": 0.9946,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b017",
+      "order": 17,
+      "bbox": [
+        680,
+        1303,
+        1142,
+        1324
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b017.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Shaderous solves the Euler equations with gravity,",
+      "translated_text": "शेडरस गुरुत्वाकर्षण के साथ यूलर समीकरणों को हल करता है,",
+      "inline_math": [],
+      "confidence": 0.9868,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b018",
+      "order": 18,
+      "bbox": [
+        691,
+        1343,
+        1114,
+        1431
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b018.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\begin{aligned}{\\partial_{t}\\rho+\\nabla\\cdot(\\rho\\mathbf{v})}&{{}=0,}\\\\ {\\partial_{t}(\\rho\\mathbf{v})+\\nabla\\cdot(\\rho\\mathbf{v}\\mathbf{v}+p\\mathsf{I})}&{{}=-\\rho\\nabla\\Phi,}\\\\ {\\partial_{t}E+\\nabla\\cdot\\big[(E+p)\\mathbf{v}\\big]}&{{}=-\\rho\\mathbf{v}\\cdot\\nabla\\Phi+\\mathcal{H}-\\mathcal{C},}\\\\ \\end{aligned}",
+      "equation_number": "1",
+      "confidence": 0.9537
+    },
+    {
+      "block_id": "b019",
+      "order": 19,
+      "bbox": [
+        661,
+        1449,
+        1169,
+        1497
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b019.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "where ρ is the density, v the velocity, p the pressure, E the total energy density, Φ the gravitational potential.",
+      "translated_text": "जहाँ ρ घनत्व है, v वेग है, p दबाव है, E कुल ऊर्जा घनत्व है, φ गुरुत्वाकर्षण क्षमता है।",
+      "inline_math": [],
+      "confidence": 0.954,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": []
+}
