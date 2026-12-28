@@ -19,7 +19,9 @@ jobs:
       - run: pip install -r requirements/test.txt
       - run: python -m pytest -q
       - name: dependency audit (backend pins)
-        run: pip install pip-audit==2.9.0 && pip-audit -r requirements/api.txt
+        # GHSA-rr9w-vmjp-9cg9 (Pillow <= 13.0.0, ImageMath integer division/modulo): no patched release exists yet and
+        # techdoc never calls PIL.ImageMath (see reports/SECURITY_REVIEW.md). Remove the ignore once Pillow ships a fix.
+        run: pip install pip-audit==2.9.0 && pip-audit -r requirements/api.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   frontend:
     runs-on: ubuntu-24.04

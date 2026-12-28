@@ -114,3 +114,9 @@ That is listed as unverified.
 4. An OS image scan in CI.
 5. A privacy notice and data-processing terms covering the Kaggle batch path: Kaggle's terms apply to data in
    private datasets.
+
+## Addendum 2026-12-29: unpatched Pillow advisory
+
+- **Advisory:** GHSA-rr9w-vmjp-9cg9 (moderate), published 2026-12-22. "ImageMath integer division and modulo can trigger a hardware exception". It affects every Pillow version up to 13.0.0, and **no patched release exists yet**.
+- **Exposure:** none. techdoc never imports or calls `PIL.ImageMath`; this was checked with a grep of `src/`, `automation/`, `scripts/`, `tests/` and `finetune/`.
+- **Action:** CI runs `pip-audit --ignore-vuln GHSA-rr9w-vmjp-9cg9` for this one ID only. Any other advisory still fails the build. Upgrade Pillow and remove the ignore once a fix ships.
