@@ -56,7 +56,11 @@ export default defineConfig({
         PYTHONPATH: path.join(ROOT, "src"),
         TECHDOC_DATA_DIR: DATA,
         TECHDOC_PROVIDERS: "local,batch",
-        TECHDOC_BATCH_RUN_DIR: path.join(ROOT, "runs", "reconstruction", "v2", "output"),
+        // CI has no runs/ (git-ignored): it copies the committed recorded results (pages-demo/recorded, the
+        // same v2 run's files) into <dir>/mvp/ and points TECHDOC_E2E_BATCH_RUN_DIR there.
+        TECHDOC_BATCH_RUN_DIR: process.env.TECHDOC_E2E_BATCH_RUN_DIR
+          ? path.resolve(process.env.TECHDOC_E2E_BATCH_RUN_DIR)
+          : path.join(ROOT, "runs", "reconstruction", "v2", "output"),
         TECHDOC_BATCH_LABEL: "techdoc-03-mvp-reconstruction v2 (Kaggle CPU)",
         TECHDOC_BATCH_INPUT_DIRS: [path.join(ROOT, "samples", "real"), path.join(ROOT, "samples", "synthetic")].join(path.delimiter),
         TECHDOC_RATE_PER_MIN: "300",

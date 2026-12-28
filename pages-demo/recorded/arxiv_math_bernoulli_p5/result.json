@@ -1,0 +1,357 @@
+{
+  "task_id": "arxiv_math_bernoulli_p5-1796330920",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.1571178179999606,
+    "parse_combined_sec": 372.11883113199997,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 71.52895124600002,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.001137863000053585,
+    "total_latency_sec": 443.806038059
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        258,
+        118,
+        1009,
+        136
+      ],
+      "subtype": "header",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "KOKSAL BERKAY DENKTAS - LOGARITHMIC GROWTH OF BERNOULLI ENERGY",
+      "translated_text": "कोक्सल बर्के डेंकटास-बर्नौली ऊर्जा का भौगोलिक विकास",
+      "inline_math": [],
+      "confidence": 0.9746,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        1099,
+        122,
+        1108,
+        135
+      ],
+      "subtype": "number",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "5",
+      "translated_text": "5",
+      "inline_math": [],
+      "confidence": 0.9989,
+      "translation_method": "copied"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        185,
+        166,
+        1081,
+        189
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b003.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The change in K over an arc counts its points, as in Figure 2. For $0\\leq\\ell<1$ and every α,",
+      "translated_text": "एक चाप पर K में परिवर्तन उसके बिंदुओं को गिनता है, जैसा कि चित्र 2 में है। $0\\leq\\ell<1$ और प्रत्येक α के लिए,",
+      "inline_math": [
+        "0\\leq\\ell<1"
+      ],
+      "confidence": 0.9929,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        162,
+        213,
+        192,
+        237
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "(3)",
+      "translated_text": "(3)",
+      "inline_math": [],
+      "confidence": 0.9991,
+      "translation_method": "copied"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        361,
+        212,
+        908,
+        236
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "K(\\alpha+\\ell)-K(\\alpha)=\\#\\{k:x_{k}\\in(\\alpha,\\alpha+\\ell]\\bmod1\\}-n\\ell.",
+      "confidence": 0.9447
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        158,
+        260,
+        1109,
+        312
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b006.png",
+      "warnings": [
+        "low OCR confidence line (min 0.64); verify against crop"
+      ],
+      "type": "text",
+      "source_text": "Indeed,$\\{\\alpha+\\ell-x_{k}\\}-\\{\\alpha-x_{k}\\}$ equals (c, $\\ell-1$ exactly when $x_{k}$ lies in the arc $(\\alpha,\\alpha+\\ell]$ modulo 1. The choice of right slope includes the right endpoint and omits the left one.",
+      "translated_text": "वास्तव में, $\\{\\alpha+\\ell-x_{k}\\}-\\{\\alpha-x_{k}\\}$ बराबर होता है (c, $\\ell-1$ ठीक तब जब $x_{k}$ चाप $(\\alpha,\\alpha+\\ell]$ मॉड्यूलो 1 में होता है। दाएँ ढलान के चयन में दाएँ अंतिम बिंदु शामिल है और बाएँ को छोड़ दिया जाता है।",
+      "inline_math": [
+        "\\{\\alpha+\\ell-x_{k}\\}-\\{\\alpha-x_{k}\\}",
+        "\\ell-1",
+        "x_{k}",
+        "(\\alpha,\\alpha+\\ell]"
+      ],
+      "confidence": 0.9462,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        185,
+        315,
+        615,
+        338
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The energy is twice the mean square of K.",
+      "translated_text": "ऊर्जा K के औसत वर्ग से दोगुनी है।",
+      "inline_math": [],
+      "confidence": 0.9674,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        161,
+        374,
+        193,
+        398
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "(4)",
+      "translated_text": "(4)",
+      "inline_math": [],
+      "confidence": 0.9976,
+      "translation_method": "copied"
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        535,
+        359,
+        734,
+        411
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b009.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "E_{n}=2\\int_{0}^{1}K(t)^{2}d t.",
+      "confidence": 0.9603
+    },
+    {
+      "block_id": "b010",
+      "order": 10,
+      "bbox": [
+        158,
+        433,
+        1108,
+        512
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b010.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "To verify (4), expand $K^{2}$ into a sum over pairs. In the term for $a,b.$ translate a to 0 and put $r=\\{b-a\\}$ . On [0, 1) the first factor is ${\\textstyle{\\frac{1}{2}}-t}$ and the second is $\\textstyle{\\frac{1}{2}}-t+r-\\mathbf{1}_{[0,r)}(t)$ . Since the first factor has mean zero, the integral of the product is",
+      "translated_text": "(4) को सत्यापित करने के लिए, $K^{2}$ को जोड़ों के योग में विस्तारित करें। $a,b.$ के लिए शब्द में a को 0 में अनुवादित करें और $r=\\{b-a\\}$ डालें। [0, 1) पर पहला कारक ${\\textstyle{\\frac{1}{2}}-t}$ है और दूसरा $\\textstyle{\\frac{1}{2}}-t+r-\\mathbf{1}_{[0,r)}(t)$ है। चूँकि पहले कारक का अर्थ शून्य है, इसलिए उत्पाद का समाकलन है -",
+      "inline_math": [
+        "K^{2}",
+        "a,b.",
+        "r=\\{b-a\\}",
+        "{\\textstyle{\\frac{1}{2}}-t}",
+        "\\textstyle{\\frac{1}{2}}-t+r-\\mathbf{1}_{[0,r)}(t)"
+      ],
+      "confidence": 0.9802,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b011",
+      "order": 11,
+      "bbox": [
+        295,
+        534,
+        973,
+        586
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b011.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\int_{0}^{1}({\\textstyle\\frac{1}{2}}-t)^{2}d t-\\int_{0}^{r}({\\textstyle\\frac{1}{2}}-t)d t={\\textstyle\\frac{1}{12}}-{\\textstyle\\frac{r}{2}}+{\\textstyle\\frac{r^{2}}{2}}={\\textstyle\\frac{1}{2}}B_{2}(r)={\\textstyle\\frac{1}{2}}B_{2}(a-b),",
+      "confidence": 0.9559
+    },
+    {
+      "block_id": "b012",
+      "order": 12,
+      "bbox": [
+        158,
+        607,
+        1109,
+        720
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b012.png",
+      "warnings": [
+        "terminology review: 'array' expected one of ['सरणी', 'ऐरे', 'एरे']"
+      ],
+      "type": "text",
+      "source_text": "since $\\begin{array}{r}{B_{2}(r)=r^{2}-r+\\frac{1}{6}}\\end{array}$ on [0, 1) and $B_{2}$ is even. Summing proves the periodic $L^{2}$ discrepancy identity (4). In fact, by (3) the squared periodic discrepancy is the average of $(K(\\alpha+\\ell)-K(\\alpha))^{2}$ over $\\alpha,\\ell\\in[0,1]$ . The average of the cross term vanishes since K has mean zero, leaving $\\textstyle2\\int_{0}^{1}K^{2}$ (compare [8, 4.2]).",
+      "translated_text": "क्योंकि [0, 1) पर $\\begin{array}{r}{B_{2}(r)=r^{2}-r+\\frac{1}{6}}\\end{array}$ और $B_{2}$ सम है। सारांश आवधिक $L^{2}$ विसंगति पहचान (4) को साबित करता है। वास्तव में, (3) द्वारा वर्ग आवधिक विसंगति $\\alpha,\\ell\\in[0,1]$ पर $(K(\\alpha+\\ell)-K(\\alpha))^{2}$ का औसत है। क्रॉस टर्म का औसत गायब हो जाता है क्योंकि K का मतलब शून्य है, $\\textstyle2\\int_{0}^{1}K^{2}$ छोड़ देता है ([8, 4.2] की तुलना करें)।",
+      "inline_math": [
+        "\\begin{array}{r}{B_{2}(r)=r^{2}-r+\\frac{1}{6}}\\end{array}",
+        "B_{2}",
+        "L^{2}",
+        "(K(\\alpha+\\ell)-K(\\alpha))^{2}",
+        "\\alpha,\\ell\\in[0,1]",
+        "\\textstyle2\\int_{0}^{1}K^{2}"
+      ],
+      "confidence": 0.9905,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b013",
+      "order": 13,
+      "bbox": [
+        246,
+        762,
+        1022,
+        1245
+      ],
+      "subtype": "chart",
+      "source_asset": "assets/b013.png",
+      "warnings": [],
+      "type": "graph",
+      "asset_url": "assets/b013.png",
+      "confidence": 0.9203,
+      "caption_block_id": "b014"
+    },
+    {
+      "block_id": "b014",
+      "order": 14,
+      "bbox": [
+        233,
+        1281,
+        1034,
+        1389
+      ],
+      "subtype": "figure_title",
+      "source_asset": "assets/b014.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "FIGURE 2. The Bernoulli potential $Q=-{\\textstyle{\\frac{1}{2}}}P_{n}$ and its right slope K for the first five points from ${\\textstyle{\\frac{1}{3}},{\\frac{4}{5}}}$ . Filled dots give the values of K at its jumps and open dots give its left limits. The shaded arc contains two points and has length $1/2$ ,so \n$K(\\beta)-K(\\alpha)=2-5/2$",
+      "translated_text": "चित्र 2. ${\\textstyle{\\frac{1}{3}},{\\frac{4}{5}}}$ से पहले पाँच बिंदुओं के लिए बर्नौली क्षमता $Q=-{\\textstyle{\\frac{1}{2}}}P_{n}$ और इसका दाहिना ढलान K। भरे हुए बिंदु इसके कूदने पर K के मान देते हैं और खुले बिंदु इसकी बाईं सीमा देते हैं। छायांकित चाप में दो बिंदु होते हैं और इसकी लंबाई $1/2$ होती है, इसलिए $K(\\beta)-K(\\alpha)=2-5/2$",
+      "inline_math": [
+        "Q=-{\\textstyle{\\frac{1}{2}}}P_{n}",
+        "{\\textstyle{\\frac{1}{3}},{\\frac{4}{5}}}",
+        "1/2",
+        "K(\\beta)-K(\\alpha)=2-5/2"
+      ],
+      "confidence": 0.9826,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b015",
+      "order": 15,
+      "bbox": [
+        157,
+        1437,
+        1108,
+        1489
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b015.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The greedy rule chooses the next point at a maximum of Q. At a maximum the slope cannot jump up, so the maximum is away from the old points.",
+      "translated_text": "लालची नियम अधिकतम Q पर अगला बिंदु चुनता है। अधिकतम ढलान ऊपर नहीं कूद सकती है, इसलिए अधिकतम पुराने बिंदुओं से दूर है।",
+      "inline_math": [],
+      "confidence": 0.976,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": [
+    "reading-order cross-check disagreement (pairwise agreement 0.99); verify order against original (strategy=parser)"
+  ]
+}

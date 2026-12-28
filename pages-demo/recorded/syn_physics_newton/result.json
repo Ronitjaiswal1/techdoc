@@ -1,0 +1,205 @@
+{
+  "task_id": "syn_physics_newton-1796331518",
+  "status": "partial",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.1569112510001105,
+    "parse_combined_sec": 62.84721470099976,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 13.079874259999997,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0007527629998094199,
+    "total_latency_sec": 76.08475297499967
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        88,
+        105,
+        714,
+        138
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "2.3 Newton's Second Law of Motion",
+      "translated_text": "2.3 न्यूटन का गति का दूसरा नियम",
+      "inline_math": [],
+      "confidence": 0.9927,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        88,
+        170,
+        1160,
+        242
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b002.png",
+      "warnings": [
+        "terminology review: 'momentum' expected one of ['संवेग']"
+      ],
+      "type": "text",
+      "source_text": "The net force acting on a body is equal to the rate of change of its momentum. For a body of constant mass this reduces to the familiar relation below, where the SI unit of force is the newton.",
+      "translated_text": "किसी वस्तु पर कार्य करने वाला शुद्ध बल उसकी गति के परिवर्तन की दर के बराबर होता है। स्थिर द्रव्यमान के लिए यह नीचे दिए गए परिचित संबंध तक कम हो जाता है, जहाँ बल की एस. आई. इकाई न्यूटन है।",
+      "inline_math": [],
+      "confidence": 0.9745,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        583,
+        266,
+        687,
+        300
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b003.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\vec{F}=m\\vec{a}",
+      "equation_number": "1",
+      "confidence": 0.9125
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        88,
+        339,
+        1171,
+        412
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [
+        "placeholder not preserved by model; span-wise fallback used (check fluency)",
+        "terminology review: 'mass' expected one of ['द्रव्यमान']; 'momentum' expected one of ['संवेग']"
+      ],
+      "type": "text",
+      "source_text": "A trolley of mass 5 kg accelerates uniformly at 2$\\mathrm{m/s^{2}}$ on a smooth track. The net force on the trolley is therefore 10 N. If the same force acts for 3 s, the trolley gains a momentum of 30 kg m/s.",
+      "translated_text": "जनसमूह की एक ट्रॉली 5 kg 2 पर समान रूप से गति बढ़ाता है $\\mathrm{m/s^{2}}$ एक सहज मार्ग पर। इसलिए ट्रॉली पर शुद्ध बल है 10 N . यदि एक ही बल के लिए कार्य करता है 3 s , ट्रॉली एक गति प्राप्त करती है 30 kg m / s .",
+      "inline_math": [
+        "\\mathrm{m/s^{2}}"
+      ],
+      "confidence": 0.9651,
+      "translation_method": "spanwise"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        569,
+        435,
+        700,
+        480
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "K=\\frac{1}{2}mv^{2}",
+      "equation_number": "2",
+      "confidence": 0.9324
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        336,
+        525,
+        932,
+        880
+      ],
+      "subtype": "chart",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "graph",
+      "asset_url": "assets/b006.png",
+      "confidence": 0.9752,
+      "caption_block_id": "b007"
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        353,
+        912,
+        910,
+        939
+      ],
+      "subtype": "figure_title",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Figure 1: Velocity of the trolley as a function of time.",
+      "translated_text": "चित्र 1: समय के कार्य के रूप में ट्रॉली का वेग।",
+      "inline_math": [],
+      "confidence": 0.9494,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        88,
+        976,
+        1159,
+        1051
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The slope of the velocity–time graph gives the acceleration a , and the area under the graph gives the displacement s of the trolley.",
+      "translated_text": "वेग-समय ग्राफ का ढलान त्वरण a देता है, और ग्राफ के नीचे का क्षेत्र ट्रॉली का विस्थापन s देता है।",
+      "inline_math": [],
+      "confidence": 0.9599,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": []
+}

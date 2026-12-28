@@ -1,0 +1,222 @@
+{
+  "task_id": "syn_math_calculus-1796331455",
+  "status": "completed",
+  "stage": "reconstructed",
+  "image_width": 1275,
+  "image_height": 1650,
+  "source_asset": "original.png",
+  "metrics": {
+    "preprocessing_sec": 0.1447158800001489,
+    "parse_combined_sec": 114.10347459900004,
+    "model_init_sec": 34.987210017999985,
+    "layout_sec": null,
+    "ocr_sec": null,
+    "math_ocr_sec": null,
+    "timing_notes": [
+      "PaddleX benchmark CSVs saved (benchmark/); stage mapping in reports",
+      "total_latency_sec = preprocessing + parse + translation + reconstruction; excludes model init, installs, downloads, queueing and the transfer between notebooks"
+    ],
+    "translation_sec": 9.75993891500002,
+    "translation_model_init_sec": 38.16742372599998,
+    "reconstruction_sec": 0.0007900990001417085,
+    "total_latency_sec": 124.00891949300035
+  },
+  "model_versions": {
+    "python": "3.13.18",
+    "paddle": "3.2.2",
+    "paddleocr": "3.8.0",
+    "paddlex": "3.8.0",
+    "techdoc": "0.2.0",
+    "device": "cpu",
+    "parser_settings": {
+      "device": "cpu",
+      "use_doc_orientation_classify": false,
+      "use_doc_unwarping": false,
+      "use_textline_orientation": false,
+      "use_table_recognition": false,
+      "use_seal_recognition": false,
+      "use_formula_recognition": true,
+      "use_chart_recognition": false
+    },
+    "gpu": null,
+    "translation": {
+      "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+      "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+      "placeholder_style": "url",
+      "num_beams": 5
+    }
+  },
+  "blocks": [
+    {
+      "block_id": "b001",
+      "order": 1,
+      "bbox": [
+        90,
+        106,
+        706,
+        148
+      ],
+      "subtype": "paragraph_title",
+      "source_asset": "assets/b001.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Chapter 4 Quadratic Equations",
+      "translated_text": "अध्याय 4 चतुर्भुज समीकरण",
+      "inline_math": [],
+      "confidence": 0.9617,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b002",
+      "order": 2,
+      "bbox": [
+        88,
+        181,
+        1165,
+        256
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b002.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "A quadratic equation in the variable x has the general form $ax^{2}+bx+c=0$ ,where $a\\ne0$ . Its roots are given by the quadratic formula.",
+      "translated_text": "चर x में एक द्विघात समीकरण का सामान्य रूप $ax^{2}+bx+c=0$ होता है, जहाँ $a\\ne0$ होता है। इसकी जड़ें द्विघात सूत्र द्वारा दी गई हैं।",
+      "inline_math": [
+        "ax^{2}+bx+c=0",
+        "a\\ne0"
+      ],
+      "confidence": 0.9811,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b003",
+      "order": 3,
+      "bbox": [
+        524,
+        280,
+        743,
+        337
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b003.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}",
+      "equation_number": "4.1",
+      "confidence": 0.9546
+    },
+    {
+      "block_id": "b004",
+      "order": 4,
+      "bbox": [
+        88,
+        375,
+        1157,
+        449
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b004.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "The quantity $b^{2}-4ac$ is called the discriminant. When it is positive the equation has two distinct real roots, and when it is zero both roots coincide.",
+      "translated_text": "$b^{2}-4ac$ मात्रा को डिस्क्रिमिनेंट कहा जाता है। जब यह सकारात्मक होता है तो समीकरण के दो अलग-अलग वास्तविक मूल होते हैं, और जब यह शून्य होता है तो दोनों मूल मेल खाते हैं।",
+      "inline_math": [
+        "b^{2}-4ac"
+      ],
+      "confidence": 0.9644,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b005",
+      "order": 5,
+      "bbox": [
+        557,
+        474,
+        714,
+        530
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b005.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\int_{0}^{1}x^{2}dx=\\frac{1}{3}",
+      "equation_number": "4.2",
+      "confidence": 0.9311
+    },
+    {
+      "block_id": "b006",
+      "order": 6,
+      "bbox": [
+        547,
+        559,
+        724,
+        639
+      ],
+      "subtype": "formula",
+      "source_asset": "assets/b006.png",
+      "warnings": [],
+      "type": "equation",
+      "latex": "\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}",
+      "equation_number": "4.3",
+      "confidence": 0.9443
+    },
+    {
+      "block_id": "b007",
+      "order": 7,
+      "bbox": [
+        340,
+        681,
+        932,
+        982
+      ],
+      "subtype": "chart",
+      "source_asset": "assets/b007.png",
+      "warnings": [],
+      "type": "graph",
+      "asset_url": "assets/b007.png",
+      "confidence": 0.9735,
+      "caption_block_id": "b008"
+    },
+    {
+      "block_id": "b008",
+      "order": 8,
+      "bbox": [
+        321,
+        1018,
+        943,
+        1044
+      ],
+      "subtype": "figure_title",
+      "source_asset": "assets/b008.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Figure 4.1: The parabola $\\mathrm{y}=\\mathrm{x}^{2}-2$ crosses the x-axis twice.",
+      "translated_text": "चित्र 4.1: परवलय $\\mathrm{y}=\\mathrm{x}^{2}-2$ दो बार x-अक्ष को पार करता है।",
+      "inline_math": [
+        "\\mathrm{y}=\\mathrm{x}^{2}-2"
+      ],
+      "confidence": 0.9632,
+      "translation_method": "masked"
+    },
+    {
+      "block_id": "b009",
+      "order": 9,
+      "bbox": [
+        88,
+        1081,
+        1178,
+        1150
+      ],
+      "subtype": "text",
+      "source_asset": "assets/b009.png",
+      "warnings": [],
+      "type": "text",
+      "source_text": "Example 4.2 asks for the area enclosed between the curve and the x-axis over the interval from 0 to 1.",
+      "translated_text": "उदाहरण 4.2 0 से 1 के अंतराल पर वक्र और x-अक्ष के बीच संलग्न क्षेत्र के लिए पूछता है।",
+      "inline_math": [],
+      "confidence": 0.9774,
+      "translation_method": "masked"
+    }
+  ],
+  "warnings": []
+}

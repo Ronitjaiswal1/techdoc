@@ -1,0 +1,78 @@
+{
+  "run": "runs/reconstruction/v2/output/mvp",
+  "description": "Recorded Kaggle-CPU batch run (v2) of the full pipeline. Not live inference.",
+  "pages": [
+    {
+      "id": "syn_math_calculus",
+      "label": "Synthetic · calculus notes",
+      "licence": "synthetic page generated for this project",
+      "status": "completed",
+      "blocks": 9,
+      "device": "cpu",
+      "result_sha256": "fac72209a371c34b99dadc51aef8e7490fc31c31565c4caac2a8e293418fadc6"
+    },
+    {
+      "id": "syn_physics_newton",
+      "label": "Synthetic · Newton's laws",
+      "licence": "synthetic page generated for this project",
+      "status": "partial",
+      "blocks": 8,
+      "device": "cpu",
+      "result_sha256": "bcdb8bd025483efd110d24a3495f4d65abbd623e185aa0a2349e73c0ae95bf65"
+    },
+    {
+      "id": "syn_exam_physics",
+      "label": "Synthetic · physics exam sheet",
+      "licence": "synthetic page generated for this project",
+      "status": "partial",
+      "blocks": 10,
+      "device": "cpu",
+      "result_sha256": "0a94ecbaa1f379a480fe8b7bc9b01010915529f6bf9799307abe4308798b0ddd"
+    },
+    {
+      "id": "syn_cs_two_column",
+      "label": "Synthetic · two-column CS page",
+      "licence": "synthetic page generated for this project",
+      "status": "partial",
+      "blocks": 13,
+      "device": "cpu",
+      "result_sha256": "0e1941f439a0e895f0fedc9c26f7b06d8a3d36fc9c612d2de1cd923b3860cd85"
+    },
+    {
+      "id": "arxiv_math_bernoulli_p5",
+      "label": "arXiv · Bernoulli energy (math)",
+      "licence": "arXiv:2612.03754 p.5, CC BY 4.0",
+      "status": "partial",
+      "blocks": 15,
+      "device": "cpu",
+      "result_sha256": "c88f43b475bfce95143c5d66c711001dba86555dbd32526cd6ce3b45f8ca27a0"
+    },
+    {
+      "id": "arxiv_cs_rank_p5",
+      "label": "arXiv · rank manipulation (CS)",
+      "licence": "arXiv:2612.04355 p.5, CC BY 4.0",
+      "status": "partial",
+      "blocks": 16,
+      "device": "cpu",
+      "result_sha256": "cc70203990636aef292dd5383d537c2f6559f6a43f9e5f63729b0e805e2225f4"
+    },
+    {
+      "id": "arxiv_physics_2col_eq_p3",
+      "label": "arXiv · Shaderous, two-column (physics)",
+      "licence": "arXiv:2611.31162 p.3, CC BY 4.0",
+      "status": "partial",
+      "blocks": 19,
+      "device": "cpu",
+      "result_sha256": "0c4eccdfd978da79dbcb0e205895f063f78980fd3440b4f3e80d7434407586a8"
+    },
+    {
+      "id": "arxiv_physics_2col_fig_p5",
+      "label": "arXiv · Shaderous, figure page (physics)",
+      "licence": "arXiv:2611.31162 p.5, CC BY 4.0",
+      "status": "partial",
+      "blocks": 12,
+      "device": "cpu",
+      "result_sha256": "18b92c9ef160b0707e0b7019bdce45336d8a858e66b2f19586d5091b53ba9044"
+    }
+  ]
+}

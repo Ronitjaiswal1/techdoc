@@ -3,6 +3,13 @@
 Upload a page image or a PDF of an English technical document (lecture notes, papers, exam sheets) and get it back in
 Hindi (Devanagari). Equations, numbers, units, figures, tables and the page layout are kept.
 
+**[Live demo →](https://ronitjaiswal1.github.io/techdoc/)** Browse 8 pages (synthetic and CC BY 4.0 arXiv) exactly as the
+pipeline translated them: original page with clickable layout boxes, Hindi / bilingual / English views, and KaTeX maths.
+It replays **recorded results** of a real Kaggle-CPU batch run ([`pages-demo/recorded/`](pages-demo/recorded/)). It is not live
+inference, because free hosting has no GPU, and the page says so.
+
+[![CI](https://github.com/Ronitjaiswal1/techdoc/actions/workflows/ci.yml/badge.svg)](https://github.com/Ronitjaiswal1/techdoc/actions/workflows/ci.yml)
+
 ![Demo: sample page → Hindi → bilingual → page view → review → export → PDF job](docs/images/demo.gif)
 
 <sub>The walkthrough shows results processed live on a laptop GPU, recorded from a local instance. Only openly
@@ -402,7 +409,7 @@ All settings: [docs/DEPLOYMENT.md §6](docs/DEPLOYMENT.md).
 ## Testing
 
 ```bash
-var/venv-api/Scripts/python -m pytest -q                       # 132 passed, 1 skipped
+var/venv-api/Scripts/python -m pytest -q                       # 133 passed, 2 skipped
 cd frontend && npm run typecheck && npm run lint
 TECHDOC_PYTHON=../var/venv-api/Scripts/python npx playwright test   # end-to-end, desktop and Pixel 7
 python automation/make_test_report.py --e2e                    # writes reports/TEST_REPORT.md
@@ -410,9 +417,14 @@ python automation/make_test_report.py --e2e                    # writes reports/
 - **pytest** covers the ML core, regressions recorded from real model outputs, the providers, the API, batch mode,
   security checks and the automation scripts. `tests/test_kernels.py` builds every Kaggle kernel and runs its
   configuration cell.
-- **Playwright** runs the production frontend against a real backend.
+- **Playwright** runs the production frontend against a real backend: 18 tests × 2 device profiles (desktop and
+  Pixel 7), including an axe WCAG 2.1 A/AA scan. Demo results come from the recorded v2 run; in CI, from the committed
+  copy in `pages-demo/recorded/` (`TECHDOC_E2E_BATCH_RUN_DIR`).
 - CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs pytest, pip-audit, typecheck, lint, npm audit, the
   build, Playwright and a Docker Compose smoke test on every push.
+- The live demo ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) first checks that the recorded results
+  match their SHA-256 in `pages-demo/recorded/index.json`, validate against the strict result schema, and keep every
+  inline-math span ([`tests/test_pages_demo.py`](tests/test_pages_demo.py)). It then publishes the static viewer.
 
 ## Repository structure
 
@@ -427,6 +439,7 @@ python automation/make_test_report.py --e2e                    # writes reports/
 | [`automation/`](automation/) | Kaggle orchestrator, kernel builder, batch bridge, measurement and report scripts |
 | [`notebooks/src/`](notebooks/src/), [`kernels/`](kernels/) | notebook sources and generated Kaggle kernels |
 | [`tests/`](tests/) | pytest suite |
+| [`pages-demo/`](pages-demo/) | static live-demo viewer and the recorded results it replays (`scripts/export_pages_demo.py`) |
 | [`samples/`](samples/) | synthetic pages with ground truth, CC BY 4.0 arXiv pages, a held-out page |
 | [`reports/`](reports/) | test, ML, security and performance reports, OpenAPI spec |
 | [`docs/`](docs/) | deployment guide, project summary, images used in this README |
@@ -446,6 +459,8 @@ Other documents: [ARCHITECTURE.md](ARCHITECTURE.md) · [DECISIONS.md](DECISIONS.
 - **The fine-tuned model is not used by the app yet**; it waits for a human evaluation.
 - **No human evaluation of translation quality** has been done; all translation scores are automatic.
 - **No user accounts**; the app is for private, local use.
+- **The public demo replays recorded results only.** Live inference needs a GPU or a slow CPU, so it runs on your own
+  machine or Kaggle, not on free static hosting.
 
 ## Future work
 
